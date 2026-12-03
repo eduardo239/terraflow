@@ -322,4 +322,91 @@ export const TEMPLATES: Template[] = [
       return p
     },
   },
+  {
+    id: 'github-wif',
+    icon: 'federation',
+    title: { pt: 'GitHub → Google Cloud (sem chave)', en: 'GitHub → Google Cloud (keyless)' },
+    description: {
+      pt: 'Repositório, branch develop, PR para main com ruleset e environment de produção; o workflow entra no GCP por Workload Identity Federation e usa uma conta de serviço com IAM mínimo',
+      en: 'Repository, develop branch, PR into main with a ruleset and a production environment; the workflow signs in to GCP through Workload Identity Federation and uses a least-privilege service account',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('gcp-deploy')
+      // GitHub: repository → develop → workflow file → PR into main, guarded by a ruleset.
+      p = add(p, 'github_repository', 'app', () => ({ description: 'Application deployed to Google Cloud from GitHub Actions.', visibility: 'private', auto_init: true, delete_branch_on_merge: true }), ids)
+      p = add(p, 'github_branch', 'develop', (i) => ({ repository: { $ref: i.app }, branch: 'develop' }), ids)
+      p = add(p, 'github_repository_environment', 'production', (i) => ({ repository: { $ref: i.app }, environment: 'production', deployment_branch_policy: [{ protected_branches: true, custom_branch_policies: false }] }), ids)
+      p = add(p, 'github_repository_ruleset', 'protect_main', (i) => ({
+        repository: { $ref: i.app },
+        name: 'protect-main',
+        target: 'branch',
+        enforcement: 'active',
+        conditions: [{ ref_name: [{ include: ['~DEFAULT_BRANCH'], exclude: [] }] }],
+        rules: [{
+          deletion: true,
+          non_fast_forward: true,
+          pull_request: [{ required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, required_review_thread_resolution: true }],
+          required_status_checks: [{ required_check: [{ context: 'test' }], strict_required_status_checks_policy: true }],
+        }],
+      }), ids)
+      p = add(p, 'github_repository_file', 'deploy_workflow', (i) => ({
+        repository: { $ref: i.app },
+        branch: { $ref: i.develop },
+        file: '.github/workflows/deploy.yml',
+        commit_message: 'Add keyless deploy workflow',
+        content: DEPLOY_WORKFLOW,
+      }), ids)
+      p = add(p, 'github_repository_pull_request', 'release', (i) => ({ base_repository: { $ref: i.app }, head_ref: { $ref: i.develop }, base_ref: 'main', title: 'Add deploy workflow', body: 'Adds the GitHub Actions workflow that deploys to Google Cloud through Workload Identity Federation.' }), ids)
+      // Google Cloud: APIs, pool + GitHub provider limited to this repository, deployer service account.
+      for (const api of ['iam', 'iamcredentials', 'sts']) p = add(p, 'google_project_service', `${api}_api`, () => ({ service: `${api}.googleapis.com`, disable_on_destroy: false }), ids)
+      p = add(p, 'google_iam_workload_identity_pool', 'github', () => ({ workload_identity_pool_id: 'github', display_name: 'GitHub Actions' }), ids)
+      p = add(p, 'google_iam_workload_identity_pool_provider', 'github_actions', (i) => ({ workload_identity_pool_id: { $ref: i.github }, workload_identity_pool_provider_id: 'github-actions', display_name: 'GitHub Actions', attribute_condition: { $ref: i.app } }), ids)
+      p = add(p, 'google_service_account', 'deployer', () => ({ account_id: 'github-deployer', display_name: 'GitHub Actions deployer' }), ids)
+      p = add(p, 'google_service_account_iam_member', 'deployer_wif', (i) => ({ service_account_id: { $ref: i.deployer }, role: 'roles/iam.workloadIdentityUser', member: { $ref: i.app } }), ids)
+      p = add(p, 'google_artifact_registry_repository', 'images', () => ({ repository_id: 'app-images', format: 'DOCKER', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_artifact_registry_repository_iam_member', 'images_push', (i) => ({ repository: { $ref: i.images }, location: { $ref: i.images }, role: 'roles/artifactregistry.writer', member: { $ref: i.deployer } }), ids)
+      p = add(p, 'google_project_iam_member', 'deployer_run', (i) => ({ project: { $var: 'project_id' }, role: 'roles/run.developer', member: { $ref: i.deployer } }), ids)
+      // GitHub Actions variables read by the workflow.
+      p = add(p, 'github_actions_variable', 'wif_provider', (i) => ({ repository: { $ref: i.app }, variable_name: 'GCP_WORKLOAD_IDENTITY_PROVIDER', value: { $ref: i.github_actions } }), ids)
+      p = add(p, 'github_actions_variable', 'deployer_email', (i) => ({ repository: { $ref: i.app }, variable_name: 'GCP_SERVICE_ACCOUNT', value: { $ref: i.deployer } }), ids)
+      p = add(p, 'github_actions_variable', 'project', (i) => ({ repository: { $ref: i.app }, variable_name: 'GCP_PROJECT_ID', value: { $var: 'project_id' } }), ids)
+      p = add(p, 'github_actions_variable', 'region', (i) => ({ repository: { $ref: i.app }, variable_name: 'GCP_REGION', value: { $var: 'region' } }), ids)
+      return p
+    },
+  },
 ]
+
+/** Workflow of the GitHub → Google Cloud template: tests on every PR, keyless deploy on main. */
+export const DEPLOY_WORKFLOW = `name: deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "Run your tests here"
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: \${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: \${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: gcloud auth configure-docker \${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
+`

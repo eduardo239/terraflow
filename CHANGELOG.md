@@ -2,9 +2,20 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
-## [Não lançado]
+## [1.5.0] — 2026-12-03
+
+### Adicionado
+- Provider do GitHub (`integrations/github` 6.13.0) no mesmo módulo que o Google Cloud: repositório, branch, branch padrão, proteção de branch, ruleset, pull request, arquivo no repositório (ex.: workflow), environment, variáveis do Actions (do repositório e do environment), time, acesso do time e colaborador.
+- Workload Identity Federation: pool e provider OIDC (GitHub Actions por padrão, com mapeamento de atributos e condição exigida pelo Google).
+- IAM na conta de serviço (`google_service_account_iam_member`) e em recursos: bucket, repositório do Artifact Registry, tópico do Pub/Sub e dataset do BigQuery.
+- O membro de qualquer permissão IAM pode ser um repositório do GitHub (principalSet pelo pool) ou um pool inteiro.
+- Diagrama com faixas do GitHub acima do Google Cloud e menu "Adicionar" por provider; o README gerado traz o fluxo GitHub → Google Cloud em passos e em Mermaid.
+- Modelo “GitHub → Google Cloud (sem chave)”.
 
 ### Alterado
+- Formato do arquivo de projeto 2: `providers` (versão de cada provider usado) no lugar de `provider`; arquivos do formato 1 são migrados ao abrir.
+- Recursos do GitHub vão para `github.tf`; `versions.tf`, `providers.tf` e `.terraform.lock.hcl` trazem todos os providers usados. Nova variável `github_owner`.
+- `npm run sync-schema` sincroniza todos os providers (ou os indicados).
 - O app passa a se chamar Terraflow (antes Terranow). O arquivo de projeto agora é `terraflow.json`, com `format: "terraflow.project"`; projetos `terranow.project`, o autosave e as preferências de tema e idioma anteriores continuam sendo lidos.
 
 ## [1.4.0] — 2026-12-03

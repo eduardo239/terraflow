@@ -19249,6 +19249,607 @@
      }
     }
    }
+  },
+  "google_iam_workload_identity_pool": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A description of the pool. Cannot exceed 256 characters."
+     },
+     "disabled": {
+      "type": "bool",
+      "optional": true,
+      "description": "Whether the pool is disabled. You cannot use a disabled pool to exchange tokens, or use\nexisting tokens to access resources. If the pool is re-enabled, existing tokens grant\naccess again."
+     },
+     "display_name": {
+      "type": "string",
+      "optional": true,
+      "description": "A display name for the pool. Cannot exceed 32 characters."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The mode for the pool is operating in. Pools with an unspecified mode will operate as if they\nare in 'FEDERATION_ONLY' mode.\n\n~> **Note** This field cannot be changed after the Workload Identity Pool is created. While\n'terraform plan' may show an update if you change this field's value, 'terraform apply'\n**will fail with an API error** (such as 'Error 400: Attempted to update an immutable field.').\nTo specify a different 'mode', please create a new Workload Identity Pool resource.\n\n* 'FEDERATION_ONLY': Pools can only be used for federating external workload identities into\nGoogle Cloud. Unless otherwise noted, no structure or format constraints are applied to\nworkload identities in a 'FEDERATION_ONLY' mode pool, and you may not create any resources\nwithin the pool besides providers.\n* 'TRUST_DOMAIN': Pools can be used to assign identities to Google Cloud workloads. All\nidentities within a 'TRUST_DOMAIN' mode pool must consist of a single namespace and individual\nworkload identifier. The subject identifier for all identities must conform to the following\nformat: 'ns/<namespace>/sa/<workload_identifier>'.\n'google_iam_workload_identity_pool_provider's cannot be created within 'TRUST_DOMAIN'\nmode pools.\n* 'SYSTEM_TRUST_DOMAIN': Pools are managed by Google Cloud services. Neither\n'google_iam_workload_identity_pool_namespace's nor 'google_iam_workload_identity_pool_provider's\ncan be created within 'SYSTEM_TRUST_DOMAIN' mode pools. All identities within a\n'SYSTEM_TRUST_DOMAIN' mode pool are in one of the following formats:\n\n    * 'spiffe://<trust-domain>/ns/<kubernetes-namespace>/sa/<kubernetes-service-account>'\n    * 'spiffe://<trust-domain>/resources/<resource-scope>/<resource-name>' Possible values: [\"FEDERATION_ONLY\", \"TRUST_DOMAIN\", \"SYSTEM_TRUST_DOMAIN\"]"
+     },
+     "name": {
+      "type": "string",
+      "computed": true,
+      "description": "The resource name of the pool as\n'projects/{project_number}/locations/global/workloadIdentityPools/{workload_identity_pool_id}'."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "state": {
+      "type": "string",
+      "computed": true,
+      "description": "The state of the pool.\n* 'STATE_UNSPECIFIED': State unspecified.\n* 'ACTIVE': The pool is active, and may be used in Google Cloud policies.\n* 'DELETED': The pool is soft-deleted. Soft-deleted pools are permanently deleted after\n  approximately 30 days. You can restore a soft-deleted pool using\n  'UndeleteWorkloadIdentityPool'. You cannot reuse the ID of a soft-deleted pool until it is\n  permanently deleted. While a pool is deleted, you cannot use it to exchange tokens, or\n  use existing tokens to access resources. If the pool is undeleted, existing tokens grant\n  access again."
+     },
+     "workload_identity_pool_id": {
+      "type": "string",
+      "required": true,
+      "description": "The ID to use for the pool, which becomes the final component of the resource name. This\nvalue should be 4-32 characters, and may contain the characters [a-z0-9-]. The prefix\n'gcp-' is reserved for use by Google, and may not be specified."
+     }
+    },
+    "block_types": {
+     "attestation_rules": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "google_cloud_resource": {
+         "type": "string",
+         "required": true,
+         "description": "A single workload operating on Google Cloud. For example:\n'//run.googleapis.com/projects/123/type/Service/*'."
+        }
+       }
+      }
+     },
+     "inline_certificate_issuance_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "ca_pools": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "A required mapping of a cloud region to the CA pool resource located in that region used\nfor certificate issuance, adhering to these constraints:\n\n* **Key format:** A supported cloud region name equivalent to the location identifier in\nthe corresponding map entry's value.\n* **Value format:** A valid CA pool resource path format like:\n'projects/{project}/locations/{location}/caPools/{ca_pool}'\n* **Region Matching:** Workloads are ONLY issued certificates from CA pools within the\nsame region. Also the CA pool region (in value) must match the workload's region (key)."
+        },
+        "key_algorithm": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Key algorithm to use when generating the key pair. This key pair will be used to create\nthe certificate. If unspecified, this will default to 'ECDSA_P256'.\n\n* 'RSA_2048': Specifies RSA with a 2048-bit modulus.\n* 'RSA_3072': Specifies RSA with a 3072-bit modulus.\n* 'RSA_4096': Specifies RSA with a 4096-bit modulus.\n* 'ECDSA_P256': Specifies ECDSA with curve P256.\n* 'ECDSA_P384': Specifies ECDSA with curve P384. Possible values: [\"RSA_2048\", \"RSA_3072\", \"RSA_4096\", \"ECDSA_P256\", \"ECDSA_P384\"]"
+        },
+        "lifetime": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Lifetime of the workload certificates issued by the CA pool in seconds. Must be between\n'86400s' (24 hours) to '2592000s' (30 days), ends in the suffix \"'s'\" (indicating seconds)\nand is preceded by the number of seconds. If unspecified, this will be defaulted to\n'86400s' (24 hours)."
+        },
+        "rotation_window_percentage": {
+         "type": "number",
+         "optional": true,
+         "computed": true,
+         "description": "Rotation window percentage indicating when certificate rotation should be initiated based\non remaining lifetime. Must be between '50' - '80'. If unspecified, this will be defaulted\nto '50'."
+        },
+        "use_default_shared_ca": {
+         "type": "bool",
+         "optional": true,
+         "description": "If set to true, the trust domain will utilize the GCP-provisioned default CA. A default\nCA in the same region as the workload will be selected to issue the certificate. Enabling\nthis will clear any existing 'ca_pools' configuration to provision the certificates.\n\n~> **Note** This field is mutually exclusive with 'ca_pools'. If this flag is enabled,\ncertificates will be automatically provisioned from the default shared CAs. This flag should\nnot be set if you want to use your own CA pools to provision the certificates."
+        }
+       }
+      }
+     },
+     "inline_trust_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "additional_trust_bundles": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "trust_default_shared_ca": {
+            "type": "bool",
+            "optional": true,
+            "description": "If set to True, the trust bundle will include the private ca managed identity regional root\npublic certificates.\n\n~> **Note** 'trust_default_shared_ca' is only supported for managed identity trust domain\nresource."
+           },
+           "trust_domain": {
+            "type": "string",
+            "required": true
+           }
+          },
+          "block_types": {
+           "trust_anchors": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "block": {
+             "attributes": {
+              "pem_certificate": {
+               "type": "string",
+               "required": true,
+               "description": "PEM certificate of the PKI used for validation. Must only contain one ca\ncertificate(either root or intermediate cert)."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_iam_workload_identity_pool_provider": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "actor_providers": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "description": "A list of the resource names of 'WorkloadIdentityPoolProvider's in the same pool\nthat are authorized to issue actor tokens for this provider. An actor token\nrepresents the identity of the acting party to whom authority is delegated. At\nmost 3 actor providers can be specified. Actor providers are only supported for\nOIDC providers.\n\nEach entry must be formatted as\n'projects/{project}/locations/global/workloadIdentityPools/{workload_identity_pool_id}/providers/{workload_identity_pool_provider_id}',\nwhere '{project}' matches the 'project' configured on this resource (for example,\nby referencing 'google_iam_workload_identity_pool_provider.<actor>.id')."
+     },
+     "attribute_condition": {
+      "type": "string",
+      "optional": true,
+      "description": "[A Common Expression Language](https://github.com/google/cel-spec) expression, in\nplain text, to restrict what otherwise valid authentication credentials issued by the\nprovider should not be accepted.\n\nThe expression must output a boolean representing whether to allow the federation.\n\nThe following keywords may be referenced in the expressions:\n  * 'assertion': JSON representing the authentication credential issued by the provider.\n  * 'google': The Google attributes mapped from the assertion in the 'attribute_mappings'.\n  * 'attribute': The custom attributes mapped from the assertion in the 'attribute_mappings'.\n\nThe maximum length of the attribute condition expression is 4096 characters. If\nunspecified, all valid authentication credential are accepted.\n\nThe following example shows how to only allow credentials with a mapped 'google.groups'\nvalue of 'admins':\n'''\n\"'admins' in google.groups\"\n'''"
+     },
+     "attribute_mapping": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Maps attributes from authentication credentials issued by an external identity provider\nto Google Cloud attributes, such as 'subject' and 'segment'.\n\nEach key must be a string specifying the Google Cloud IAM attribute to map to.\n\nThe following keys are supported:\n  * 'google.subject': The principal IAM is authenticating. You can reference this value\n    in IAM bindings. This is also the subject that appears in Cloud Logging logs.\n    Cannot exceed 127 characters.\n  * 'google.groups': Groups the external identity belongs to. You can grant groups\n    access to resources using an IAM 'principalSet' binding; access applies to all\n    members of the group.\n\nYou can also provide custom attributes by specifying 'attribute.{custom_attribute}',\nwhere '{custom_attribute}' is the name of the custom attribute to be mapped. You can\ndefine a maximum of 50 custom attributes. The maximum length of a mapped attribute key\nis 100 characters, and the key may only contain the characters [a-z0-9_].\n\nYou can reference these attributes in IAM policies to define fine-grained access for a\nworkload to Google Cloud resources. For example:\n  * 'google.subject':\n    'principal://iam.googleapis.com/projects/{project}/locations/{location}/workloadIdentityPools/{pool}/subject/{value}'\n  * 'google.groups':\n    'principalSet://iam.googleapis.com/projects/{project}/locations/{location}/workloadIdentityPools/{pool}/group/{value}'\n  * 'attribute.{custom_attribute}':\n    'principalSet://iam.googleapis.com/projects/{project}/locations/{location}/workloadIdentityPools/{pool}/attribute.{custom_attribute}/{value}'\n\nEach value must be a [Common Expression Language](https://github.com/google/cel-spec)\nfunction that maps an identity provider credential to the normalized attribute specified\nby the corresponding map key.\n\nYou can use the 'assertion' keyword in the expression to access a JSON representation of\nthe authentication credential issued by the provider.\n\nThe maximum length of an attribute mapping expression is 2048 characters. When evaluated,\nthe total size of all mapped attributes must not exceed 8KB.\n\nFor AWS providers, the following rules apply:\n  - If no attribute mapping is defined, the following default mapping applies:\n    '''\n    {\n      \"google.subject\":\"assertion.arn\",\n      \"attribute.aws_role\":\n        \"assertion.arn.contains('assumed-role')\"\n        \" ? assertion.arn.extract('{account_arn}assumed-role/')\"\n        \"   + 'assumed-role/'\"\n        \"   + assertion.arn.extract('assumed-role/{role_name}/')\"\n        \" : assertion.arn\",\n    }\n    '''\n  - If any custom attribute mappings are defined, they must include a mapping to the\n    'google.subject' attribute.\n\nFor OIDC providers, the following rules apply:\n  - Custom attribute mappings must be defined, and must include a mapping to the\n    'google.subject' attribute. For example, the following maps the 'sub' claim of the\n    incoming credential to the 'subject' attribute on a Google token.\n    '''\n    {\"google.subject\": \"assertion.sub\"}\n    '''"
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A description for the provider. Cannot exceed 256 characters."
+     },
+     "disabled": {
+      "type": "bool",
+      "optional": true,
+      "description": "Whether the provider is disabled. You cannot use a disabled provider to exchange tokens.\nHowever, existing tokens still grant access."
+     },
+     "display_name": {
+      "type": "string",
+      "optional": true,
+      "description": "A display name for the provider. Cannot exceed 32 characters."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "computed": true,
+      "description": "The resource name of the provider as\n'projects/{project_number}/locations/global/workloadIdentityPools/{workload_identity_pool_id}/providers/{workload_identity_pool_provider_id}'."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "state": {
+      "type": "string",
+      "computed": true,
+      "description": "The state of the provider.\n* STATE_UNSPECIFIED: State unspecified.\n* ACTIVE: The provider is active, and may be used to validate authentication credentials.\n* DELETED: The provider is soft-deleted. Soft-deleted providers are permanently deleted\n  after approximately 30 days. You can restore a soft-deleted provider using\n  UndeleteWorkloadIdentityPoolProvider. You cannot reuse the ID of a soft-deleted provider\n  until it is permanently deleted."
+     },
+     "workload_identity_pool_id": {
+      "type": "string",
+      "required": true,
+      "description": "The ID used for the pool, which is the final component of the pool resource name. This\nvalue should be 4-32 characters, and may contain the characters [a-z0-9-]. The prefix\n'gcp-' is reserved for use by Google, and may not be specified."
+     },
+     "workload_identity_pool_provider_id": {
+      "type": "string",
+      "required": true,
+      "description": "The ID for the provider, which becomes the final component of the resource name. This\nvalue must be 4-32 characters, and may contain the characters [a-z0-9-]. The prefix\n'gcp-' is reserved for use by Google, and may not be specified."
+     }
+    },
+    "block_types": {
+     "aws": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "account_id": {
+         "type": "string",
+         "required": true,
+         "description": "The AWS account ID."
+        }
+       }
+      }
+     },
+     "oidc": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "allowed_audiences": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "description": "Acceptable values for the 'aud' field (audience) in the OIDC token. Token exchange\nrequests are rejected if the token audience does not match one of the configured\nvalues. Each audience may be at most 256 characters. A maximum of 10 audiences may\nbe configured.\n\nIf this list is empty, the OIDC token audience must be equal to the full canonical\nresource name of the WorkloadIdentityPoolProvider, with or without the HTTPS prefix.\nFor example:\n'''\n//iam.googleapis.com/projects/<project-number>/locations/<location>/workloadIdentityPools/<pool-id>/providers/<provider-id>\nhttps://iam.googleapis.com/projects/<project-number>/locations/<location>/workloadIdentityPools/<pool-id>/providers/<provider-id>\n'''"
+        },
+        "discovery_uri": {
+         "type": "string",
+         "optional": true,
+         "description": "The URL to fetch the OIDC discovery document from, overriding the default URL\nderived from 'issuer_uri'. If not set, 'discovery_uri' defaults to 'issuer_uri'\nwith '/.well-known/openid-configuration' appended, as per the OpenID Connect\nDiscovery 1.0 specification.\n\nIf set, 'discovery_uri' must meet the following requirements:\n  * Must start with 'https://'.\n  * Must not exceed 2000 characters.\n  * The scheme, host, and port must match 'issuer_uri'.\n  * The path must contain '/.well-known/<suffix>' (where '<suffix>' is not\n    empty, such as 'openid-configuration') and conform to the 'issuer_uri'\n    topology:\n    * The well-known path segment is inserted before the issuer path (for\n      example, 'https://example.com/.well-known/openid-configuration/tenant1'\n      for issuer 'https://example.com/tenant1'), or\n    * The well-known path segment is appended under the issuer path (for\n      example, 'https://example.com/tenant1/.well-known/openid-configuration'\n      for issuer 'https://example.com/tenant1')."
+        },
+        "issuer_uri": {
+         "type": "string",
+         "required": true,
+         "description": "The OIDC issuer URL."
+        },
+        "jwks_json": {
+         "type": "string",
+         "optional": true,
+         "description": "OIDC JWKs in JSON String format. For details on definition of a\nJWK, see https:tools.ietf.org/html/rfc7517. If not set, then we\nuse the 'jwks_uri' from the discovery document fetched from the\n.well-known path for the 'issuer_uri'. Currently, RSA and EC asymmetric\nkeys are supported. The JWK must use following format and include only\nthe following fields:\n'''\n{\n  \"keys\": [\n    {\n          \"kty\": \"RSA/EC\",\n          \"alg\": \"<algorithm>\",\n          \"use\": \"sig\",\n          \"kid\": \"<key-id>\",\n          \"n\": \"\",\n          \"e\": \"\",\n          \"x\": \"\",\n          \"y\": \"\",\n          \"crv\": \"\"\n    }\n  ]\n}\n'''"
+        }
+       }
+      }
+     },
+     "saml": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "idp_metadata_xml": {
+         "type": "string",
+         "required": true,
+         "description": "SAML Identity provider configuration metadata xml doc."
+        }
+       }
+      }
+     },
+     "x509": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "trust_store": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "intermediate_cas": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "pem_certificate": {
+               "type": "string",
+               "optional": true,
+               "description": "PEM certificate of the PKI used for validation. Must only contain one\nca certificate(either root or intermediate cert)."
+              }
+             }
+            }
+           },
+           "trust_anchors": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "block": {
+             "attributes": {
+              "pem_certificate": {
+               "type": "string",
+               "optional": true,
+               "description": "PEM certificate of the PKI used for validation. Must only contain one\nca certificate(either root or intermediate cert)."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_service_account_iam_member": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member": {
+      "type": "string",
+      "required": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     },
+     "service_account_id": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "condition": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "required": true
+        },
+        "title": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_storage_bucket_iam_member": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member": {
+      "type": "string",
+      "required": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "condition": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "required": true
+        },
+        "title": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_artifact_registry_repository_iam_member": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "location": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member": {
+      "type": "string",
+      "required": true
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "repository": {
+      "type": "string",
+      "required": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "condition": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "required": true
+        },
+        "title": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_pubsub_topic_iam_member": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member": {
+      "type": "string",
+      "required": true
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     },
+     "topic": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "condition": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "required": true
+        },
+        "title": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_bigquery_dataset_iam_member": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "dataset_id": {
+      "type": "string",
+      "required": true
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member": {
+      "type": "string",
+      "required": true
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "condition": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "required": true
+        },
+        "title": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
   }
  }
 }

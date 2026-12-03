@@ -61,6 +61,13 @@
     "google_cloud_run_v2_job",
     "google_cloud_run_v2_service_iam_member",
     "google_cloudfunctions2_function",
-    "google_vpc_access_connector"
+    "google_vpc_access_connector",
+    "google_iam_workload_identity_pool",
+    "google_iam_workload_identity_pool_provider",
+    "google_service_account_iam_member",
+    "google_storage_bucket_iam_member",
+    "google_artifact_registry_repository_iam_member",
+    "google_pubsub_topic_iam_member",
+    "google_bigquery_dataset_iam_member"
   ]
 }

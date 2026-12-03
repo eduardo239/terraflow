@@ -48,6 +48,16 @@ const G: Record<string, ReactNode> = {
   job: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m9 8.5 6 3.5-6 3.5z" /></>,
   function: <><path d="M14.5 4h-1.8a2.7 2.7 0 0 0-2.7 2.5L9 17.5A2.7 2.7 0 0 1 6.3 20H5" /><path d="M7 11h8" /><path d="m15.5 14 4 4M19.5 14l-4 4" opacity=".75" /></>,
   connector: <><circle cx="5.5" cy="12" r="2.5" /><rect x="14.5" y="7" width="6" height="10" rx="1.5" /><path d="M8 12h6.5" strokeDasharray="2 2" /></>,
+  repo: <><path d="M6 3.5h11.5v14H7.5A1.5 1.5 0 0 0 6 19z" /><path d="M6 19a1.5 1.5 0 0 0 1.5 1.5h10v-3" /><path d="M9.5 7.5h4" opacity=".7" /></>,
+  branch: <><circle cx="7" cy="5.5" r="2" /><circle cx="7" cy="18.5" r="2" /><circle cx="17" cy="8" r="2" /><path d="M7 7.5v9M17 10c0 4-10 2.5-10 6.5" /></>,
+  pull: <><circle cx="6.5" cy="5.5" r="2" /><circle cx="6.5" cy="18.5" r="2" /><circle cx="17.5" cy="18.5" r="2" /><path d="M6.5 7.5v9M17.5 16.5V9a3 3 0 0 0-3-3H11" /><path d="m13 4-2 2 2 2" /></>,
+  rules: <><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" /><circle cx="10" cy="9.5" r="1.3" /><circle cx="10" cy="15.5" r="1.3" /><path d="M10 10.8v3.4M14.5 11c0 2-4.5 1.5-4.5 3.2" opacity=".8" /></>,
+  workflow: <><rect x="3.5" y="4" width="7" height="6" rx="1.5" /><rect x="13.5" y="14" width="7" height="6" rx="1.5" /><path d="M7 10v4a3 3 0 0 0 3 3h3.5" /><path d="m12 15 1.5 2-1.5 2" opacity=".8" /></>,
+  environment: <><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /><path d="M4 20h16" /></>,
+  variable: <><path d="M7 4.5c-2 0-2.5 1-2.5 3v2c0 1.2-.7 2-1.5 2.5.8.5 1.5 1.3 1.5 2.5v2c0 2 .5 3 2.5 3M17 4.5c2 0 2.5 1 2.5 3v2c0 1.2.7 2 1.5 2.5-.8.5-1.5 1.3-1.5 2.5v2c0 2-.5 3-2.5 3" /><path d="m9.5 9 5 6M14.5 9l-5 6" opacity=".8" /></>,
+  team: <><circle cx="8.5" cy="8.5" r="2.8" /><circle cx="16.5" cy="9.5" r="2.3" /><path d="M3.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M14 14.6c.8-.4 1.6-.6 2.5-.6 2.1 0 3.6 1.4 4 4" /></>,
+  federation: <><circle cx="12" cy="12" r="3" /><circle cx="4.5" cy="6" r="1.8" /><circle cx="19.5" cy="6" r="1.8" /><circle cx="12" cy="20.5" r="1.8" /><path d="m6 7 3.6 3M18 7l-3.6 3M12 15v3.7" /></>,
+  oidc: <><circle cx="9" cy="12" r="5.5" /><path d="M14.5 12h6M18 12v3M20.5 12v2" /><path d="M9 9.5v5" opacity=".7" /></>,
   vm: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /><path d="M7 8h4M7 11h7" opacity=".7" /></>,
 }
 

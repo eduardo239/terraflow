@@ -1,0 +1,1762 @@
+{
+ "source": "integrations/github",
+ "version": "6.13.0",
+ "terraformVersion": "1.17.3",
+ "resources": {
+  "github_repository": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "allow_auto_merge": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to allow auto-merging pull requests on the repository."
+     },
+     "allow_forking": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Set to 'true' to allow private forking on the repository; this is only relevant if the repository is owned by an organization and is private or internal."
+     },
+     "allow_merge_commit": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'false' to disable merge commits on the repository."
+     },
+     "allow_rebase_merge": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'false' to disable rebase merges on the repository."
+     },
+     "allow_squash_merge": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'false' to disable squash merges on the repository."
+     },
+     "allow_update_branch": {
+      "type": "bool",
+      "optional": true,
+      "description": " Set to 'true' to always suggest updating pull request branches."
+     },
+     "archive_on_destroy": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to archive the repository instead of deleting on destroy."
+     },
+     "archived": {
+      "type": "bool",
+      "optional": true,
+      "description": "Specifies if the repository should be archived. Defaults to 'false'. NOTE Currently, the API does not support unarchiving."
+     },
+     "auto_init": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to produce an initial commit in the repository."
+     },
+     "default_branch": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true,
+      "description": "Can only be set after initial repository creation, and only if the target branch exists"
+     },
+     "delete_branch_on_merge": {
+      "type": "bool",
+      "optional": true,
+      "description": "Automatically delete head branch after a pull request is merged. Defaults to 'false'."
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A description of the repository."
+     },
+     "etag": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "fork": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Set to 'true' to fork an existing repository."
+     },
+     "full_name": {
+      "type": "string",
+      "computed": true,
+      "description": "A string of the form 'orgname/reponame'."
+     },
+     "git_clone_url": {
+      "type": "string",
+      "computed": true,
+      "description": "URL that can be provided to 'git clone' to clone the repository anonymously via the git protocol."
+     },
+     "gitignore_template": {
+      "type": "string",
+      "optional": true,
+      "description": "Use the name of the template without the extension. For example, 'Haskell'."
+     },
+     "has_discussions": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to enable GitHub Discussions on the repository. Defaults to 'false'."
+     },
+     "has_downloads": {
+      "type": "bool",
+      "optional": true,
+      "deprecated": true,
+      "description": "Set to 'true' to enable the (deprecated) downloads features on the repository."
+     },
+     "has_issues": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to enable the GitHub Issues features on the repository"
+     },
+     "has_projects": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to enable the GitHub Projects features on the repository. Per the GitHub documentation when in an organization that has disabled repository projects it will default to 'false' and will otherwise default to 'true'. If you specify 'true' when it has been disabled it will return an error."
+     },
+     "has_wiki": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to enable the GitHub Wiki features on the repository."
+     },
+     "homepage_url": {
+      "type": "string",
+      "optional": true,
+      "description": "URL of a page describing the project."
+     },
+     "html_url": {
+      "type": "string",
+      "computed": true,
+      "description": "URL to the repository on the web."
+     },
+     "http_clone_url": {
+      "type": "string",
+      "computed": true,
+      "description": "URL that can be provided to 'git clone' to clone the repository via HTTPS."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ignore_vulnerability_alerts_during_read": {
+      "type": "bool",
+      "optional": true,
+      "deprecated": true
+     },
+     "is_template": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set to 'true' to tell GitHub that this is a template repository."
+     },
+     "license_template": {
+      "type": "string",
+      "optional": true,
+      "description": "Use the name of the template without the extension. For example, 'mit' or 'mpl-2.0'."
+     },
+     "merge_commit_message": {
+      "type": "string",
+      "optional": true,
+      "description": "Can be 'PR_BODY', 'PR_TITLE', or 'BLANK' for a default merge commit message."
+     },
+     "merge_commit_title": {
+      "type": "string",
+      "optional": true,
+      "description": "Can be 'PR_TITLE' or 'MERGE_MESSAGE' for a default merge commit title."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the repository."
+     },
+     "node_id": {
+      "type": "string",
+      "computed": true,
+      "description": "GraphQL global node id for use with v4 API."
+     },
+     "primary_language": {
+      "type": "string",
+      "computed": true
+     },
+     "private": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "repo_id": {
+      "type": "number",
+      "computed": true,
+      "description": "GitHub ID for the repository."
+     },
+     "source_owner": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The owner of the source repository to fork from."
+     },
+     "source_repo": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The name of the source repository to fork from."
+     },
+     "squash_merge_commit_message": {
+      "type": "string",
+      "optional": true,
+      "description": "Can be 'PR_BODY', 'COMMIT_MESSAGES', or 'BLANK' for a default squash merge commit message."
+     },
+     "squash_merge_commit_title": {
+      "type": "string",
+      "optional": true,
+      "description": "Can be 'PR_TITLE' or 'COMMIT_OR_PR_TITLE' for a default squash merge commit title."
+     },
+     "ssh_clone_url": {
+      "type": "string",
+      "computed": true,
+      "description": "URL that can be provided to 'git clone' to clone the repository via SSH."
+     },
+     "svn_url": {
+      "type": "string",
+      "computed": true,
+      "description": "URL that can be provided to 'svn checkout' to check out the repository via GitHub's Subversion protocol emulation."
+     },
+     "topics": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "The list of topics of the repository."
+     },
+     "visibility": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Can be 'public' or 'private'. If your organization is associated with an enterprise account using GitHub Enterprise Cloud or GitHub Enterprise Server 2.20+, visibility can also be 'internal'."
+     },
+     "vulnerability_alerts": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "deprecated": true,
+      "description": "Set to 'true' to enable security alerts for vulnerable dependencies. Enabling requires alerts to be enabled on the owner level. (Note for importing: GitHub enables the alerts on all repos by default). Note that vulnerability alerts have not been successfully tested on any GitHub Enterprise instance and may be unavailable in those settings."
+     },
+     "web_commit_signoff_required": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Require contributors to sign off on web-based commits."
+     }
+    },
+    "block_types": {
+     "pages": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "build_type": {
+         "type": "string",
+         "optional": true,
+         "description": "The type the page should be sourced."
+        },
+        "cname": {
+         "type": "string",
+         "optional": true,
+         "description": "The custom domain for the repository. This can only be set after the repository has been created."
+        },
+        "custom_404": {
+         "type": "bool",
+         "computed": true,
+         "description": "Whether the rendered GitHub Pages site has a custom 404 page"
+        },
+        "html_url": {
+         "type": "string",
+         "computed": true,
+         "description": "URL to the repository on the web."
+        },
+        "status": {
+         "type": "string",
+         "computed": true,
+         "description": "The GitHub Pages site's build status e.g. building or built."
+        },
+        "url": {
+         "type": "string",
+         "computed": true
+        }
+       },
+       "block_types": {
+        "source": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "branch": {
+            "type": "string",
+            "required": true,
+            "description": "The repository branch used to publish the site's source files. (i.e. 'main' or 'gh-pages')"
+           },
+           "path": {
+            "type": "string",
+            "optional": true,
+            "description": "The repository directory from which the site publishes (Default: '/')"
+           }
+          }
+         }
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "security_and_analysis": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "advanced_security": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable advanced security features on the repository. Can be 'enabled' or 'disabled', This value being present when split licensing is enabled will error out."
+           }
+          }
+         }
+        },
+        "code_security": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable code security on the repository. Can be 'enabled' or 'disabled'. If set to 'enabled', the repository's visibility must be 'public', 'security_and_analysis[0].advanced_security[0].status' must also be set to 'enabled', or your Organization must have split licensing for Advanced security."
+           }
+          }
+         }
+        },
+        "secret_scanning": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable secret scanning on the repository. Can be 'enabled' or 'disabled'. If set to 'enabled', the repository's visibility must be 'public', 'security_and_analysis[0].advanced_security[0].status' must also be set to 'enabled', or your Organization must have split licensing for Advanced security."
+           }
+          }
+         }
+        },
+        "secret_scanning_ai_detection": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable secret scanning AI detection on the repository. Can be 'enabled' or 'disabled'. If set to 'enabled', the repository's visibility must be 'public', 'security_and_analysis[0].advanced_security[0].status' must also be set to 'enabled', or your Organization must have split licensing for Advanced security."
+           }
+          }
+         }
+        },
+        "secret_scanning_non_provider_patterns": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable secret scanning non-provider patterns on the repository. Can be 'enabled' or 'disabled'. If set to 'enabled', the repository's visibility must be 'public', 'security_and_analysis[0].advanced_security[0].status' must also be set to 'enabled', or your Organization must have split licensing for Advanced security."
+           }
+          }
+         }
+        },
+        "secret_scanning_push_protection": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status": {
+            "type": "string",
+            "required": true,
+            "description": "Set to 'enabled' to enable secret scanning push protection on the repository. Can be 'enabled' or 'disabled'. If set to 'enabled', the repository's visibility must be 'public', 'security_and_analysis[0].advanced_security[0].status' must also be set to 'enabled', or your Organization must have split licensing for Advanced security."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "template": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "include_all_branches": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether the new repository should include all the branches from the template repository (defaults to 'false', which includes only the default branch from the template)."
+        },
+        "owner": {
+         "type": "string",
+         "required": true,
+         "description": "The GitHub organization or user the template repository is owned by."
+        },
+        "repository": {
+         "type": "string",
+         "required": true,
+         "description": "The name of the template repository."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "github_branch": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "branch": {
+      "type": "string",
+      "required": true,
+      "description": "The repository branch to create."
+     },
+     "etag": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "An etag representing the Branch object."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ref": {
+      "type": "string",
+      "computed": true,
+      "description": "A string representing a branch reference, in the form of 'refs/heads/<branch>'."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The GitHub repository name."
+     },
+     "sha": {
+      "type": "string",
+      "computed": true,
+      "description": "A string storing the reference's HEAD commit's SHA1."
+     },
+     "source_branch": {
+      "type": "string",
+      "optional": true,
+      "description": "The branch name to start from. Defaults to 'main'."
+     },
+     "source_sha": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The commit hash to start from. Defaults to the tip of 'source_branch'. If provided, 'source_branch' is ignored."
+     }
+    }
+   }
+  },
+  "github_branch_default": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "branch": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the branch to set as the default (e.g. 'main')."
+     },
+     "etag": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The ETag header for the repository API response."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "rename": {
+      "type": "bool",
+      "optional": true,
+      "description": "If `true` rename the existing branch when the `branch` input is changed. Defaults to 'false'."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the GitHub repository."
+     },
+     "repository_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The ID of the GitHub repository."
+     },
+     "wait_for_rename": {
+      "type": "bool",
+      "optional": true,
+      "description": "If `true`, poll until GitHub propagates the renamed default branch before proceeding. Only has effect when `rename` is also `true`. Defaults to 'false'."
+     }
+    }
+   }
+  },
+  "github_branch_protection": {
+   "version": 2,
+   "block": {
+    "attributes": {
+     "allows_deletions": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' to allow the branch to be deleted."
+     },
+     "allows_force_pushes": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' to allow force pushes on the branch."
+     },
+     "enforce_admins": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' enforces status checks for repository administrators."
+     },
+     "force_push_bypassers": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "The list of actor Names/IDs that are allowed to bypass force push restrictions. Actor names must either begin with a '/' for users or the organization name followed by a '/' for teams."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "lock_branch": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' will make the branch read-only and preventing any pushes to it."
+     },
+     "pattern": {
+      "type": "string",
+      "required": true,
+      "description": "Identifies the protection rule pattern."
+     },
+     "repository_id": {
+      "type": "string",
+      "required": true,
+      "description": "The name or node ID of the repository associated with this branch protection rule."
+     },
+     "require_conversation_resolution": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' requires all conversations on code must be resolved before a pull request can be merged."
+     },
+     "require_signed_commits": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' requires all commits to be signed with GPG."
+     },
+     "required_linear_history": {
+      "type": "bool",
+      "optional": true,
+      "description": "Setting this to 'true' enforces a linear commit Git history, which prevents anyone from pushing merge commits to a branch."
+     }
+    },
+    "block_types": {
+     "required_pull_request_reviews": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "dismiss_stale_reviews": {
+         "type": "bool",
+         "optional": true,
+         "description": "Dismiss approved reviews automatically when a new commit is pushed."
+        },
+        "dismissal_restrictions": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "The list of actor Names/IDs with dismissal access. If not empty, 'restrict_dismissals' is ignored. Actor names must either begin with a '/' for users or the organization name followed by a '/' for teams."
+        },
+        "pull_request_bypassers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "The list of actor Names/IDs that are allowed to bypass pull request requirements. Actor names must either begin with a '/' for users or the organization name followed by a '/' for teams."
+        },
+        "require_code_owner_reviews": {
+         "type": "bool",
+         "optional": true,
+         "description": "Require an approved review in pull requests including files with a designated code owner."
+        },
+        "require_last_push_approval": {
+         "type": "bool",
+         "optional": true,
+         "description": "Require that The most recent push must be approved by someone other than the last pusher."
+        },
+        "required_approving_review_count": {
+         "type": "number",
+         "optional": true,
+         "description": "Require 'x' number of approvals to satisfy branch protection requirements. If this is specified it must be a number between 0-6."
+        },
+        "restrict_dismissals": {
+         "type": "bool",
+         "optional": true,
+         "description": "Restrict pull request review dismissals."
+        }
+       }
+      }
+     },
+     "required_status_checks": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "contexts": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "The list of status checks to require in order to merge into this branch. No status checks are required by default."
+        },
+        "strict": {
+         "type": "bool",
+         "optional": true,
+         "description": "Require branches to be up to date before merging."
+        }
+       }
+      }
+     },
+     "restrict_pushes": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "blocks_creations": {
+         "type": "bool",
+         "optional": true,
+         "description": "Restrict pushes that create matching branches."
+        },
+        "push_allowances": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "The list of actor Names/IDs that may push to the branch. Actor names must either begin with a '/' for users or the organization name followed by a '/' for teams."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "github_repository_ruleset": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "enforcement": {
+      "type": "string",
+      "required": true,
+      "description": "Possible values for Enforcement are `disabled`, `active`, `evaluate`. Note: `evaluate` is currently only supported for owners of type `organization`."
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the ruleset."
+     },
+     "node_id": {
+      "type": "string",
+      "computed": true,
+      "description": "GraphQL global node id for use with v4 API."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the repository to apply ruleset to."
+     },
+     "ruleset_id": {
+      "type": "number",
+      "computed": true,
+      "description": "GitHub ID for the ruleset."
+     },
+     "target": {
+      "type": "string",
+      "required": true,
+      "description": "Possible values are branch, push and tag"
+     }
+    },
+    "block_types": {
+     "bypass_actors": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "actor_id": {
+         "type": "number",
+         "optional": true,
+         "description": "The ID of the actor that can bypass a ruleset. If `actor_type` is `Integration`, `actor_id` is a GitHub App ID. When `actor_type` is `User`, this should be set to the numeric GitHub user ID. Some actor types such as `OrganizationAdmin`, `EnterpriseOwner`, and `DeployKey` do not have an ID — this argument should not be set in those cases as the GitHub API will ignore it."
+        },
+        "actor_type": {
+         "type": "string",
+         "required": true,
+         "description": "The type of actor that can bypass a ruleset. Can be one of: `RepositoryRole`, `Team`, `Integration`, `OrganizationAdmin`, `DeployKey`, `EnterpriseOwner`, or `User`. See https://docs.github.com/en/rest/repos/rules for more information."
+        },
+        "bypass_mode": {
+         "type": "string",
+         "required": true,
+         "description": "When the specified actor can bypass the ruleset. pull_request means that an actor can only bypass rules on pull requests. Can be one of: `always`, `pull_request`, `exempt`."
+        }
+       }
+      }
+     },
+     "conditions": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "ref_name": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "exclude": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true,
+            "description": "Array of ref names or patterns to exclude. The condition will not pass if any of these patterns match."
+           },
+           "include": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true,
+            "description": "Array of ref names or patterns to include. One of these patterns must match for the condition to pass. Also accepts `~DEFAULT_BRANCH` to include the default branch or `~ALL` to include all branches."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "rules": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "creation": {
+         "type": "bool",
+         "optional": true,
+         "description": "Only allow users with bypass permission to create matching refs."
+        },
+        "deletion": {
+         "type": "bool",
+         "optional": true,
+         "description": "Only allow users with bypass permissions to delete matching refs."
+        },
+        "non_fast_forward": {
+         "type": "bool",
+         "optional": true,
+         "description": "Prevent users with push access from force pushing to branches."
+        },
+        "required_linear_history": {
+         "type": "bool",
+         "optional": true,
+         "description": "Prevent merge commits from being pushed to matching branches."
+        },
+        "required_signatures": {
+         "type": "bool",
+         "optional": true,
+         "description": "Commits pushed to matching branches must have verified signatures."
+        },
+        "update": {
+         "type": "bool",
+         "optional": true,
+         "description": "Only allow users with bypass permission to update matching refs."
+        },
+        "update_allows_fetch_and_merge": {
+         "type": "bool",
+         "optional": true,
+         "description": "Branch can pull changes from its upstream repository. This is only applicable to forked repositories. Requires `update` to be set to `true`."
+        }
+       },
+       "block_types": {
+        "branch_name_pattern": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "optional": true,
+            "description": "How this rule will appear to users."
+           },
+           "negate": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the rule will fail if the pattern matches."
+           },
+           "operator": {
+            "type": "string",
+            "required": true,
+            "description": "The operator to use for matching. Can be one of: `starts_with`, `ends_with`, `contains`, `regex`."
+           },
+           "pattern": {
+            "type": "string",
+            "required": true,
+            "description": "The pattern to match with."
+           }
+          }
+         }
+        },
+        "commit_author_email_pattern": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "optional": true,
+            "description": "How this rule will appear to users."
+           },
+           "negate": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the rule will fail if the pattern matches."
+           },
+           "operator": {
+            "type": "string",
+            "required": true,
+            "description": "The operator to use for matching. Can be one of: `starts_with`, `ends_with`, `contains`, `regex`."
+           },
+           "pattern": {
+            "type": "string",
+            "required": true,
+            "description": "The pattern to match with."
+           }
+          }
+         }
+        },
+        "commit_message_pattern": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "optional": true,
+            "description": "How this rule will appear to users."
+           },
+           "negate": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the rule will fail if the pattern matches."
+           },
+           "operator": {
+            "type": "string",
+            "required": true,
+            "description": "The operator to use for matching. Can be one of: `starts_with`, `ends_with`, `contains`, `regex`."
+           },
+           "pattern": {
+            "type": "string",
+            "required": true,
+            "description": "The pattern to match with."
+           }
+          }
+         }
+        },
+        "committer_email_pattern": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "optional": true,
+            "description": "How this rule will appear to users."
+           },
+           "negate": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the rule will fail if the pattern matches."
+           },
+           "operator": {
+            "type": "string",
+            "required": true,
+            "description": "The operator to use for matching. Can be one of: `starts_with`, `ends_with`, `contains`, `regex`."
+           },
+           "pattern": {
+            "type": "string",
+            "required": true,
+            "description": "The pattern to match with."
+           }
+          }
+         }
+        },
+        "copilot_code_review": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "review_draft_pull_requests": {
+            "type": "bool",
+            "optional": true,
+            "description": "Copilot automatically reviews draft pull requests before they are marked as ready for review. Defaults to `false`."
+           },
+           "review_on_push": {
+            "type": "bool",
+            "optional": true,
+            "description": "Copilot automatically reviews each new push to the pull request. Defaults to `false`."
+           }
+          }
+         }
+        },
+        "file_extension_restriction": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "restricted_file_extensions": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "required": true,
+            "description": "A list of file extensions."
+           }
+          }
+         }
+        },
+        "file_path_restriction": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "restricted_file_paths": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true,
+            "description": "The file paths that are restricted from being pushed to the commit graph."
+           }
+          }
+         }
+        },
+        "max_file_path_length": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max_file_path_length": {
+            "type": "number",
+            "required": true,
+            "description": "The maximum allowed length of a file path."
+           }
+          }
+         }
+        },
+        "max_file_size": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max_file_size": {
+            "type": "number",
+            "required": true,
+            "description": "The maximum allowed size of a file in megabytes (MB). Valid range is 1-100 MB."
+           }
+          }
+         }
+        },
+        "merge_queue": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "check_response_timeout_minutes": {
+            "type": "number",
+            "optional": true,
+            "description": "Maximum time for a required status check to report a conclusion. After this much time has elapsed, checks that have not reported a conclusion will be assumed to have failed. Defaults to `60`."
+           },
+           "grouping_strategy": {
+            "type": "string",
+            "optional": true,
+            "description": "When set to ALLGREEN, the merge commit created by merge queue for each PR in the group must pass all required checks to merge. When set to HEADGREEN, only the commit at the head of the merge group, i.e. the commit containing changes from all of the PRs in the group, must pass its required checks to merge. Can be one of: ALLGREEN, HEADGREEN. Defaults to `ALLGREEN`."
+           },
+           "max_entries_to_build": {
+            "type": "number",
+            "optional": true,
+            "description": "Limit the number of queued pull requests requesting checks and workflow runs at the same time. Defaults to `5`."
+           },
+           "max_entries_to_merge": {
+            "type": "number",
+            "optional": true,
+            "description": "The maximum number of PRs that will be merged together in a group. Defaults to `5`."
+           },
+           "merge_method": {
+            "type": "string",
+            "optional": true,
+            "description": "Method to use when merging changes from queued pull requests. Can be one of: MERGE, SQUASH, REBASE. Defaults to `MERGE`."
+           },
+           "min_entries_to_merge": {
+            "type": "number",
+            "optional": true,
+            "description": "The minimum number of PRs that will be merged together in a group. Defaults to `1`."
+           },
+           "min_entries_to_merge_wait_minutes": {
+            "type": "number",
+            "optional": true,
+            "description": "The time merge queue should wait after the first PR is added to the queue for the minimum group size to be met. After this time has elapsed, the minimum group size will be ignored and a smaller group will be merged. Defaults to `5`."
+           }
+          }
+         }
+        },
+        "pull_request": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "allowed_merge_methods": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true,
+            "computed": true,
+            "description": "Array of allowed merge methods. Allowed values include `merge`, `squash`, and `rebase`. At least one option must be enabled."
+           },
+           "dismiss_stale_reviews_on_push": {
+            "type": "bool",
+            "optional": true,
+            "description": "New, reviewable commits pushed will dismiss previous pull request review approvals. Defaults to `false`."
+           },
+           "require_code_owner_review": {
+            "type": "bool",
+            "optional": true,
+            "description": "Require an approving review in pull requests that modify files that have a designated code owner. Defaults to `false`."
+           },
+           "require_last_push_approval": {
+            "type": "bool",
+            "optional": true,
+            "description": "Whether the most recent reviewable push must be approved by someone other than the person who pushed it. Defaults to `false`."
+           },
+           "required_approving_review_count": {
+            "type": "number",
+            "optional": true,
+            "description": "The number of approving reviews that are required before a pull request can be merged. Defaults to `0`."
+           },
+           "required_review_thread_resolution": {
+            "type": "bool",
+            "optional": true,
+            "description": "All conversations on code must be resolved before a pull request can be merged. Defaults to `false`."
+           }
+          },
+          "block_types": {
+           "required_reviewers": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "file_patterns": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "required": true,
+               "description": "File patterns (fnmatch syntax) that this reviewer must approve."
+              },
+              "minimum_approvals": {
+               "type": "number",
+               "required": true,
+               "description": "Minimum number of approvals required from this reviewer. Set to 0 to make approval optional."
+              }
+             },
+             "block_types": {
+              "reviewer": {
+               "nesting_mode": "list",
+               "min_items": 1,
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "id": {
+                  "type": "number",
+                  "required": true,
+                  "description": "The ID of the reviewer that must review."
+                 },
+                 "type": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The type of reviewer. Currently only `Team` is supported."
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "required_code_scanning": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "required_code_scanning_tool": {
+            "nesting_mode": "set",
+            "min_items": 1,
+            "block": {
+             "attributes": {
+              "alerts_threshold": {
+               "type": "string",
+               "required": true,
+               "description": "The severity level at which code scanning results that raise alerts block a reference update. Can be one of: `none`, `errors`, `errors_and_warnings`, `all`."
+              },
+              "security_alerts_threshold": {
+               "type": "string",
+               "required": true,
+               "description": "The severity level at which code scanning results that raise security alerts block a reference update. Can be one of: `none`, `critical`, `high_or_higher`, `medium_or_higher`, `all`."
+              },
+              "tool": {
+               "type": "string",
+               "required": true,
+               "description": "The name of a code scanning tool"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "required_deployments": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "required_deployment_environments": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true,
+            "description": "The environments that must be successfully deployed to before branches can be merged."
+           }
+          }
+         }
+        },
+        "required_status_checks": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "do_not_enforce_on_create": {
+            "type": "bool",
+            "optional": true,
+            "description": "Allow repositories and branches to be created if a check would otherwise prohibit it."
+           },
+           "strict_required_status_checks_policy": {
+            "type": "bool",
+            "optional": true,
+            "description": "Whether pull requests targeting a matching branch must be tested with the latest code. This setting will not take effect unless at least one status check is enabled. Defaults to `false`."
+           }
+          },
+          "block_types": {
+           "required_check": {
+            "nesting_mode": "set",
+            "min_items": 1,
+            "block": {
+             "attributes": {
+              "context": {
+               "type": "string",
+               "required": true,
+               "description": "The status check context name that must be present on the commit."
+              },
+              "integration_id": {
+               "type": "number",
+               "optional": true,
+               "description": "The optional integration ID that this status check must originate from."
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "tag_name_pattern": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "optional": true,
+            "description": "How this rule will appear to users."
+           },
+           "negate": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the rule will fail if the pattern matches."
+           },
+           "operator": {
+            "type": "string",
+            "required": true,
+            "description": "The operator to use for matching. Can be one of: `starts_with`, `ends_with`, `contains`, `regex`."
+           },
+           "pattern": {
+            "type": "string",
+            "required": true,
+            "description": "The pattern to match with."
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "github_repository_pull_request": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "base_ref": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the branch serving as the base of the Pull Request."
+     },
+     "base_repository": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the base repository to retrieve the Pull Requests from."
+     },
+     "base_sha": {
+      "type": "string",
+      "computed": true,
+      "description": "Head commit SHA of the Pull Request base."
+     },
+     "body": {
+      "type": "string",
+      "optional": true,
+      "description": "Body of the Pull Request."
+     },
+     "draft": {
+      "type": "bool",
+      "computed": true,
+      "description": "Indicates Whether this Pull Request is a draft."
+     },
+     "head_ref": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the branch serving as the head of the Pull Request."
+     },
+     "head_sha": {
+      "type": "string",
+      "computed": true,
+      "description": "Head commit SHA of the Pull Request head."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "labels": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true,
+      "description": "List of names of labels on the PR"
+     },
+     "maintainer_can_modify": {
+      "type": "bool",
+      "optional": true,
+      "description": "Controls whether the base repository maintainers can modify the Pull Request. Default: 'false'."
+     },
+     "number": {
+      "type": "number",
+      "computed": true,
+      "description": "The number of the Pull Request within the repository."
+     },
+     "opened_at": {
+      "type": "number",
+      "computed": true,
+      "description": "Unix timestamp indicating the Pull Request creation time."
+     },
+     "opened_by": {
+      "type": "string",
+      "computed": true,
+      "description": "Username of the PR creator"
+     },
+     "owner": {
+      "type": "string",
+      "optional": true,
+      "description": "Owner of the repository. If not provided, the provider's default owner is used."
+     },
+     "state": {
+      "type": "string",
+      "computed": true,
+      "description": "The current Pull Request state - can be 'open', 'closed' or 'merged'."
+     },
+     "title": {
+      "type": "string",
+      "required": true,
+      "description": "The title of the Pull Request."
+     },
+     "updated_at": {
+      "type": "number",
+      "computed": true,
+      "description": "The timestamp of the last Pull Request update."
+     }
+    }
+   }
+  },
+  "github_repository_file": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "autocreate_branch": {
+      "type": "bool",
+      "optional": true,
+      "deprecated": true,
+      "description": "Automatically create the branch if it could not be found. Subsequent reads if the branch is deleted will occur from 'autocreate_branch_source_branch'"
+     },
+     "autocreate_branch_source_branch": {
+      "type": "string",
+      "optional": true,
+      "deprecated": true,
+      "description": "The branch name to start from, if 'autocreate_branch' is set. Defaults to 'main'."
+     },
+     "autocreate_branch_source_sha": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true,
+      "description": "The commit hash to start from, if 'autocreate_branch' is set. Defaults to the tip of 'autocreate_branch_source_branch'. If provided, 'autocreate_branch_source_branch' is ignored."
+     },
+     "branch": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The branch name, defaults to the repository's default branch"
+     },
+     "commit_author": {
+      "type": "string",
+      "optional": true,
+      "description": "The commit author name, defaults to the authenticated user's name. GitHub app users may omit author and email information so GitHub can verify commits as the GitHub App. "
+     },
+     "commit_email": {
+      "type": "string",
+      "optional": true,
+      "description": "The commit author email address, defaults to the authenticated user's email address. GitHub app users may omit author and email information so GitHub can verify commits as the GitHub App."
+     },
+     "commit_message": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The commit message when creating, updating or deleting the file"
+     },
+     "commit_sha": {
+      "type": "string",
+      "computed": true,
+      "description": "The SHA of the commit that modified the file"
+     },
+     "content": {
+      "type": "string",
+      "required": true,
+      "description": "The file's content"
+     },
+     "file": {
+      "type": "string",
+      "required": true,
+      "description": "The file path to manage"
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "overwrite_on_create": {
+      "type": "bool",
+      "optional": true,
+      "description": "Enable overwriting existing files, defaults to \"false\""
+     },
+     "ref": {
+      "type": "string",
+      "computed": true,
+      "description": "The name of the commit/branch/tag"
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The repository name"
+     },
+     "repository_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The repository ID"
+     },
+     "sha": {
+      "type": "string",
+      "computed": true,
+      "description": "The blob SHA of the file"
+     }
+    }
+   }
+  },
+  "github_repository_environment": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "can_admins_bypass": {
+      "type": "bool",
+      "optional": true,
+      "description": "Can Admins bypass deployment protections"
+     },
+     "environment": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the environment."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "prevent_self_review": {
+      "type": "bool",
+      "optional": true,
+      "description": "Prevent users from approving workflows runs that they triggered."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The repository of the environment."
+     },
+     "repository_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The ID of the GitHub repository."
+     },
+     "wait_timer": {
+      "type": "number",
+      "optional": true,
+      "description": "Amount of time to delay a job after the job is initially triggered."
+     }
+    },
+    "block_types": {
+     "deployment_branch_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "custom_branch_policies": {
+         "type": "bool",
+         "required": true,
+         "description": "Whether only branches that match the specified name patterns can deploy to this environment."
+        },
+        "protected_branches": {
+         "type": "bool",
+         "required": true,
+         "description": "Whether only branches with branch protection rules can deploy to this environment."
+        }
+       }
+      }
+     },
+     "reviewers": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "teams": {
+         "type": [
+          "set",
+          "number"
+         ],
+         "optional": true,
+         "description": "Up to 6 IDs for teams who may review jobs that reference the environment. Reviewers must have at least read access to the repository. Only one of the required reviewers needs to approve the job for it to proceed."
+        },
+        "users": {
+         "type": [
+          "set",
+          "number"
+         ],
+         "optional": true,
+         "description": "Up to 6 IDs for users who may review jobs that reference the environment. Reviewers must have at least read access to the repository. Only one of the required reviewers needs to approve the job for it to proceed."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "github_actions_variable": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "created_at": {
+      "type": "string",
+      "computed": true,
+      "description": "Date of 'actions_variable' creation."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the repository."
+     },
+     "repository_id": {
+      "type": "number",
+      "computed": true,
+      "description": "ID of the repository."
+     },
+     "updated_at": {
+      "type": "string",
+      "computed": true,
+      "description": "Date of 'actions_variable' update."
+     },
+     "value": {
+      "type": "string",
+      "required": true,
+      "description": "Value of the variable."
+     },
+     "variable_name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the variable."
+     }
+    }
+   }
+  },
+  "github_actions_environment_variable": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "created_at": {
+      "type": "string",
+      "computed": true,
+      "description": "Date of 'actions_variable' creation."
+     },
+     "environment": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the environment."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the repository."
+     },
+     "repository_id": {
+      "type": "number",
+      "computed": true,
+      "description": "ID of the repository."
+     },
+     "updated_at": {
+      "type": "string",
+      "computed": true,
+      "description": "Date of 'actions_variable' update."
+     },
+     "value": {
+      "type": "string",
+      "required": true,
+      "description": "Value of the variable."
+     },
+     "variable_name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the variable."
+     }
+    }
+   }
+  },
+  "github_team": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "create_default_maintainer": {
+      "type": "bool",
+      "optional": true,
+      "deprecated": true,
+      "description": "Adds a default maintainer to the team. Adds the creating user to the team when 'true'."
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A description of the team."
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ldap_dn": {
+      "type": "string",
+      "optional": true,
+      "description": "The LDAP Distinguished Name of the group where membership will be synchronized. Only available in GitHub Enterprise Server."
+     },
+     "members_count": {
+      "type": "number",
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the team."
+     },
+     "node_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The Node ID of the created team."
+     },
+     "notification_setting": {
+      "type": "string",
+      "optional": true,
+      "description": "The notification setting for the team. Must be one of 'notifications_enabled' or 'notifications_disabled'."
+     },
+     "parent_team_id": {
+      "type": "string",
+      "optional": true,
+      "description": "The ID or slug of the parent team, if this is a nested team."
+     },
+     "parent_team_read_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The id of the parent team read in Github."
+     },
+     "parent_team_read_slug": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The id of the parent team read in Github."
+     },
+     "privacy": {
+      "type": "string",
+      "optional": true,
+      "description": "The level of privacy for the team. Must be one of 'secret' or 'closed'."
+     },
+     "slug": {
+      "type": "string",
+      "computed": true,
+      "description": "The slug of the created team."
+     }
+    }
+   }
+  },
+  "github_team_repository": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "permission": {
+      "type": "string",
+      "optional": true,
+      "description": "The permissions of team members regarding the repository. Must be one of 'pull', 'triage', 'push', 'maintain', 'admin' or the name of an existing custom repository role within the organisation."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The repository to add to the team."
+     },
+     "team_id": {
+      "type": "string",
+      "required": true,
+      "description": "ID or slug of team"
+     }
+    }
+   }
+  },
+  "github_repository_collaborator": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "invitation_id": {
+      "type": "string",
+      "computed": true,
+      "description": "ID of the invitation to be used in 'github_user_invitation_accepter'"
+     },
+     "permission": {
+      "type": "string",
+      "optional": true,
+      "description": "The permission of the outside collaborator for the repository. Must be one of 'pull', 'push', 'maintain', 'triage' or 'admin' or the name of an existing custom repository role within the organization for organization-owned repositories. Must be 'push' for personal repositories. Defaults to 'push'."
+     },
+     "permission_diff_suppression": {
+      "type": "bool",
+      "optional": true,
+      "description": "Suppress plan diffs for triage and maintain. Defaults to 'false'."
+     },
+     "repository": {
+      "type": "string",
+      "required": true,
+      "description": "The GitHub repository"
+     },
+     "username": {
+      "type": "string",
+      "required": true,
+      "description": "The user to add to the repository as a collaborator."
+     }
+    }
+   }
+  }
+ }
+}

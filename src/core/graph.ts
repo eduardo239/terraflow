@@ -1,4 +1,4 @@
-import { providerOf, resourceDef } from '../catalog'
+import { LANES, resourceDef } from '../catalog'
 import { isRef, isRefList, type BlockItem, type FieldDef, type Values } from '../catalog/types'
 import type { Project } from './project'
 
@@ -30,8 +30,7 @@ function vmNetworks(project: Project, values: Values): Set<string> {
 }
 
 export function buildGraph(project: Project): Graph {
-  const p = providerOf(project.provider.id)
-  const lanes = new Set(p.lanes.map((l) => l.id))
+  const lanes = new Set(LANES.map((l) => l.id))
   const nodes: GNode[] = []
   const edges: GEdge[] = []
   const ids = new Set(project.resources.map((r) => r.id))

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { providerOf } from '../catalog'
+import { PROVIDER_LIST } from '../catalog'
 import { versionConstraint } from '../core/generate'
-import { APP_VERSION, FORMAT_VERSION, MODULE_NAME, type Project, type Settings } from '../core/project'
+import { APP_VERSION, FORMAT_VERSION, GITHUB_OWNER, MODULE_NAME, usedProviders, type Project, type Settings } from '../core/project'
 import { l, t, useLocale } from '../i18n'
 import { IconLock } from './Icons'
 import { ResourceIcon } from './ResourceIcon'
@@ -10,13 +10,15 @@ const BILLING = /^([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})?$/
 
 export function ModuleView({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   useLocale()
-  const p = providerOf(project.provider.id)
+  const providers = usedProviders(project)
   const s = project.settings
   const [name, setName] = useState(project.name)
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...project, settings: { ...s, [k]: v } })
   const nameOk = MODULE_NAME.test(name)
   const [billing, setBilling] = useState(s.billingAccount)
   const billingOk = BILLING.test(billing)
+  const [owner, setOwner] = useState(s.githubOwner)
+  const ownerOk = GITHUB_OWNER.test(owner)
 
   return (
     <div className="scroll-pane">
@@ -54,6 +56,12 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
               <div className="f-label"><label htmlFor="m-zone">{t('module.zone')}</label></div>
               <input id="m-zone" className="input mono" value={s.zone} maxLength={64} spellCheck={false} onChange={(e) => set('zone', e.target.value.trim())} />
             </div>
+            <div className={`field${ownerOk ? '' : ' invalid'}`}>
+              <div className="f-label"><label htmlFor="m-owner">{t('module.githubOwner')}</label></div>
+              <input id="m-owner" className="input mono" value={owner} maxLength={39} spellCheck={false} placeholder="my-org"
+                onChange={(e) => { const v = e.target.value.trim(); setOwner(v); if (GITHUB_OWNER.test(v)) set('githubOwner', v) }} />
+              <p className="f-help">{t('module.githubOwnerHelp')}</p>
+            </div>
           </div>
           <h4 className="section-title">{t('module.kind')}</h4>
           <div className="choice-grid" role="radiogroup" aria-label={t('module.kind')}>
@@ -69,9 +77,9 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
         <section className="card">
           <div className="card-title"><h3>{t('module.versions')}</h3></div>
           <div className="meta-grid">
-            <div className="meta-tile"><small>{t('module.providerV')}</small><b className="mono">{p.source} {p.version}</b></div>
+            {providers.map((p) => <div className="meta-tile" key={p.id}><small>{t('module.providerV')}</small><b className="mono">{p.source} {p.version}</b></div>)}
             <div className="meta-tile"><small>required_version</small><b className="mono">&gt;= 1.5.0</b></div>
-            <div className="meta-tile"><small>{t('module.schema')}</small><b className="mono">Terraform {p.terraformVersion}</b></div>
+            <div className="meta-tile"><small>{t('module.schema')}</small><b className="mono">Terraform {providers[0].terraformVersion}</b></div>
             <div className="meta-tile"><small>{t('module.app')}</small><b className="mono">{APP_VERSION}</b></div>
             <div className="meta-tile"><small>{t('module.format')}</small><b className="mono">terraflow.project v{FORMAT_VERSION}</b></div>
           </div>
@@ -79,7 +87,7 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
           <div className="choice-grid" role="radiogroup" aria-label={t('module.constraint')}>
             {(['exact', 'pessimistic'] as const).map((m) => (
               <button key={m} className={`choice${s.constraint === m ? ' on' : ''}`} role="radio" aria-checked={s.constraint === m} onClick={() => set('constraint', m)}>
-                <b>{t(m === 'exact' ? 'module.exact' : 'module.pessimistic')} <code className="mono">version = "{versionConstraint(p, m)}"</code></b>
+                <b>{t(m === 'exact' ? 'module.exact' : 'module.pessimistic')} {providers.map((p) => <code key={p.id} className="mono">{p.local} = "{versionConstraint(p, m)}"</code>)}</b>
                 <small>{t(m === 'exact' ? 'module.exactHelp' : 'module.pessimisticHelp')}</small>
               </button>
             ))}
@@ -90,19 +98,21 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
           </label>
         </section>
 
-        <section className="card">
-          <div className="card-title"><h3>{t('module.catalog')}</h3><span className="muted small">{p.name}</span></div>
-          <p className="muted small" style={{ marginTop: 0 }}>{t('module.catalogHelp')}</p>
-          <div className="catalog-list">
-            {p.resources.map((r) => (
-              <div className="catalog-item" key={r.type}>
-                <ResourceIcon def={r} size={30} />
-                <div><b>{l(r.label)}</b><small className="mono">{r.type}</small></div>
-                <span className="badge"><IconLock size={11} />{p.version}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        {PROVIDER_LIST.map((p) => (
+          <section className="card" key={p.id}>
+            <div className="card-title"><h3>{t('module.catalog')}</h3><span className="muted small">{p.name} · {p.source}</span></div>
+            <p className="muted small" style={{ marginTop: 0 }}>{t('module.catalogHelp')}</p>
+            <div className="catalog-list">
+              {p.resources.map((r) => (
+                <div className="catalog-item" key={r.type}>
+                  <ResourceIcon def={r} size={30} />
+                  <div><b>{l(r.label)}</b><small className="mono">{r.type}</small></div>
+                  <span className="badge"><IconLock size={11} />{p.version}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   )

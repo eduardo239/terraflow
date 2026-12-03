@@ -121,3 +121,40 @@ export function serverlessProject(): { p: Project; ids: Record<string, string> }
   put('google_cloud_run_v2_service_iam_member', 'hello_public', { name: { $ref: ids.hello }, location: 'us-central1', role: 'roles/run.invoker', member: 'allUsers' })
   return { p, ids }
 }
+
+/** GitHub and IAM pieces the GitHub → Google Cloud template does not cover. */
+export function githubProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('gh')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('github_team', 'platform', { name: 'platform', privacy: 'closed' })
+  put('github_team', 'sre', { name: 'sre', parent_team_id: { $ref: ids.platform } })
+  put('github_repository', 'infra', { name: 'gh-infra', visibility: 'public', auto_init: true, topics: ['terraform'], security_and_analysis: [{ secret_scanning: [{ status: 'enabled' }], secret_scanning_push_protection: [{ status: 'enabled' }] }] })
+  put('github_branch', 'trunk', { repository: { $ref: ids.infra }, branch: 'trunk' })
+  put('github_branch', 'feature', { repository: { $ref: ids.infra }, branch: 'feature/login', source_branch: { $ref: ids.trunk } })
+  put('github_branch_default', 'default', { repository: { $ref: ids.infra }, branch: { $ref: ids.trunk } })
+  put('github_repository_environment', 'staging', { repository: { $ref: ids.infra }, environment: 'staging', wait_timer: 5, deployment_branch_policy: [{ protected_branches: false, custom_branch_policies: true }] })
+  put('github_branch_protection', 'protect_trunk', { repository_id: { $ref: ids.infra }, pattern: 'trunk', required_pull_request_reviews: [{ required_approving_review_count: 2, require_code_owner_reviews: true }], required_status_checks: [{ strict: true, contexts: ['ci'] }] })
+  put('github_repository_ruleset', 'tags', { repository: { $ref: ids.infra }, name: 'release-tags', target: 'tag', enforcement: 'active', conditions: [{ ref_name: [{ include: ['refs/tags/v*'], exclude: [] }] }], rules: [{ deletion: true, update: true }] })
+  put('github_repository_ruleset', 'deploys', { repository: { $ref: ids.infra }, name: 'deploy-first', target: 'branch', enforcement: 'active', conditions: [{ ref_name: [{ include: ['~DEFAULT_BRANCH'], exclude: ['refs/heads/sandbox'] }] }], rules: [{ required_deployments: [{ required_deployment_environments: [{ $ref: ids.staging }] }], branch_name_pattern: [{ operator: 'regex', pattern: '^(feature|fix)/' }] }] })
+  put('github_repository_file', 'codeowners', { repository: { $ref: ids.infra }, branch: { $ref: ids.feature }, file: '.github/CODEOWNERS', content: '* @my-org/platform\n', overwrite_on_create: true })
+  put('github_repository_pull_request', 'login', { base_repository: { $ref: ids.infra }, head_ref: { $ref: ids.feature }, base_ref: { $ref: ids.trunk }, title: 'Login', body: 'Adds ${login} with %{ template } markers kept literal.' })
+  put('github_team_repository', 'platform_infra', { team_id: { $ref: ids.platform }, repository: { $ref: ids.infra }, permission: 'maintain' })
+  put('github_repository_collaborator', 'auditor', { repository: { $ref: ids.infra }, username: 'octocat', permission: 'pull' })
+  put('google_iam_workload_identity_pool', 'ci', { workload_identity_pool_id: 'gh-ci' })
+  put('google_iam_workload_identity_pool_provider', 'ci_gh', { workload_identity_pool_id: { $ref: ids.ci }, workload_identity_pool_provider_id: 'gh-ci-github', attribute_condition: 'assertion.repository_owner == "my-org"', oidc: [{ issuer_uri: 'https://token.actions.githubusercontent.com', allowed_audiences: ['https://github.com/my-org'] }] })
+  put('google_service_account', 'ci_sa', { account_id: 'gh-ci-runner' })
+  put('github_actions_environment_variable', 'staging_sa', { repository: { $ref: ids.infra }, environment: { $ref: ids.staging }, variable_name: 'GCP_SERVICE_ACCOUNT', value: { $ref: ids.ci_sa } })
+  put('google_service_account_iam_member', 'ci_sa_wif', { service_account_id: { $ref: ids.ci_sa }, role: 'roles/iam.workloadIdentityUser', member: { $ref: ids.infra } })
+  put('google_storage_bucket', 'state', { name: 'gh-tf-state-example-0001', location: 'US' })
+  put('google_storage_bucket_iam_member', 'state_rw', { bucket: { $ref: ids.state }, role: 'roles/storage.objectUser', member: { $ref: ids.ci_sa } })
+  put('google_storage_bucket_iam_member', 'state_repo', { bucket: { $ref: ids.state }, role: 'roles/storage.objectViewer', member: { $ref: ids.infra } })
+  put('google_pubsub_topic', 'deploy_events', {})
+  put('google_pubsub_topic_iam_member', 'deploys_pub', { topic: { $ref: ids.deploy_events }, role: 'roles/pubsub.publisher', member: { $ref: ids.ci_sa } })
+  put('google_bigquery_dataset', 'audit', { dataset_id: 'gh_audit', location: 'US' })
+  put('google_bigquery_dataset_iam_member', 'audit_view', { dataset_id: { $ref: ids.audit }, role: 'roles/bigquery.dataViewer', member: 'group:auditors@example.com' })
+  put('google_folder', 'ci_folder', { display_name: 'ci-folder', parent: { $var: 'org_id' } })
+  put('google_folder_iam_member', 'ci_folder_view', { folder: { $ref: ids.ci_folder }, role: 'roles/viewer', member: { $ref: ids.ci } })
+  put('google_organization_iam_member', 'ci_org_browse', { org_id: { $var: 'org_id' }, role: 'roles/browser', member: { $ref: ids.infra } })
+  return { p, ids }
+}

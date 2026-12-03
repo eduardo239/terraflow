@@ -4,7 +4,10 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 
 | Provider | Versão fixada | Recursos |
 |---|---|---|
-| Google Cloud (`hashicorp/google`) | **8.12.0** | 60 recursos, listados abaixo |
+| Google Cloud (`hashicorp/google`) | **8.12.0** | 67 recursos, listados abaixo |
+| GitHub (`integrations/github`) | **6.13.0** | 13 recursos, listados abaixo |
+
+Um mesmo módulo pode misturar os dois: o código do Google Cloud vai para `main.tf`, o do GitHub para `github.tf`, e `versions.tf`, `providers.tf` e o lock file trazem os dois providers.
 
 ### Catálogo
 
@@ -16,8 +19,13 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 | Serverless | `google_cloud_run_v2_service` · `google_cloud_run_v2_job` · `google_cloud_run_v2_service_iam_member` · `google_cloudfunctions2_function` · `google_vpc_access_connector` |
 | VPN e Interconnect | `google_compute_ha_vpn_gateway` · `google_compute_external_vpn_gateway` · `google_compute_vpn_tunnel` · `google_compute_router_interface` · `google_compute_router_peer` · `google_compute_interconnect_attachment` |
 | Bancos de dados e analytics | `google_sql_database_instance` · `google_sql_database` · `google_sql_user` · `google_alloydb_cluster` · `google_alloydb_instance` · `google_spanner_instance` · `google_spanner_database` · `google_firestore_database` · `google_redis_instance` · `google_bigquery_dataset` · `google_bigquery_table` |
-| IAM, políticas e VPC-SC | `google_service_account` · `google_project_iam_custom_role` · `google_project_iam_member` · `google_folder_iam_member` · `google_organization_iam_member` · `google_org_policy_policy` · `google_access_context_manager_access_policy` · `google_access_context_manager_access_level` · `google_access_context_manager_service_perimeter` |
+| IAM, Workload Identity, políticas e VPC-SC | `google_service_account` · `google_project_iam_custom_role` · `google_iam_workload_identity_pool` · `google_iam_workload_identity_pool_provider` · `google_service_account_iam_member` · `google_project_iam_member` · `google_folder_iam_member` · `google_organization_iam_member` · `google_storage_bucket_iam_member` · `google_artifact_registry_repository_iam_member` · `google_pubsub_topic_iam_member` · `google_bigquery_dataset_iam_member` · `google_org_policy_policy` · `google_access_context_manager_access_policy` · `google_access_context_manager_access_level` · `google_access_context_manager_service_perimeter` |
 | Armazenamento e eventos | `google_storage_bucket` · `google_filestore_instance` · `google_artifact_registry_repository` · `google_pubsub_topic` · `google_pubsub_subscription` · `google_eventarc_trigger` |
+
+| **GitHub**: repositório e branches | `github_repository` · `github_branch` · `github_branch_default` |
+| **GitHub**: pull requests e regras | `github_repository_pull_request` · `github_branch_protection` · `github_repository_ruleset` |
+| **GitHub**: Actions e deploy | `github_repository_file` (ex.: workflow) · `github_repository_environment` · `github_actions_variable` · `github_actions_environment_variable` |
+| **GitHub**: times e acesso | `github_team` · `github_team_repository` · `github_repository_collaborator` |
 
 A organização não é um recurso do Terraform: ela entra como a variável `var.org_id`, pai de pastas e projetos.
 
@@ -28,20 +36,21 @@ A organização não é um recurso do Terraform: ela entra como a variável `var
 - **Validação na hora**: obrigatórios, nomes RFC 1035, CIDRs inválidos ou sobrepostos na mesma VPC, SSH/RDP abertos para `0.0.0.0/0`, VMs SPOT mal configuradas, referências quebradas, regiões divergentes, IPs fora da sub-rede ou colidindo com ela, NAT manual sem IPs, ASN BGP não privado, endpoint PSC com IP errado, registros DNS fora do domínio da zona ou CNAME em conflito.
 - **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terraflow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
-- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless), salvamento automático no navegador, português e inglês, tema claro/escuro.
+- **GitHub → Google Cloud sem chave**: o membro de qualquer permissão IAM pode ser um repositório do GitHub (vira `principalSet://…/attribute.repository/dono/repo` pelo pool de Workload Identity), a condição do provider de WIF pode apontar para o repositório, e variáveis do Actions podem receber o nome do provider e o e-mail da conta de serviço. O diagrama mostra o caminho repositório → branch → PR → regras → WIF → conta de serviço → papéis, e o `README.md` gerado repete esse fluxo em passos e num diagrama Mermaid (que o GitHub desenha).
+- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless, GitHub → Google Cloud), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
 ## Versão correta, sem quebrar
 
-1. `src/catalog/google/provider.json` fixa a versão do provider.
-2. `npm run sync-schema` baixa esse provider com o Terraform, grava o schema oficial (`schema.json`) e o lock file com hashes.
+1. `src/catalog/<provider>/provider.json` fixa a versão de cada provider.
+2. `npm run sync-schema` baixa cada provider com o Terraform, grava o schema oficial (`schema.json`) e o lock file com hashes; o módulo gerado junta os lock files dos providers usados.
 3. `tests/catalog.test.ts` falha se algum campo do catálogo não existir no schema, tiver o tipo errado, estiver obsoleto ou se faltar algum atributo/bloco obrigatório.
 4. O CI regenera o schema e exige que não haja diferença, gera os módulos de exemplo e roda `terraform fmt -check`, `init` e `validate` em todos.
 
 ### Atualizar o provider
 
 ```bash
-# 1. edite "version" em src/catalog/google/provider.json
-npm run sync-schema
+# 1. edite "version" em src/catalog/<provider>/provider.json
+npm run sync-schema          # ou: npm run sync-schema -- github
 npm test          # mostra campos removidos/renomeados na nova versão
 npm run examples  # gera .examples/ para validar com terraform
 ```
@@ -51,12 +60,12 @@ Ajuste o catálogo até os testes passarem, registre no `CHANGELOG.md` e suba a 
 ## Adicionar recursos ou providers
 
 - **Recurso**: crie `src/catalog/google/<recurso>.ts` (um `ResourceDef` com campos, saídas, resumo e validações), registre em `src/catalog/google/index.ts`, adicione o tipo em `provider.json` e rode `npm run sync-schema`.
-- **Provider**: crie `src/catalog/<provider>/` no mesmo formato e registre em `src/catalog/index.ts`. Projeto, gerador, validação e diagrama são genéricos.
+- **Provider**: crie `src/catalog/<provider>/` no mesmo formato (com `lanes`, `groups`, `providerArgs` e o arquivo `.tf` de saída), registre em `src/catalog/index.ts` e acrescente o catálogo em `tests/catalog.test.ts`. Projeto, gerador, validação e diagrama são genéricos.
 
 ## Versionamento
 
 - App: SemVer em `package.json` (mostrado no rodapé e no cabeçalho do código gerado), histórico em `CHANGELOG.md`.
-- Arquivo de projeto: `format: "terraflow.project"`, `formatVersion: 1`. Mudanças incompatíveis sobem o número e ganham uma migração em `src/core/project.ts`. Projetos de outra versão do provider são abertos e atualizados para a versão do catálogo, com aviso.
+- Arquivo de projeto: `format: "terraflow.project"`, `formatVersion: 2` (`providers` com a versão de cada provider usado; arquivos da versão 1 são migrados). Mudanças incompatíveis sobem o número e ganham uma migração em `src/core/project.ts`. Projetos de outra versão do provider são abertos e atualizados para a versão do catálogo, com aviso.
 
 ## Desenvolvimento
 
@@ -77,4 +86,4 @@ npm run build      # build de produção em dist/
 
 Veja [SECURITY.md](SECURITY.md). Em resumo: tudo local, CSP restritiva sem rede externa, escape de todo valor no HCL gerado, importação validada campo a campo, actions fixadas por SHA, dependências sem scripts de instalação.
 
-Terraflow não é afiliado ao Google nem à HashiCorp. Terraform é marca da HashiCorp.
+Terraflow não é afiliado ao Google, ao GitHub nem à HashiCorp. Terraform é marca da HashiCorp; GitHub é marca da GitHub, Inc.

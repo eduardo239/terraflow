@@ -741,3 +741,12 @@ select.input { padding-right: 6px; }
   background: transparent; color: var(--text); font-size: 13px; text-align: left;
 }
 .add-item:hover, .add-item:focus-visible { background: var(--bg-sunken); outline: 0; }
+
+/* ================================================================ providers */
+.add-panel { display: block; }
+.add-provider { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 14px; }
+.add-provider + .add-provider { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.add-provider h4 { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 2px 6px 8px; font-size: 13px; font-weight: 700; }
+.provider-logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.provider-cards { display: grid; gap: 12px; }

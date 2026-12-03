@@ -16,7 +16,7 @@ import { router } from './router'
 import { cloudFunction, runIamMember, runJob, runService, vpcConnector } from './serverless'
 import { routerNat } from './router-nat'
 import schema from './schema.json'
-import { accessLevel, accessPolicy, customRole, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, servicePerimeter } from './security'
+import { accessLevel, accessPolicy, artifactRepoIamMember, bucketIamMember, customRole, datasetIamMember, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, serviceAccountIamMember, servicePerimeter, topicIamMember, wifPool, wifProvider } from './security'
 import { subnetwork } from './subnetwork'
 import lockFile from './terraform.lock.hcl?raw'
 
@@ -36,13 +36,14 @@ export const google: ProviderDef = {
     disk, healthCheck, instance, instanceTemplate, instanceGroup, regionInstanceGroup,
     router, routerNat, haVpnGateway, externalVpnGateway, interconnectAttachment, vpnTunnel, routerInterface, routerPeer,
     pscGoogleApis, pscEndpoint, dnsZone, dnsRecord,
-    serviceAccount, customRole, projectIamMember, folderIamMember, orgIamMember, orgPolicy,
+    serviceAccount, customRole, wifPool, wifProvider, serviceAccountIamMember, projectIamMember, folderIamMember, orgIamMember, orgPolicy,
     accessPolicy, accessLevel, servicePerimeter,
     serviceNetworking, sqlInstance, sqlDatabase, sqlUser, alloydbCluster, alloydbInstance, spannerInstance, spannerDatabase, firestore, redis,
     bqDataset, bqTable,
     bucket, filestore, artifactRepo, topic,
     vpcConnector, runService, runJob, cloudFunction, runIamMember,
     subscription, eventarcTrigger,
+    bucketIamMember, artifactRepoIamMember, topicIamMember, datasetIamMember,
   ],
   groups: [
     { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
@@ -52,7 +53,7 @@ export const google: ProviderDef = {
     { id: 'hybrid', label: { pt: 'VPN e Interconnect', en: 'VPN and Interconnect' } },
     { id: 'databases', label: { pt: 'Bancos de dados e analytics', en: 'Databases and analytics' } },
     { id: 'data', label: { pt: 'Armazenamento e eventos', en: 'Storage and events' } },
-    { id: 'security', label: { pt: 'IAM, políticas e VPC-SC', en: 'IAM, policies and VPC-SC' } },
+    { id: 'security', label: { pt: 'IAM, Workload Identity, políticas e VPC-SC', en: 'IAM, Workload Identity, policies and VPC-SC' } },
   ],
   // Columns 0–3; bands stack top to bottom. Each (col, band) cell holds one lane.
   lanes: [
@@ -86,6 +87,7 @@ export const google: ProviderDef = {
     { id: 'db-child', label: { pt: 'Bancos, usuários e instâncias', en: 'Databases, users and instances' }, col: 2, band: 7 },
     { id: 'dataset', label: { pt: 'Datasets do BigQuery', en: 'BigQuery datasets' }, col: 1, band: 8 },
     { id: 'table', label: { pt: 'Tabelas do BigQuery', en: 'BigQuery tables' }, col: 2, band: 8 },
+    { id: 'wif', label: { pt: 'Workload Identity Federation', en: 'Workload Identity Federation' }, col: 0, band: 9 },
     { id: 'identity', label: { pt: 'Contas de serviço e papéis', en: 'Service accounts and roles' }, col: 1, band: 9 },
     { id: 'iam', label: { pt: 'Permissões IAM', en: 'IAM bindings' }, col: 2, band: 9 },
     { id: 'org-policy', label: { pt: 'Políticas da organização', en: 'Organization policies' }, col: 3, band: 9 },
@@ -98,4 +100,6 @@ export const google: ProviderDef = {
     { attr: 'region', var: 'region' },
     { attr: 'zone', var: 'zone' },
   ],
+  mark: 'G',
+  file: 'main.tf',
 }

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { PROVIDERS } from '../catalog'
+import { PROVIDER_LIST, resourceDef } from '../catalog'
 import type { L10n } from '../catalog/types'
 import { APP_VERSION, type Project } from '../core/project'
 import { TEMPLATES } from '../core/templates'
@@ -18,7 +18,6 @@ interface Props {
 
 export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: Props) {
   const input = useRef<HTMLInputElement>(null)
-  const google = PROVIDERS.google
   return (
     <main className="landing">
       <div className="landing-top">
@@ -34,7 +33,7 @@ export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: P
         <button className="start-card primary" onClick={onNew}>
           <span className="start-icon"><IconPlus size={22} /></span>
           <strong>{t('landing.start')}</strong>
-          <small>{google.name} · {google.source} {google.version}</small>
+          <small>{PROVIDER_LIST.map((p) => `${p.name} ${p.version}`).join(' · ')}</small>
         </button>
         {saved && (
           <button className="start-card" onClick={() => onOpen(saved)}>
@@ -62,7 +61,7 @@ export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: P
         <h3>{t('landing.templates')}</h3>
         <div className="demo-grid">
           {TEMPLATES.map((tp) => {
-            const def = google.resources.find((r) => r.icon === tp.icon) ?? google.resources[0]
+            const def = PROVIDER_LIST.flatMap((p) => p.resources).find((r) => r.icon === tp.icon) ?? resourceDef('google_folder')!
             return (
               <button className="demo" key={tp.id} onClick={() => onOpen(tp.build())}>
                 <ResourceIcon def={def} size={38} />
@@ -75,22 +74,26 @@ export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: P
 
       <section className="samples">
         <h3>{t('landing.resources')}</h3>
-        <div className="provider-card">
-          <div className="provider-head">
-            <span className="provider-logo" aria-hidden>G</span>
-            <div>
-              <strong>{google.name}</strong>
-              <small className="mono">{google.source} = {google.version}</small>
+        <div className="provider-cards">
+          {PROVIDER_LIST.map((p) => (
+            <div className="provider-card" key={p.id}>
+              <div className="provider-head">
+                <span className="provider-logo" aria-hidden>{p.mark}</span>
+                <div>
+                  <strong>{p.name}</strong>
+                  <small className="mono">{p.source} = {p.version}</small>
+                </div>
+                <span className="badge"><IconLock size={12} /> {p.version}</span>
+              </div>
+              <div className="formats">
+                {p.resources.map((r) => (
+                  <span className="chip" key={r.type} title={l(r.description)}>
+                    <span className="dot" style={{ background: r.color }} />{l(r.label)} <span className="mono muted">{r.type}</span>
+                  </span>
+                ))}
+              </div>
             </div>
-            <span className="badge"><IconLock size={12} /> {google.version}</span>
-          </div>
-          <div className="formats">
-            {google.resources.map((r) => (
-              <span className="chip" key={r.type} title={l(r.description)}>
-                <span className="dot" style={{ background: r.color }} />{l(r.label)} <span className="mono muted">{r.type}</span>
-              </span>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 

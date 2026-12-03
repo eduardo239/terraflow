@@ -39,7 +39,7 @@ describe('project file', () => {
     expect(project.resources[1].values).toEqual({ name: 's' })
     expect(project.resources[2].values).toEqual({ labels: { ok: '1' } })
     expect(project.settings.constraint).toBe('pessimistic')
-    expect(project.provider.version).toBe('8.12.0')
+    expect(serializeProject(project)).toContain('"google": "8.12.0"')
     expect(notes).toHaveLength(2)
     expect(({} as Record<string, unknown>).x).toBeUndefined()
   })

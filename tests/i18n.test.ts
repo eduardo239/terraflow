@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PROVIDERS } from '../src/catalog'
+import { PROVIDER_LIST } from '../src/catalog'
 import type { FieldDef } from '../src/catalog/types'
 import { en } from '../src/i18n/en'
 import { pt } from '../src/i18n/pt'
@@ -18,6 +18,6 @@ describe('i18n', () => {
         if (f.kind === 'block') walk(f.fields)
       }
     }
-    for (const r of PROVIDERS.google.resources) walk(r.fields)
+    for (const r of PROVIDER_LIST.flatMap((p) => p.resources)) walk(r.fields)
   })
 })

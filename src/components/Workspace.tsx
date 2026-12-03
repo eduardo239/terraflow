@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { providerOf } from '../catalog'
 import type { L10n } from '../catalog/types'
 import { generate } from '../core/generate'
 import { buildGraph } from '../core/graph'
-import { createResource, MODULE_NAME, removeResource, serializeProject, uniqueName, type Project, type Resource } from '../core/project'
+import { createResource, MODULE_NAME, removeResource, serializeProject, uniqueName, usedProviders, type Project, type Resource } from '../core/project'
 import { downloadBlob } from '../core/storage'
 import { validate } from '../core/validate'
 import { zip } from '../core/zip'
@@ -32,7 +31,7 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
   const [selected, setSelected] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null)
   const [nameDraft, setNameDraft] = useState(project.name)
-  const provider = providerOf(project.provider.id)
+  const providers = usedProviders(project)
 
   const graph = useMemo(() => buildGraph(project), [project])
   const issues = useMemo(() => validate(project), [project])
@@ -96,9 +95,9 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
               onBlur={commitName}
               onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setNameDraft(project.name); (e.target as HTMLInputElement).blur() } }}
             />
-            <small>{provider.name} · {t('app.tagline')}</small>
+            <small>{providers.map((p) => p.name).join(' + ')} · {t('app.tagline')}</small>
           </div>
-          <span className="badge" title={`${provider.source} ${provider.version}`}><IconLock size={12} />{provider.local} {provider.version}</span>
+          {providers.map((p) => <span key={p.id} className="badge" title={`${p.source} ${p.version}`}><IconLock size={12} />{p.local} {p.version}</span>)}
         </div>
         <div className="stats">
           <span><b>{project.resources.length}</b> {t('stats.resources')}</span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { providerOf, resourceDef } from '../catalog'
+import { LANES, PROVIDER_LIST, PROVIDERS, resourceDef } from '../catalog'
 import type { Issue } from '../catalog/types'
 import { lineage, type GEdge, type Graph } from '../core/graph'
 import { edgePath, HEADER, layout, NODE_H, NODE_W } from '../core/layout'
@@ -24,7 +24,6 @@ const PAD = 60
 
 export function DiagramView({ project, graph, issues, selected, onSelect, onAdd, focus }: Props) {
   useLocale()
-  const provider = providerOf(project.provider.id)
   const [query, setQuery] = useState('')
   const [hover, setHover] = useState<string | null>(null)
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 })
@@ -39,9 +38,9 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
   // Only lanes that have something, so an empty "Firewall" band doesn't take space.
   const lanes = useMemo(() => {
     const used = new Set(graph.nodes.map((n) => n.lane))
-    const list = provider.lanes.filter((s) => used.has(s.id))
-    return list.length ? list : provider.lanes.slice(0, 1)
-  }, [graph, provider])
+    const list = LANES.filter((s) => used.has(s.id))
+    return list.length ? list : PROVIDERS.google.lanes.slice(0, 1)
+  }, [graph])
   const lay = useMemo(() => layout(graph.nodes, graph.edges, lanes), [graph, lanes])
   const byId = useMemo(() => new Map(project.resources.map((r) => [r.id, r])), [project])
 
@@ -181,7 +180,7 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
     document.addEventListener('keydown', close)
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
   }, [])
-  const laneLabel = (id: string) => l(provider.lanes.find((x) => x.id === id)!.label)
+  const laneLabel = (id: string) => l(LANES.find((x) => x.id === id)!.label)
 
   return (
     <div className="map">
@@ -189,20 +188,25 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
         <details className="add-menu" ref={addMenu}>
           <summary className="btn primary sm"><IconPlus size={14} />{t('map.add')}</summary>
           <div className="add-panel" role="menu">
-            {provider.groups.map((g) => {
-              const items = provider.resources.filter((r) => r.group === g.id)
-              if (!items.length) return null
-              return (
-                <div className="add-section" key={g.id}>
-                  <h5>{l(g.label)}</h5>
-                  {items.map((r) => (
-                    <button key={r.type} role="menuitem" className="add-item" onClick={() => { onAdd(r.type); if (addMenu.current) addMenu.current.open = false }} title={r.type}>
-                      <ResourceIcon def={r} size={22} /><span>{l(r.label)}</span>
-                    </button>
-                  ))}
-                </div>
-              )
-            })}
+            {PROVIDER_LIST.map((p) => (
+              <div className="add-provider" key={p.id}>
+                <h4><span className="provider-logo sm" aria-hidden>{p.mark}</span>{p.name} <span className="mono muted">{p.version}</span></h4>
+                {p.groups.map((g) => {
+                  const items = p.resources.filter((r) => r.group === g.id)
+                  if (!items.length) return null
+                  return (
+                    <div className="add-section" key={g.id}>
+                      <h5>{l(g.label)}</h5>
+                      {items.map((r) => (
+                        <button key={r.type} role="menuitem" className="add-item" onClick={() => { onAdd(r.type); if (addMenu.current) addMenu.current.open = false }} title={r.type}>
+                          <ResourceIcon def={r} size={22} /><span>{l(r.label)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
           </div>
         </details>
         <form className="search" onSubmit={submitSearch}>
@@ -220,9 +224,13 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
           <div className="empty">
             <div className="empty-card map-empty">
               <p>{t('map.empty')}</p>
-              <button className="btn primary" onClick={() => onAdd(provider.resources[0].type)}>
-                <IconPlus size={15} />{l(provider.resources[0].label)}
-              </button>
+              <div className="empty-actions">
+                {PROVIDER_LIST.map((p) => (
+                  <button key={p.id} className={`btn${p.id === 'google' ? ' primary' : ''}`} onClick={() => onAdd(p.resources.find((r) => r.lane === p.lanes[0].id)!.type)}>
+                    <IconPlus size={15} />{l(p.resources.find((r) => r.lane === p.lanes[0].id)!.label)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
