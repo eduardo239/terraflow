@@ -58,9 +58,14 @@ function walk(fields: FieldDef[], values: Values, prefix: string, project: Proje
       }
       case 'refs': {
         const list = isRefList(v) ? v : []
-        const bad = list.filter((x) => { const t = project.resources.find((r) => r.id === x.$ref); return !t || !f.targets.includes(t.type) })
+        const bad = list.filter((x) => { if (!isRef(x)) return false; const t = project.resources.find((r) => r.id === x.$ref); return !t || !f.targets.includes(t.type) })
         if (bad.length) out.push({ severity: 'error', path, msg: { pt: 'Referência para um recurso que não existe mais.', en: 'Reference to a resource that no longer exists.' } })
-        if (new Set(list.map((x) => x.$ref)).size !== list.length) out.push({ severity: 'warning', path, msg: { pt: 'Há itens repetidos.', en: 'There are duplicate items.' } })
+        const literals = list.filter((x): x is string => typeof x === 'string')
+        if (literals.length && !f.literal) out.push({ severity: 'error', path, msg: { pt: 'Este campo só aceita recursos do módulo.', en: 'This field only accepts module resources.' } })
+        const badLit = f.literal ? literals.filter((x) => !new RegExp(f.literal!.re).test(x)) : []
+        if (badLit.length) out.push({ severity: 'error', path, msg: { pt: `${badLit.join(', ')}: ${f.literal!.msg.pt}`, en: `${badLit.join(', ')}: ${f.literal!.msg.en}` } })
+        const keys = list.map((x) => (isRef(x) ? x.$ref : `=${x}`))
+        if (new Set(keys).size !== keys.length) out.push({ severity: 'warning', path, msg: { pt: 'Há itens repetidos.', en: 'There are duplicate items.' } })
         break
       }
       case 'block': {
@@ -102,8 +107,13 @@ export function validate(project: Project): Issue[] {
     if ((names.get(r.name) ?? 0) > 1) out.push({ severity: 'error', path: '$name', msg: { pt: `O nome "${r.name}" já está em uso.`, en: `The name "${r.name}" is already in use.` } })
     const nameAttr = def.nameAttrs?.[0] ?? 'name'
     const gcpName = r.values[nameAttr]
-    if (typeof gcpName === 'string' && gcpName && (gcpNames.get(keyOf(r)) ?? 0) > 1) {
+    const dup = (gcpNames.get(keyOf(r)) ?? 0) > 1
+    if (dup && typeof gcpName === 'string' && gcpName) {
       out.push({ severity: 'error', path: nameAttr, msg: { pt: `Outro ${def.short} já usa o nome "${gcpName}".`, en: `Another ${def.short} already uses the name "${gcpName}".` } })
+    } else if (dup && def.uniqueKey && def.fields.filter((f) => f.required).every((f) => isSet(f, r.values[f.attr]))) {
+      // Resources without a GCP name (IAM bindings, Shared VPC links…): same key = same thing twice.
+      const path = def.fields.find((f) => f.required)?.attr ?? nameAttr
+      out.push({ severity: 'error', path, msg: { pt: `Outro ${def.short} já tem exatamente esta configuração.`, en: `Another ${def.short} already has exactly this configuration.` } })
     }
     walk(def.fields, r.values, '', project, out)
     if (def.validate) out.push(...def.validate(r.values, { self: r, resources: project.resources }))

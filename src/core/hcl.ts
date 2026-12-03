@@ -74,9 +74,14 @@ export function render(nodes: Node[], depth = 0): string {
   }
   for (const n of nodes) {
     if (n.t === 'attr') {
+      // Like `terraform fmt`: a heredoc stays in the alignment group, while a multi-line
+      // object or list ends it and is written unaligned.
+      if (n.expr.includes('\n') && !n.expr.startsWith('<<')) {
+        flush()
+        lines.push(`${pad}${n.key} = ${n.expr}`)
+        continue
+      }
       group.push({ key: n.key, expr: n.expr })
-      // A multi-line value (heredoc) ends the alignment group.
-      if (n.expr.includes('\n')) flush()
       continue
     }
     flush()

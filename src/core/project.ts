@@ -1,5 +1,5 @@
 import { PROVIDERS, providerOf, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type L10n, type ModuleVar, type ResourceDef, type Value, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type L10n, type ModuleVar, type RefItem, type ResourceDef, type Value, type Values } from '../catalog/types'
 
 /** Project file format. Bump FORMAT_VERSION and add a step to MIGRATIONS on breaking changes. */
 export const FORMAT = 'terranow.project'
@@ -110,7 +110,7 @@ export function removeResource(project: Project, id: string): Project {
       const v = out[f.attr]
       if ((f.kind === 'ref' || f.kind === 'string') && isRef(v) && v.$ref === id) delete out[f.attr]
       if (f.kind === 'refs' && isRefList(v)) {
-        const rest = v.filter((x) => x.$ref !== id)
+        const rest = v.filter((x) => !isRef(x) || x.$ref !== id)
         if (rest.length) out[f.attr] = rest
         else delete out[f.attr]
       }
@@ -169,7 +169,10 @@ export function sanitizeValues(raw: unknown, fields: FieldDef[], ids: Map<string
         break
       case 'refs':
         if (Array.isArray(v) && v.length <= LIMITS.list) {
-          const list = v.filter((x) => isRef(x) && f.targets.includes(ids.get(x.$ref) ?? '')).map((x) => ({ $ref: (x as { $ref: string }).$ref }))
+          const list = v.flatMap((x): RefItem[] => {
+            if (isRef(x)) return f.targets.includes(ids.get(x.$ref) ?? '') ? [{ $ref: x.$ref }] : []
+            return f.literal && str(x, 1024) ? [x] : []
+          })
           if (list.length) clean = list
         }
         break

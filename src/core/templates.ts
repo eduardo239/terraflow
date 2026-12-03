@@ -207,4 +207,80 @@ export const TEMPLATES: Template[] = [
       return p
     },
   },
+  {
+    id: 'private-database',
+    icon: 'database',
+    title: { pt: 'Banco privado', en: 'Private database' },
+    description: { pt: 'Rede básica + acesso a serviços privados, Cloud SQL PostgreSQL com IP privado e alta disponibilidade, e Memorystore', en: 'Basic network + private services access, Cloud SQL PostgreSQL with private IP and HA, and Memorystore' },
+    build: () => {
+      let { p, ids } = network('private-database')
+      p = add(p, 'google_compute_global_address', 'psa_range', (i) => ({ purpose: 'VPC_PEERING', address_type: 'INTERNAL', network: { $ref: i.vpc }, address: '10.100.0.0', prefix_length: 16 }), ids)
+      p = add(p, 'google_service_networking_connection', 'psa', (i) => ({ network: { $ref: i.vpc }, service: 'servicenetworking.googleapis.com', reserved_peering_ranges: [{ $ref: i.psa_range }], deletion_policy: 'ABANDON' }), ids)
+      p = add(p, 'google_sql_database_instance', 'postgres', (i) => ({
+        database_version: 'POSTGRES_16',
+        settings: [{
+          tier: 'db-custom-2-7680', edition: 'ENTERPRISE', availability_type: 'REGIONAL', disk_type: 'PD_SSD', disk_size: 20, disk_autoresize: true, deletion_protection_enabled: true,
+          ip_configuration: [{ private_network: { $ref: i.vpc }, ipv4_enabled: false, ssl_mode: 'ENCRYPTED_ONLY' }],
+          backup_configuration: [{ enabled: true, start_time: '03:00', point_in_time_recovery_enabled: true }],
+          database_flags: [{ name: 'cloudsql.iam_authentication', value: 'on' }],
+        }],
+      }), ids)
+      p = add(p, 'google_sql_database', 'app_db', (i) => ({ name: 'app', instance: { $ref: i.postgres } }), ids)
+      p = add(p, 'google_service_account', 'app_sa', () => ({ account_id: 'private-database-app', display_name: 'Application' }), ids)
+      p = add(p, 'google_project_iam_member', 'app_sql_client', (i) => ({ project: { $var: 'project_id' }, role: 'roles/cloudsql.client', member: { $ref: i.app_sa } }), ids)
+      p = add(p, 'google_project_iam_member', 'app_sql_login', (i) => ({ project: { $var: 'project_id' }, role: 'roles/cloudsql.instanceUser', member: { $ref: i.app_sa } }), ids)
+      p = add(p, 'google_sql_user', 'app_user', (i) => ({ name: 'private-database-app@example-project.iam', instance: { $ref: i.postgres }, type: 'CLOUD_IAM_SERVICE_ACCOUNT', password: undefined }), ids)
+      p = add(p, 'google_redis_instance', 'cache', (i) => ({ tier: 'STANDARD_HA', memory_size_gb: 1, redis_version: 'REDIS_7_2', authorized_network: { $ref: i.vpc }, connect_mode: 'PRIVATE_SERVICE_ACCESS', auth_enabled: true, transit_encryption_mode: 'SERVER_AUTHENTICATION' }), ids)
+      return p
+    },
+  },
+  {
+    id: 'org-guardrails',
+    icon: 'perimeter',
+    title: { pt: 'Guardrails da organização', en: 'Organization guardrails' },
+    description: { pt: 'Políticas da organização, perímetro VPC Service Controls em volta de um projeto de dados e IAM mínimo', en: 'Organization policies, a VPC Service Controls perimeter around a data project, and least-privilege IAM' },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('org-guardrails')
+      p = add(p, 'google_project', 'data_project', () => ({ project_id: 'guardrails-data-0001', name: 'Guardrails data', org_id: { $var: 'org_id' }, billing_account: { $var: 'billing_account' }, auto_create_network: false }), ids)
+      for (const c of ['compute.skipDefaultNetworkCreation', 'compute.requireOsLogin', 'iam.disableServiceAccountKeyCreation', 'storage.publicAccessPrevention']) {
+        p = add(p, 'google_org_policy_policy', c.replace(/[.A-Z]/g, (m) => (m === '.' ? '_' : '_' + m.toLowerCase())), () => ({ parent: { $var: 'org_id' }, name: c, spec: [{ rules: [{ enforce: 'TRUE' }] }] }), ids)
+      }
+      p = add(p, 'google_org_policy_policy', 'vm_external_ip', () => ({ parent: { $var: 'org_id' }, name: 'compute.vmExternalIpAccess', spec: [{ rules: [{ deny_all: 'TRUE' }] }] }), ids)
+      p = add(p, 'google_org_policy_policy', 'resource_locations', (i) => ({ parent: { $ref: i.data_project }, name: 'gcp.resourceLocations', spec: [{ rules: [{ values: [{ allowed_values: ['in:southamerica-locations', 'in:us-locations'] }] }] }] }), ids)
+      p = add(p, 'google_access_context_manager_access_policy', 'policy', () => ({ title: 'org-guardrails', parent: { $var: 'org_id' } }), ids)
+      p = add(p, 'google_access_context_manager_access_level', 'corp_network', (i) => ({ parent: { $ref: i.policy }, name: 'corp_network', title: 'Corporate network', basic: [{ conditions: [{ ip_subnetworks: ['203.0.113.0/24'] }] }] }), ids)
+      p = add(p, 'google_access_context_manager_service_perimeter', 'data_perimeter', (i) => ({
+        parent: { $ref: i.policy }, name: 'data_perimeter', title: 'Data perimeter', perimeter_type: 'PERIMETER_TYPE_REGULAR',
+        status: [{ resources: [{ $ref: i.data_project }], restricted_services: ['storage.googleapis.com', 'bigquery.googleapis.com'], access_levels: [{ $ref: i.corp_network }] }],
+      }), ids)
+      p = add(p, 'google_service_account', 'auditor', (i) => ({ project: { $ref: i.data_project }, account_id: 'security-auditor', display_name: 'Security auditor' }), ids)
+      p = add(p, 'google_organization_iam_member', 'auditor_viewer', (i) => ({ org_id: { $var: 'org_id' }, role: 'roles/iam.securityReviewer', member: { $ref: i.auditor } }), ids)
+      return p
+    },
+  },
+  {
+    id: 'analytics',
+    icon: 'dataset',
+    title: { pt: 'Analytics', en: 'Analytics' },
+    description: { pt: 'Dataset e tabela particionada do BigQuery, bucket de cargas e conta de serviço com acesso mínimo', en: 'BigQuery dataset and partitioned table, a load bucket and a least-privilege service account' },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('analytics')
+      p = add(p, 'google_storage_bucket', 'landing', () => ({ name: 'analytics-landing-example-0001', location: 'US', lifecycle_rule: [{ action: [{ type: 'Delete' }], condition: [{ age: 7 }] }] }), ids)
+      p = add(p, 'google_bigquery_dataset', 'events', () => ({ dataset_id: 'events', location: 'US', description: 'Raw application events.', max_time_travel_hours: '168' }), ids)
+      p = add(p, 'google_bigquery_table', 'page_views', (i) => ({
+        dataset_id: { $ref: i.events },
+        table_id: 'page_views',
+        schema: '[\n  {"name": "event_id", "type": "STRING", "mode": "REQUIRED"},\n  {"name": "user_id", "type": "STRING"},\n  {"name": "url", "type": "STRING"},\n  {"name": "occurred_at", "type": "TIMESTAMP", "mode": "REQUIRED"}\n]',
+        time_partitioning: [{ type: 'DAY', field: 'occurred_at', expiration_ms: 31536000000 }],
+        clustering: ['user_id'],
+        require_partition_filter: true,
+      }), ids)
+      p = add(p, 'google_service_account', 'loader', () => ({ account_id: 'analytics-loader', display_name: 'Analytics loader' }), ids)
+      p = add(p, 'google_project_iam_member', 'loader_jobs', (i) => ({ project: { $var: 'project_id' }, role: 'roles/bigquery.jobUser', member: { $ref: i.loader } }), ids)
+      p = add(p, 'google_project_iam_member', 'loader_editor', (i) => ({ project: { $var: 'project_id' }, role: 'roles/bigquery.dataEditor', member: { $ref: i.loader } }), ids)
+      return p
+    },
+  },
 ]

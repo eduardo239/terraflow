@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { officialDescription, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, type BlockItem, type FieldDef, type ProviderDef, type Value, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, type BlockItem, type RefItem, type FieldDef, type ProviderDef, type Value, type Values } from '../catalog/types'
 import { defaultValues, type Project } from '../core/project'
 import { l, t } from '../i18n'
 import { IconInfo, IconPlus, IconTrash, IconX } from './Icons'
@@ -162,45 +162,66 @@ function Input({ id, field: f, value, onChange, ctx }: { id: string; field: Excl
         </select>
       )
     }
-    case 'refs': {
-      const targets = ctx.project.resources.filter((r) => f.targets.includes(r.type))
-      const chosen = isRefList(value) ? value : []
-      const set = (next: { $ref: string }[]) => onChange(next.length ? next : undefined)
-      if (!targets.length && !chosen.length) {
-        const kind = resourceDef(f.targets[0])
-        return <div className="input placeholder">{t('field.noTargets', { kind: kind ? l(kind.label) : f.targets[0] })}</div>
-      }
-      const free = targets.filter((r) => !chosen.some((c) => c.$ref === r.id))
-      return (
-        <div className="chips-input">
-          {chosen.map((c) => {
-            const r = ctx.project.resources.find((x) => x.id === c.$ref)
-            const text = r ? r.name : '?'
-            return (
-              <span className="chip-item" key={c.$ref}>
-                {text}
-                <button type="button" onClick={() => set(chosen.filter((x) => x.$ref !== c.$ref))} aria-label={`${t('field.removeItem')} ${text}`}><IconX size={11} /></button>
-              </span>
-            )
-          })}
-          {free.length > 0 && (
-            <select id={id} className="input" value="" onChange={(e) => e.target.value && set([...chosen, { $ref: e.target.value }])}>
-              <option value="">{t('field.addItem')}</option>
-              {free.map((r) => <option key={r.id} value={r.id}>{r.name} ({String(r.values.name ?? '')})</option>)}
-            </select>
-          )}
-        </div>
-      )
-    }
-    case 'list': return <ListInput id={id} value={Array.isArray(value) ? (value as string[]) : []} onChange={(v) => onChange(v.length ? v : undefined)} placeholder={f.placeholder} suggestions={f.suggestions} />
+    case 'refs': return <RefsInput id={id} field={f} value={isRefList(value) ? value : []} onChange={onChange} ctx={ctx} />
+    case 'list': return <ListInput id={id} value={Array.isArray(value) ? (value as string[]) : []} onChange={(v) => onChange(v.length ? v : undefined)} placeholder={f.placeholder} suggestions={f.suggestions} split={f.split} />
     case 'map': return <MapInput value={value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, string>) : {}} onChange={(v) => onChange(Object.keys(v).length ? v : undefined)} />
   }
 }
 
-function ListInput({ id, value, onChange, placeholder, suggestions }: { id: string; value: string[]; onChange: (v: string[]) => void; placeholder?: string; suggestions?: string[] }) {
+function RefsInput({ id, field: f, value, onChange, ctx }: { id: string; field: Extract<FieldDef, { kind: 'refs' }>; value: RefItem[]; onChange: (v: Value) => void; ctx: FieldCtx }) {
   const [draft, setDraft] = useState('')
+  const targets = ctx.project.resources.filter((r) => f.targets.includes(r.type))
+  const set = (next: RefItem[]) => onChange(next.length ? next : undefined)
+  const has = (x: RefItem) => value.some((c) => (isRef(c) && isRef(x) ? c.$ref === x.$ref : c === x))
   const commit = (text: string) => {
-    const items = text.split(/[,\n]/).map((s) => s.trim()).filter(Boolean)
+    const items = text.split(/[,\n]/).map((s) => s.trim()).filter((s) => s && !has(s))
+    if (items.length) set([...value, ...items].slice(0, 256))
+    setDraft('')
+  }
+  if (!targets.length && !value.length && !f.literal) {
+    const kind = resourceDef(f.targets[0])
+    return <div className="input placeholder">{t('field.noTargets', { kind: kind ? l(kind.label) : f.targets[0] })}</div>
+  }
+  const free = targets.filter((r) => !has({ $ref: r.id }))
+  return (
+    <div className="chips-input">
+      {value.map((c, i) => {
+        const r = isRef(c) ? ctx.project.resources.find((x) => x.id === c.$ref) : undefined
+        const text = isRef(c) ? (r ? r.name : '?') : c
+        return (
+          <span className={`chip-item${isRef(c) ? ' ref' : ''}`} key={`${text}-${i}`}>
+            {text}
+            <button type="button" onClick={() => set(value.filter((_, j) => j !== i))} aria-label={`${t('field.removeItem')} ${text}`}><IconX size={11} /></button>
+          </span>
+        )
+      })}
+      {f.literal && (
+        <input
+          id={id}
+          value={draft}
+          placeholder={value.length ? '' : f.placeholder ?? t('field.listHint')}
+          spellCheck={false}
+          maxLength={1024}
+          onChange={(e) => { if (/[,\n]/.test(e.target.value)) commit(e.target.value); else setDraft(e.target.value) }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(draft) } }}
+          onBlur={() => commit(draft)}
+        />
+      )}
+      {free.length > 0 && (
+        <select id={f.literal ? undefined : id} className="input" value="" aria-label={t('field.useRef')} onChange={(e) => e.target.value && set([...value, { $ref: e.target.value }])}>
+          <option value="">{f.literal ? t('field.useRef') : t('field.addItem')}</option>
+          {free.map((r) => <option key={r.id} value={r.id}>{r.name} ({String(r.values.name ?? r.values[resourceDef(r.type)?.nameAttrs?.[0] ?? 'name'] ?? '')})</option>)}
+        </select>
+      )}
+    </div>
+  )
+}
+
+function ListInput({ id, value, onChange, placeholder, suggestions, split }: { id: string; value: string[]; onChange: (v: string[]) => void; placeholder?: string; suggestions?: string[]; split?: string }) {
+  const [draft, setDraft] = useState('')
+  const sep = new RegExp(split ?? '[,\\n]')
+  const commit = (text: string) => {
+    const items = text.split(sep).map((s) => s.trim()).filter(Boolean)
     if (items.length) onChange([...value, ...items.filter((x) => !value.includes(x))].slice(0, 256))
     setDraft('')
   }
@@ -219,13 +240,13 @@ function ListInput({ id, value, onChange, placeholder, suggestions }: { id: stri
         list={suggestions ? `${id}-list` : undefined}
         spellCheck={false}
         maxLength={1024}
-        onChange={(e) => { if (/[,\n]/.test(e.target.value)) commit(e.target.value); else setDraft(e.target.value) }}
+        onChange={(e) => { if (sep.test(e.target.value)) commit(e.target.value); else setDraft(e.target.value) }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') { e.preventDefault(); commit(draft) }
           if (e.key === 'Backspace' && !draft && value.length) onChange(value.slice(0, -1))
         }}
         onBlur={() => commit(draft)}
-        onPaste={(e) => { const txt = e.clipboardData.getData('text'); if (/[,\n]/.test(txt)) { e.preventDefault(); commit(draft + txt) } }}
+        onPaste={(e) => { const txt = e.clipboardData.getData('text'); if (sep.test(txt)) { e.preventDefault(); commit(draft + txt) } }}
       />
       {suggestions && <datalist id={`${id}-list`}>{suggestions.map((s) => <option key={s} value={s} />)}</datalist>}
     </div>

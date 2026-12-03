@@ -76,7 +76,7 @@ export const routerNat: ResourceDef = {
   },
   validate: (v, ctx) => {
     const out: Omit<Issue, 'resource'>[] = []
-    const ips = isRefList(v.nat_ips) ? v.nat_ips : []
+    const ips = isRefList(v.nat_ips) ? v.nat_ips.filter(isRef) : []
     const manual = v.nat_ip_allocate_option === 'MANUAL_ONLY'
     if (manual && !ips.length) out.push({ severity: 'error', path: 'nat_ips', msg: { pt: 'MANUAL_ONLY precisa de ao menos um IP externo.', en: 'MANUAL_ONLY needs at least one external IP.' } })
     if (!manual && ips.length) out.push({ severity: 'error', path: 'nat_ips', msg: { pt: 'IPs manuais exigem MANUAL_ONLY.', en: 'Manual IPs require MANUAL_ONLY.' } })

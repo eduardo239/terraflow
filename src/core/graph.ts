@@ -11,7 +11,7 @@ function refs(fields: FieldDef[], values: Values, path: string, out: { id: strin
   for (const f of fields) {
     const v = values[f.attr]
     if ((f.kind === 'ref' || (f.kind === 'string' && f.ref)) && isRef(v)) out.push({ id: v.$ref, attr: path + f.attr })
-    if (f.kind === 'refs' && isRefList(v)) for (const x of v) out.push({ id: x.$ref, attr: path + f.attr })
+    if (f.kind === 'refs' && isRefList(v)) for (const x of v) if (isRef(x)) out.push({ id: x.$ref, attr: path + f.attr })
     if (f.kind === 'block' && Array.isArray(v)) (v as BlockItem[]).forEach((b) => refs(f.fields, b, `${path}${f.attr}.`, out))
   }
 }

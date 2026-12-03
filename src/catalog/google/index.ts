@@ -2,6 +2,7 @@ import type { ProviderDef, SchemaBlock } from '../types'
 import { address } from './address'
 import { disk, healthCheck, instanceGroup, instanceTemplate, regionInstanceGroup } from './compute'
 import { artifactRepo, bucket, eventarcTrigger, subscription, topic } from './data'
+import { alloydbCluster, alloydbInstance, bqDataset, bqTable, filestore, firestore, redis, serviceNetworking, spannerDatabase, spannerInstance, sqlDatabase, sqlInstance, sqlUser } from './databases'
 import { dnsRecord, dnsZone } from './dns'
 import { firewall } from './firewall'
 import { globalAddress } from './global-address'
@@ -14,6 +15,7 @@ import { pscEndpoint, pscGoogleApis } from './psc'
 import { router } from './router'
 import { routerNat } from './router-nat'
 import schema from './schema.json'
+import { accessLevel, accessPolicy, customRole, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, servicePerimeter } from './security'
 import { subnetwork } from './subnetwork'
 import lockFile from './terraform.lock.hcl?raw'
 
@@ -33,14 +35,20 @@ export const google: ProviderDef = {
     disk, healthCheck, instance, instanceTemplate, instanceGroup, regionInstanceGroup,
     router, routerNat, haVpnGateway, externalVpnGateway, interconnectAttachment, vpnTunnel, routerInterface, routerPeer,
     pscGoogleApis, pscEndpoint, dnsZone, dnsRecord,
-    bucket, artifactRepo, topic, subscription, eventarcTrigger,
+    serviceAccount, customRole, projectIamMember, folderIamMember, orgIamMember, orgPolicy,
+    accessPolicy, accessLevel, servicePerimeter,
+    serviceNetworking, sqlInstance, sqlDatabase, sqlUser, alloydbCluster, alloydbInstance, spannerInstance, spannerDatabase, firestore, redis,
+    bqDataset, bqTable,
+    bucket, filestore, artifactRepo, topic, subscription, eventarcTrigger,
   ],
   groups: [
     { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
     { id: 'network', label: { pt: 'Rede', en: 'Networking' } },
     { id: 'compute', label: { pt: 'Computação', en: 'Compute' } },
     { id: 'hybrid', label: { pt: 'VPN e Interconnect', en: 'VPN and Interconnect' } },
+    { id: 'databases', label: { pt: 'Bancos de dados e analytics', en: 'Databases and analytics' } },
     { id: 'data', label: { pt: 'Armazenamento e eventos', en: 'Storage and events' } },
+    { id: 'security', label: { pt: 'IAM, políticas e VPC-SC', en: 'IAM, policies and VPC-SC' } },
   ],
   // Columns 0–3; bands stack top to bottom. Each (col, band) cell holds one lane.
   lanes: [
@@ -61,11 +69,22 @@ export const google: ProviderDef = {
     { id: 'bgp', label: { pt: 'BGP', en: 'BGP' }, col: 3, band: 3 },
     { id: 'address', label: { pt: 'Endereços IP', en: 'IP addresses' }, col: 1, band: 4 },
     { id: 'psc', label: { pt: 'Private Service Connect', en: 'Private Service Connect' }, col: 2, band: 4 },
+    { id: 'psa', label: { pt: 'Acesso a serviços privados', en: 'Private services access' }, col: 3, band: 4 },
     { id: 'dns', label: { pt: 'Zonas DNS', en: 'DNS zones' }, col: 1, band: 5 },
     { id: 'records', label: { pt: 'Registros DNS', en: 'DNS records' }, col: 2, band: 5 },
     { id: 'storage', label: { pt: 'Buckets e repositórios', en: 'Buckets and repositories' }, col: 1, band: 6 },
     { id: 'topic', label: { pt: 'Tópicos', en: 'Topics' }, col: 2, band: 6 },
     { id: 'consumer', label: { pt: 'Assinaturas e gatilhos', en: 'Subscriptions and triggers' }, col: 3, band: 6 },
+    { id: 'db-instance', label: { pt: 'Bancos de dados', en: 'Databases' }, col: 1, band: 7 },
+    { id: 'db-child', label: { pt: 'Bancos, usuários e instâncias', en: 'Databases, users and instances' }, col: 2, band: 7 },
+    { id: 'dataset', label: { pt: 'Datasets do BigQuery', en: 'BigQuery datasets' }, col: 1, band: 8 },
+    { id: 'table', label: { pt: 'Tabelas do BigQuery', en: 'BigQuery tables' }, col: 2, band: 8 },
+    { id: 'identity', label: { pt: 'Contas de serviço e papéis', en: 'Service accounts and roles' }, col: 1, band: 9 },
+    { id: 'iam', label: { pt: 'Permissões IAM', en: 'IAM bindings' }, col: 2, band: 9 },
+    { id: 'org-policy', label: { pt: 'Políticas da organização', en: 'Organization policies' }, col: 3, band: 9 },
+    { id: 'access-policy', label: { pt: 'Políticas de acesso', en: 'Access policies' }, col: 0, band: 10 },
+    { id: 'access-level', label: { pt: 'Níveis de acesso', en: 'Access levels' }, col: 1, band: 10 },
+    { id: 'perimeter', label: { pt: 'Perímetros VPC-SC', en: 'VPC-SC perimeters' }, col: 2, band: 10 },
   ],
   providerArgs: [
     { attr: 'project', var: 'project_id' },

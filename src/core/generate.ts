@@ -1,5 +1,5 @@
 import { docsUrl, providerOf, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type ModuleVar, type ProviderDef, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type ModuleVar, type ProviderDef, type RefItem, type RefTarget, type Values } from '../catalog/types'
 import { APP_VERSION, serializeProject, type Project, type Resource } from './project'
 import { attr, blank, block, comment, file, heredoc, list, object, quote, render, type Node } from './hcl'
 
@@ -12,6 +12,7 @@ const VAR_META: Record<ModuleVar, { description: string; setting?: 'projectId' |
   org_id: { description: 'Numeric ID of the Google Cloud organization.', setting: 'orgId' },
   billing_account: { description: 'Billing account ID (XXXXXX-XXXXXX-XXXXXX) for new projects.', setting: 'billingAccount' },
   vpn_shared_secret: { description: 'IKE pre-shared key for the VPN tunnels. Pass it with TF_VAR_vpn_shared_secret; never commit it.', sensitive: true },
+  db_password: { description: 'Initial database password (Cloud SQL users, AlloyDB). Pass it with TF_VAR_db_password; never commit it.', sensitive: true },
 }
 
 export function versionConstraint(p: ProviderDef, mode: Project['settings']['constraint']): string {
@@ -34,9 +35,36 @@ export function isSet(f: FieldDef, v: unknown): boolean {
 
 interface Ctx { project: Project; vars: Set<ModuleVar> }
 
-function refExpr(ctx: Ctx, id: string, out: string): string | null {
+function refExpr(ctx: Ctx, id: string, out: string, format?: string): string | null {
   const r = ctx.project.resources.find((x) => x.id === id)
-  return r ? `${r.type}.${r.name}.${out}` : null
+  if (!r) return null
+  const e = `${r.type}.${r.name}.${out}`
+  return format ? `"${quote(format).slice(1, -1).replace('{}', '${' + e + '}')}"` : e
+}
+
+/** Expression of a string field value pointing to a resource (per-type output when defined). */
+function stringRefExpr(ctx: Ctx, ref: RefTarget, id: string): string | null {
+  const r = ctx.project.resources.find((x) => x.id === id)
+  const o = (r && ref.byType?.[r.type]) || ref
+  return refExpr(ctx, id, o.output, o.format)
+}
+
+function stringExpr(ctx: Ctx, f: Extract<FieldDef, { kind: 'string' }>, v: unknown, indent: string): string | null {
+  if (isVar(v)) { ctx.vars.add(v.$var); return f.varFormat ? `"${f.varFormat.replace('{var}', '${var.' + v.$var + '}')}"` : `var.${v.$var}` }
+  if (isRef(v)) return f.ref ? stringRefExpr(ctx, f.ref, v.$ref) : null
+  if (typeof v !== 'string') return null
+  if (f.multiline && v.includes('\n')) return heredoc(v, indent)
+  return quote(v)
+}
+
+/** `"<sibling>/<sep>/<value>"`; null when the sibling is not set. */
+function composed(ctx: Ctx, fields: FieldDef[], values: Values, f: Extract<FieldDef, { kind: 'string' }>, v: string, indent: string): string | null {
+  const sib = fields.find((x) => x.attr === f.compose!.attr)
+  if (!sib || sib.kind !== 'string') return null
+  const e = stringExpr(ctx, sib, values[sib.attr], indent)
+  if (!e) return null
+  const head = e.startsWith('"') && e.endsWith('"') ? e.slice(1, -1) : '${' + e + '}'
+  return `"${head}${quote(f.compose!.sep + v).slice(1, -1)}"`
 }
 
 function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed: Record<string, string> = {}, lifecycle?: Record<string, string>): Node[] {
@@ -47,12 +75,11 @@ function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed
     const v = values[f.attr]
     if (!isSet(f, v)) continue
     switch (f.kind) {
-      case 'string':
-        if (isVar(v)) { ctx.vars.add(v.$var); attrs.push(attr(f.attr, f.varFormat ? `"${f.varFormat.replace('{var}', '${var.' + v.$var + '}')}"` : `var.${v.$var}`)) }
-        else if (isRef(v)) { const e = f.ref ? refExpr(ctx, v.$ref, f.ref.output) : null; if (e) attrs.push(attr(f.attr, e)) }
-        else if (f.multiline && (v as string).includes('\n')) attrs.push(attr(f.attr, heredoc(v as string, indent)))
-        else attrs.push(attr(f.attr, quote(v as string)))
+      case 'string': {
+        const e = f.compose && typeof v === 'string' ? composed(ctx, fields, values, f, v, indent) : stringExpr(ctx, f, v, indent)
+        if (e) attrs.push(attr(f.attr, e))
         break
+      }
       case 'enum': attrs.push(attr(f.attr, quote(v as string))); break
       case 'number': attrs.push(attr(f.attr, String(v))); break
       case 'bool': attrs.push(attr(f.attr, v ? 'true' : 'false')); break
@@ -64,7 +91,7 @@ function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed
         break
       }
       case 'refs': {
-        const exprs = (v as { $ref: string }[]).map((x) => refExpr(ctx, x.$ref, f.output)).filter((e): e is string => !!e)
+        const exprs = (v as RefItem[]).map((x) => (isRef(x) ? refExpr(ctx, x.$ref, f.output, f.format) : quote(x))).filter((e): e is string => !!e)
         if (exprs.length) attrs.push(attr(f.attr, list(exprs)))
         break
       }
@@ -110,7 +137,11 @@ function apiDependencies(project: Project, r: Resource): string[] {
 
 function resourceBlock(ctx: Ctx, r: Resource): Node {
   const def = resourceDef(r.type)!
-  const deps = apiDependencies(ctx.project, r)
+  const extra = (def.dependsOn?.(r.values, ctx.project.resources) ?? [])
+    .map((id) => ctx.project.resources.find((x) => x.id === id))
+    .filter((x): x is Resource => !!x && x.id !== r.id)
+    .map((x) => `${x.type}.${x.name}`)
+  const deps = [...new Set([...apiDependencies(ctx.project, r), ...extra])]
   const fixed = deps.length ? { ...def.fixed, depends_on: list(deps) } : def.fixed
   return block('resource', [r.type, r.name], body(ctx, def.fields, r.values, 1, fixed, def.lifecycle))
 }

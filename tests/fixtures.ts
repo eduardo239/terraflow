@@ -62,3 +62,31 @@ export function hybridProject(): { p: Project; ids: Record<string, string> } {
   put('google_pubsub_subscription', 'alerts_push', { project: { $ref: ids.app }, topic: { $ref: ids.alerts }, push_config: [{ push_endpoint: 'https://alerts.example.com/hook' }] })
   return { p, ids }
 }
+
+/** Databases and security resources the templates do not cover. */
+export function dataProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('data')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('google_folder', 'apps', { display_name: 'apps', parent: { $var: 'org_id' } })
+  put('google_compute_network', 'vpc', {})
+  put('google_compute_global_address', 'psa_range', { purpose: 'VPC_PEERING', address_type: 'INTERNAL', network: { $ref: ids.vpc }, address: '10.200.0.0', prefix_length: 16 })
+  put('google_service_networking_connection', 'psa', { network: { $ref: ids.vpc }, service: 'servicenetworking.googleapis.com', reserved_peering_ranges: [{ $ref: ids.psa_range }] })
+  put('google_alloydb_cluster', 'alloy', { cluster_id: 'data-alloy', location: 'us-central1', network_config: [{ network: { $ref: ids.vpc } }], initial_user: [{ user: 'postgres', password: { $var: 'db_password' } }], continuous_backup_config: [{ enabled: true, recovery_window_days: 14 }] })
+  put('google_alloydb_instance', 'alloy_primary', { cluster: { $ref: ids.alloy }, instance_id: 'primary', instance_type: 'PRIMARY', machine_config: [{ cpu_count: 2 }] })
+  put('google_alloydb_instance', 'alloy_reads', { cluster: { $ref: ids.alloy }, instance_id: 'reads', instance_type: 'READ_POOL', read_pool_config: [{ node_count: 2 }], machine_config: [{ cpu_count: 2 }] })
+  put('google_sql_database_instance', 'mysql', { database_version: 'MYSQL_8_0', region: 'us-central1', settings: [{ tier: 'db-custom-1-3840', ip_configuration: [{ private_network: { $ref: ids.vpc }, ipv4_enabled: false }], backup_configuration: [{ enabled: true, binary_log_enabled: true }] }] })
+  put('google_sql_user', 'mysql_app', { name: 'app', instance: { $ref: ids.mysql }, type: 'BUILT_IN', password: { $var: 'db_password' }, host: '%' })
+  put('google_spanner_instance', 'spanner', { name: 'data-spanner', display_name: 'Data Spanner', config: 'regional-us-central1', edition: 'STANDARD', processing_units: 100 })
+  put('google_spanner_database', 'orders', { instance: { $ref: ids.spanner }, name: 'orders', ddl: ['CREATE TABLE orders (id STRING(36) NOT NULL, total NUMERIC) PRIMARY KEY (id)'], version_retention_period: '3d' })
+  put('google_firestore_database', 'docs', { name: '(default)', location_id: 'nam5', type: 'FIRESTORE_NATIVE', delete_protection_state: 'DELETE_PROTECTION_ENABLED' })
+  put('google_filestore_instance', 'share', { tier: 'BASIC_HDD', location: 'us-central1-a', file_shares: [{ name: 'share1', capacity_gb: 1024 }], networks: [{ network: { $ref: ids.vpc }, modes: ['MODE_IPV4'], connect_mode: 'PRIVATE_SERVICE_ACCESS' }] })
+  put('google_project_iam_custom_role', 'reader', { role_id: 'bucket_reader', title: 'Bucket reader', permissions: ['storage.objects.get', 'storage.objects.list'] })
+  put('google_service_account', 'etl', { account_id: 'data-etl-runner' })
+  put('google_project_iam_member', 'etl_reader', { project: { $var: 'project_id' }, role: { $ref: ids.reader }, member: { $ref: ids.etl } })
+  put('google_folder_iam_member', 'devs_viewer', { folder: { $ref: ids.apps }, role: 'roles/viewer', member: 'group:devs@example.com' })
+  put('google_org_policy_policy', 'folder_locations', { parent: { $ref: ids.apps }, name: 'gcp.resourceLocations', spec: [{ inherit_from_parent: true, rules: [{ values: [{ allowed_values: ['in:us-locations'] }] }] }] })
+  put('google_access_context_manager_access_policy', 'scoped', { title: 'scoped', parent: { $var: 'org_id' }, scopes: ['folders/123456789'] })
+  put('google_access_context_manager_service_perimeter', 'legacy', { parent: 'accessPolicies/987654321', name: 'legacy', title: 'Legacy', status: [{ resources: ['projects/111111111111'], restricted_services: ['storage.googleapis.com'] }], spec: [{ resources: ['projects/111111111111'], restricted_services: ['storage.googleapis.com', 'bigquery.googleapis.com'] }], use_explicit_dry_run_spec: true })
+  return { p, ids }
+}

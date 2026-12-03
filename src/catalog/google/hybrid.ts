@@ -332,7 +332,7 @@ export const interconnectAttachment: ResourceDef = {
     }
     if (router && !sameRegion(v.region, router.values.region)) out.push({ severity: 'error', path: 'region', msg: { pt: `O Cloud Router ${router.name} está em outra região.`, en: `Cloud Router ${router.name} is in another region.` } })
     const ipsec = v.encryption === 'IPSEC'
-    const addrs = isRefList(v.ipsec_internal_addresses) ? v.ipsec_internal_addresses : []
+    const addrs = isRefList(v.ipsec_internal_addresses) ? v.ipsec_internal_addresses.filter(isRef) : []
     if (ipsec && router && router.values.encrypted_interconnect_router !== true) out.push({ severity: 'error', path: 'encryption', msg: { pt: `IPSEC exige o Cloud Router ${router.name} marcado como "para Interconnect criptografado".`, en: `IPSEC requires Cloud Router ${router.name} flagged "for encrypted Interconnect".` } })
     if (!ipsec && addrs.length) out.push({ severity: 'error', path: 'ipsec_internal_addresses', msg: { pt: 'Só com criptografia IPSEC.', en: 'IPSEC encryption only.' } })
     for (const a of addrs) {

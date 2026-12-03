@@ -8,15 +8,17 @@ export type Lang = 'pt' | 'en'
 export type L10n = Record<Lang, string>
 
 /** Value stored for a field. The field definition says how to read it. */
-export type Value = string | number | boolean | string[] | Record<string, string> | RefValue | RefValue[] | VarValue | BlockItem[] | null | undefined
+export type Value = string | number | boolean | string[] | Record<string, string> | RefValue | RefItem[] | VarValue | BlockItem[] | null | undefined
+/** Item of a `refs` list: a module resource, or a literal when the field allows it. */
+export type RefItem = RefValue | string
 export interface RefValue { $ref: string }
 export interface VarValue { $var: ModuleVar }
 export type BlockItem = Record<string, Value>
 export type Values = Record<string, Value>
 
 /** Module input variables a field may be bound to. */
-export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret'
-export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret']
+export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret' | 'db_password'
+export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret', 'db_password']
 
 interface Base {
   /** Attribute / block name in the provider schema. */
@@ -42,7 +44,9 @@ export interface StringField extends Base {
   vars?: ModuleVar[]
   cidr?: boolean
   /** The value may instead point to a resource of the module (e.g. `project` → a `google_project`). */
-  ref?: { targets: string[]; output: RefOutput }
+  ref?: RefTarget
+  /** Written as `<sibling>/<sep>/<value>`, e.g. `name` of an org policy = `<parent>/policies/<constraint>`. */
+  compose?: { attr: string; sep: string }
   /** Pre-fill `ref` with the latest matching resource. */
   autoLink?: boolean
   /** How a bound module variable is written, e.g. `organizations/{var}` → `"organizations/${var.org_id}"`. */
@@ -58,6 +62,8 @@ export interface ListField extends Base {
   suggestions?: string[]
   itemPattern?: Pattern
   cidr?: boolean
+  /** Item separator while typing (regex source). Default: comma or newline. */
+  split?: string
 }
 export interface MapField extends Base { kind: 'map'; default?: Record<string, string>; keyPattern?: Pattern }
 export interface RefField extends Base {
@@ -74,8 +80,16 @@ export interface RefsField extends Base {
   kind: 'refs'
   targets: string[]
   output: RefOutput
+  /** Wraps each expression, e.g. `projects/{}` → `"projects/${google_project.x.number}"`. */
+  format?: string
+  /** Literal items are allowed too, checked against this pattern. */
+  literal?: Pattern
+  placeholder?: string
 }
-export type RefOutput = 'id' | 'self_link' | 'name' | 'address' | 'project_id' | 'number' | 'project' | 'cloud_router_ip_address'
+/** Attribute of the referenced resource written to HCL. */
+export type RefOutput = string
+/** Where a string field may point: default output/format, optionally per target type. */
+export interface RefTarget { targets: string[]; output: RefOutput; format?: string; byType?: Record<string, { output: RefOutput; format?: string }> }
 export interface BlockField extends Base {
   kind: 'block'
   fields: FieldDef[]
@@ -126,6 +140,8 @@ export interface ResourceDef {
   lifecycle?: Record<string, string>
   /** Group in the "Add" menu. */
   group: string
+  /** Resources (ids) this one must wait for although nothing references them, e.g. the private services connection. */
+  dependsOn?: (v: Values, resources: ResourceLike[]) => string[]
 }
 
 export interface GroupDef { id: string; label: L10n }
@@ -162,5 +178,5 @@ export interface ProviderDef {
 }
 
 export const isRef = (v: unknown): v is RefValue => typeof v === 'object' && v !== null && !Array.isArray(v) && typeof (v as RefValue).$ref === 'string'
-export const isRefList = (v: unknown): v is RefValue[] => Array.isArray(v) && v.every(isRef)
+export const isRefList = (v: unknown): v is RefItem[] => Array.isArray(v) && v.every((x) => isRef(x) || typeof x === 'string')
 export const isVar = (v: unknown): v is VarValue => typeof v === 'object' && v !== null && !Array.isArray(v) && typeof (v as VarValue).$var === 'string'

@@ -2,6 +2,24 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terranow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.3.0] — 2026-12-03
+
+### Adicionado
+- VPC Service Controls: política de acesso, nível de acesso e perímetro de serviço (aplicado e dry run).
+- IAM: conta de serviço, papel personalizado e permissões em projeto, pasta e organização (com IAM Conditions).
+- Política da organização (`google_org_policy_policy`) na organização, em pastas ou projetos.
+- Bancos de dados: Cloud SQL (instância, banco e usuário), AlloyDB (cluster e instâncias), Spanner (instância e banco), Firestore, Memorystore for Redis.
+- BigQuery: dataset e tabela (schema JSON, partição, clustering, view).
+- Filestore e conexão de acesso a serviços privados (`google_service_networking_connection`).
+- Variável sensível `db_password`.
+- Referências formatadas (`"projects/${google_project.x.number}"`), listas que misturam recursos do módulo e valores literais, e nomes compostos a partir do pai (`<política>/servicePerimeters/<nome>`, `<pai>/policies/<restrição>`).
+- `depends_on` automático na conexão de acesso a serviços privados e na instância primária do AlloyDB.
+- Modelos “Banco privado”, “Guardrails da organização” e “Analytics”.
+
+### Corrigido
+- Alinhamento do HCL igual ao `terraform fmt` quando há heredoc no meio dos atributos.
+- Recursos sem nome no GCP (permissões IAM, ligações de Shared VPC, APIs) agora acusam duplicatas.
+
 ## [1.2.0] — 2026-12-03
 
 ### Adicionado
