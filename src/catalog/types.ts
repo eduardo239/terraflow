@@ -146,6 +146,8 @@ export interface ResourceDef {
   autoName?: (base: string) => string | null
   /** Key that must be unique among resources of this type. Default: the value of the first `nameAttrs`. */
   uniqueKey?: (v: Values) => string
+  /** Extra values for a new resource, from the module name + local name (e.g. a numeric ID). */
+  initValues?: (base: string) => Values
   /** Attributes filled by `autoName` on creation. Default: `['name']`. */
   nameAttrs?: string[]
   /** `lifecycle` meta-arguments (attr → HCL expression), e.g. `create_before_destroy = true`. */

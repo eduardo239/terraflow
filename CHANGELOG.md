@@ -2,6 +2,18 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.6.0] — 2026-12-03
+
+### Adicionado
+- Gemini Platform (Vertex AI): Model Garden (modelos abertos e do Hugging Face em endpoint dedicado), endpoint de inferência com log de requisições no BigQuery e PSC, pool de implantação compartilhado, dataset gerenciado, Feature Store (grupo de features, feature, online store Bigtable e feature view), job de treino / ajuste fino, cluster de treino persistente, treino com registro no Model Registry, execução de pipeline, TensorBoard com experimentos e execuções, métrica e caso de avaliação, e monitor de qualidade de agentes (avaliação online).
+- Colab Enterprise (modelo de runtime, runtime, execução e agendamento de notebook) e Workbench, com permissões IAM no modelo do Colab e na instância.
+- Modelos “Gemini Platform: MLOps” e “Colab Enterprise e Workbench”.
+- Referências que montam valores de vários atributos (ex.: `bq://projeto.dataset.tabela`) ou envolvem um atributo numa expressão (ex.: o ID do dataset a partir do nome completo).
+- O teste do catálogo também falha com blocos obsoletos no schema.
+
+### Não incluído
+- Job de tuning do Gemini, batch prediction, upload de modelo e Model Monitoring: o provider `hashicorp/google` 8.12.0 não tem recurso para eles.
+
 ## [1.5.0] — 2026-12-03
 
 ### Adicionado

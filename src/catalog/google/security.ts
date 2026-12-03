@@ -727,3 +727,17 @@ export const datasetIamMember = resourceIam({
   roles: ['roles/bigquery.dataViewer', 'roles/bigquery.dataEditor', 'roles/bigquery.dataOwner', 'roles/bigquery.metadataViewer'],
   extra: [projectField],
 })
+
+export const colabTemplateIamMember = resourceIam({
+  type: 'google_colab_runtime_template_iam_member', label: { pt: 'Permissão IAM no modelo do Colab', en: 'Colab template IAM member' }, short: 'IAM (Colab template)', target: 'google_colab_runtime_template', attr: 'runtime_template', output: 'name',
+  targetLabel: { pt: 'Modelo de runtime', en: 'Runtime template' }, docs: 'colab_runtime_template_iam', color: '#f9a825',
+  roles: ['roles/aiplatform.notebookRuntimeUser', 'roles/aiplatform.notebookRuntimeAdmin', 'roles/aiplatform.viewer'],
+  extra: [{ ...regionField, attr: 'location', label: { pt: 'Região do modelo', en: 'Template region' }, ref: { targets: ['google_colab_runtime_template'], output: 'location' }, autoLink: true }, projectField],
+})
+
+export const workbenchIamMember = resourceIam({
+  type: 'google_workbench_instance_iam_member', label: { pt: 'Permissão IAM no Workbench', en: 'Workbench IAM member' }, short: 'IAM (Workbench)', target: 'google_workbench_instance', attr: 'name', output: 'name',
+  targetLabel: { pt: 'Instância', en: 'Instance' }, docs: 'workbench_instance_iam', color: '#e65100',
+  roles: ['roles/notebooks.runner', 'roles/notebooks.viewer', 'roles/notebooks.admin'],
+  extra: [{ attr: 'location', kind: 'string', label: { pt: 'Zona da instância', en: 'Instance zone' }, default: { $var: 'zone' }, vars: ['zone'], ref: { targets: ['google_workbench_instance'], output: 'location' }, autoLink: true }, projectField],
+})

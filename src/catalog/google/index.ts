@@ -1,5 +1,6 @@
 import type { ProviderDef, SchemaBlock } from '../types'
 import { address } from './address'
+import { aiDataset, colabExecution, colabRuntime, colabSchedule, colabTemplate, customJob, deploymentPool, endpoint, evaluationItem, evaluationMetric, featureGroup, featureGroupFeature, featureOnlineStore, featureView, modelGarden, onlineEvaluator, persistentResource, pipelineJob, tensorboard, tensorboardExperiment, tensorboardRun, trainingPipeline, workbench } from './ai'
 import { disk, healthCheck, instanceGroup, instanceTemplate, regionInstanceGroup } from './compute'
 import { artifactRepo, bucket, eventarcTrigger, subscription, topic } from './data'
 import { alloydbCluster, alloydbInstance, bqDataset, bqTable, filestore, firestore, redis, serviceNetworking, spannerDatabase, spannerInstance, sqlDatabase, sqlInstance, sqlUser } from './databases'
@@ -16,7 +17,7 @@ import { router } from './router'
 import { cloudFunction, runIamMember, runJob, runService, vpcConnector } from './serverless'
 import { routerNat } from './router-nat'
 import schema from './schema.json'
-import { accessLevel, accessPolicy, artifactRepoIamMember, bucketIamMember, customRole, datasetIamMember, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, serviceAccountIamMember, servicePerimeter, topicIamMember, wifPool, wifProvider } from './security'
+import { accessLevel, accessPolicy, artifactRepoIamMember, bucketIamMember, colabTemplateIamMember, customRole, workbenchIamMember, datasetIamMember, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, serviceAccountIamMember, servicePerimeter, topicIamMember, wifPool, wifProvider } from './security'
 import { subnetwork } from './subnetwork'
 import lockFile from './terraform.lock.hcl?raw'
 
@@ -44,6 +45,12 @@ export const google: ProviderDef = {
     vpcConnector, runService, runJob, cloudFunction, runIamMember,
     subscription, eventarcTrigger,
     bucketIamMember, artifactRepoIamMember, topicIamMember, datasetIamMember,
+    aiDataset, featureGroup, featureGroupFeature, featureOnlineStore, featureView,
+    tensorboard, tensorboardExperiment, tensorboardRun, persistentResource, customJob, trainingPipeline, pipelineJob,
+    deploymentPool, modelGarden, endpoint,
+    evaluationMetric, evaluationItem, onlineEvaluator,
+    colabTemplate, colabRuntime, colabExecution, colabSchedule, workbench,
+    colabTemplateIamMember, workbenchIamMember,
   ],
   groups: [
     { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
@@ -54,6 +61,11 @@ export const google: ProviderDef = {
     { id: 'databases', label: { pt: 'Bancos de dados e analytics', en: 'Databases and analytics' } },
     { id: 'data', label: { pt: 'Armazenamento e eventos', en: 'Storage and events' } },
     { id: 'security', label: { pt: 'IAM, Workload Identity, políticas e VPC-SC', en: 'IAM, Workload Identity, policies and VPC-SC' } },
+    { id: 'ai', label: { pt: 'Gemini Platform: Model Garden e endpoints', en: 'Gemini Platform: Model Garden and endpoints' } },
+    { id: 'ai-data', label: { pt: 'Gemini Platform: datasets e Feature Store', en: 'Gemini Platform: datasets and Feature Store' } },
+    { id: 'ai-train', label: { pt: 'Gemini Platform: treino, Model Registry, pipelines e experimentos', en: 'Gemini Platform: training, Model Registry, pipelines and experiments' } },
+    { id: 'ai-eval', label: { pt: 'Gemini Platform: avaliação e monitoramento', en: 'Gemini Platform: evaluation and monitoring' } },
+    { id: 'notebooks', label: { pt: 'Colab Enterprise e Workbench', en: 'Colab Enterprise and Workbench' } },
   ],
   // Columns 0–3; bands stack top to bottom. Each (col, band) cell holds one lane.
   lanes: [
@@ -94,6 +106,15 @@ export const google: ProviderDef = {
     { id: 'access-policy', label: { pt: 'Políticas de acesso', en: 'Access policies' }, col: 0, band: 10 },
     { id: 'access-level', label: { pt: 'Níveis de acesso', en: 'Access levels' }, col: 1, band: 10 },
     { id: 'perimeter', label: { pt: 'Perímetros VPC-SC', en: 'VPC-SC perimeters' }, col: 2, band: 10 },
+    { id: 'ai-data', label: { pt: 'Datasets e features', en: 'Datasets and features' }, col: 0, band: 11 },
+    { id: 'ai-feature', label: { pt: 'Feature Store online', en: 'Online Feature Store' }, col: 1, band: 11 },
+    { id: 'ai-train', label: { pt: 'Treino, registro e pipelines', en: 'Training, registry and pipelines' }, col: 2, band: 11 },
+    { id: 'ai-experiment', label: { pt: 'Experimentos (TensorBoard)', en: 'Experiments (TensorBoard)' }, col: 3, band: 11 },
+    { id: 'ai-model', label: { pt: 'Model Garden e pools', en: 'Model Garden and pools' }, col: 1, band: 12 },
+    { id: 'ai-endpoint', label: { pt: 'Endpoints', en: 'Endpoints' }, col: 2, band: 12 },
+    { id: 'ai-eval', label: { pt: 'Avaliação e monitoramento', en: 'Evaluation and monitoring' }, col: 3, band: 12 },
+    { id: 'nb-template', label: { pt: 'Modelos do Colab', en: 'Colab templates' }, col: 1, band: 13 },
+    { id: 'notebook', label: { pt: 'Notebooks (Colab e Workbench)', en: 'Notebooks (Colab and Workbench)' }, col: 2, band: 13 },
   ],
   providerArgs: [
     { attr: 'project', var: 'project_id' },
