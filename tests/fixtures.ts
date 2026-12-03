@@ -158,3 +158,26 @@ export function githubProject(): { p: Project; ids: Record<string, string> } {
   put('google_organization_iam_member', 'ci_org_browse', { org_id: { $var: 'org_id' }, role: 'roles/browser', member: { $ref: ids.infra } })
   return { p, ids }
 }
+
+/** Gemini Platform pieces the templates do not cover. */
+export function aiProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('ai')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('google_storage_bucket', 'out', { name: 'ai-fixture-out-0001', location: 'US' })
+  put('google_service_account', 'sa', { account_id: 'ai-fixture-runner' })
+  put('google_vertex_ai_persistent_resource', 'cluster', { name: 'ai-train-cluster', location: 'us-central1', resource_pools: [{ id: 'gpu', machine_spec: [{ machine_type: 'a2-highgpu-1g', accelerator_type: 'NVIDIA_TESLA_A100', accelerator_count: 1 }], replica_count: '1', disk_spec: [{ boot_disk_type: 'pd-ssd', boot_disk_size_gb: 200 }] }] })
+  put('google_vertex_ai_custom_job', 'on_cluster', { display_name: 'on-cluster', region: 'us-central1', job_spec: [{ persistent_resource_id: { $ref: ids.cluster }, service_account: { $ref: ids.sa }, worker_pool_specs: [{ replica_count: 1, container_spec: [{ image_uri: 'us-docker.pkg.dev/example/train/job:1', env: [{ name: 'EPOCHS', value: '3' }] }] }] }] })
+  put('google_vertex_ai_training_pipeline', 'custom', { display_name: 'custom', model_id: 'custom-model', region: 'us-central1', training_task_definition: 'gs://google-cloud-aiplatform/schema/trainingjob/definition/custom_task_1.0.0.yaml', training_task_inputs: '{"workerPoolSpecs":[]}', model_to_upload: [{ display_name: 'custom', container_spec: [{ image_uri: 'us-docker.pkg.dev/example/serve/model:1', predict_route: '/predict', health_route: '/health' }] }], parent_model: 'projects/example-project/locations/us-central1/models/123' })
+  put('google_vertex_ai_deployment_resource_pool', 'shared', { name: 'shared-l4', region: 'us-central1', dedicated_resources: [{ machine_spec: [{ machine_type: 'g2-standard-8', accelerator_type: 'NVIDIA_L4', accelerator_count: 1 }], min_replica_count: 1, max_replica_count: 2 }] })
+  put('google_vertex_ai_endpoint_with_model_garden_deployment', 'hf', { hugging_face_model_id: 'Qwen/Qwen2.5-0.5B-Instruct', publisher_model_name: undefined, location: 'us-central1', deploy_config: [{ dedicated_resources: [{ machine_spec: [{ machine_type: 'g2-standard-8', accelerator_type: 'NVIDIA_L4', accelerator_count: 1 }], min_replica_count: 1, spot: true }] }] })
+  put('google_vertex_ai_endpoint', 'private', { name: '1234567890', display_name: 'private', location: 'us-central1', private_service_connect_config: [{ enable_private_service_connect: true, project_allowlist: ['example-project'] }], predict_request_response_logging_config: [{ enabled: false }] })
+  put('google_vertex_ai_feature_online_store', 'bt', { name: 'ai_bt_store', region: 'us-central1', bigtable: [{ auto_scaling: [{ min_node_count: 1, max_node_count: 3 }] }], dedicated_serving_endpoint: [{ private_service_connect_config: [{ enable_private_service_connect: true }] }] })
+  put('google_vertex_ai_feature_online_store_featureview', 'bq_view', { feature_online_store: { $ref: ids.bt }, name: 'bq_view', region: 'us-central1', big_query_source: [{ uri: 'bq://example-project.ml.users', entity_id_columns: ['user_id'] }], sync_config: [{ continuous: true }] })
+  put('google_vertex_ai_evaluation_metric', 'from_gcs', { display_name: 'from-gcs', region: 'us-central1', metric: undefined, gcs_uri: 'gs://ai-fixture-out-0001/metrics/helpfulness.json' })
+  put('google_vertex_ai_online_evaluator', 'sessions', { agent_resource: 'projects/example-project/locations/us-central1/reasoningEngines/42', region: 'us-central1', cloud_observability: [{ open_telemetry: [{ semconv_version: '1.39.0' }], session_scope: [{ inactivity_trigger: [{ threshold: '900s' }] }] }], config: [{ random_sampling: [{ percentage: 5 }], max_evaluated_samples_per_run: '100' }], metric_sources: [{ metric: '{"predefinedMetricSpec":{"metricSpecName":"multi_turn_task_success_v1"}}' }] })
+  put('google_colab_runtime_template', 'cpu', { display_name: 'cpu', location: 'us-central1', idle_shutdown_config: [{ idle_timeout: '1800s' }], software_config: [{ post_startup_script_config: [{ post_startup_script: 'pip install -q pandas', post_startup_script_behavior: 'RUN_ONCE' }] }] })
+  put('google_colab_notebook_execution', 'once', { display_name: 'once', location: 'us-central1', gcs_notebook_source: [{ uri: 'gs://ai-fixture-out-0001/nb/train.ipynb' }], notebook_runtime_template_resource_name: { $ref: ids.cpu }, gcs_output_uri: { $ref: ids.out }, service_account: { $ref: ids.sa } })
+  put('google_workbench_instance', 'gpu_box', { name: 'ai-gpu-box', location: 'us-central1-a', gce_setup: [{ machine_type: 'n1-standard-8', disable_public_ip: true, accelerator_configs: [{ type: 'NVIDIA_TESLA_T4', core_count: '1' }], boot_disk: [{ disk_type: 'PD_SSD', disk_size_gb: '150' }], vm_image: [{ project: 'cloud-notebooks-managed', family: 'workbench-instances' }], shielded_instance_config: [{ enable_secure_boot: true, enable_vtpm: true, enable_integrity_monitoring: true }] }], enable_deletion_protection: true })
+  return { p, ids }
+}

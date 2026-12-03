@@ -41,7 +41,8 @@ export interface Ctx { project: Project; vars: Set<ModuleVar> }
 function refExpr(ctx: Ctx, id: string, out: string, format?: string): string | null {
   const r = ctx.project.resources.find((x) => x.id === id)
   if (!r) return null
-  const e = `${r.type}.${r.name}.${out}`
+  // An output containing `{}` is an expression around the resource address, e.g. `element(split("/", {}.name), 5)`.
+  const e = out.includes('{}') ? out.replace('{}', `${r.type}.${r.name}`) : `${r.type}.${r.name}.${out}`
   return format ? `"${quote(format).slice(1, -1).replace('{}', '${' + e + '}')}"` : e
 }
 
