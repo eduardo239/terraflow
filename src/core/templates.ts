@@ -375,6 +375,141 @@ export const TEMPLATES: Template[] = [
       return p
     },
   },
+  {
+    id: 'gemini-mlops',
+    icon: 'registry',
+    title: { pt: 'Gemini Platform: MLOps', en: 'Gemini Platform: MLOps' },
+    description: {
+      pt: 'Dataset, Feature Store, ajuste fino com TensorBoard, treino no Model Registry, pipeline, Gemma pelo Model Garden, endpoint com log no BigQuery, avaliação e monitor de qualidade',
+      en: 'Dataset, Feature Store, fine-tuning with TensorBoard, training into the Model Registry, a pipeline, Gemma from Model Garden, an endpoint logging to BigQuery, evaluation and a quality monitor',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('gemini-mlops')
+      p = add(p, 'google_project_service', 'aiplatform_api', () => ({ service: 'aiplatform.googleapis.com', disable_on_destroy: false }), ids)
+      p = add(p, 'google_storage_bucket', 'artifacts', () => ({ name: 'gemini-mlops-artifacts-0001', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_service_account', 'trainer', () => ({ account_id: 'gemini-mlops-trainer', display_name: 'Vertex AI training' }), ids)
+      p = add(p, 'google_project_iam_member', 'trainer_ai', (i) => ({ project: { $var: 'project_id' }, role: 'roles/aiplatform.user', member: { $ref: i.trainer } }), ids)
+      p = add(p, 'google_storage_bucket_iam_member', 'trainer_artifacts', (i) => ({ bucket: { $ref: i.artifacts }, role: 'roles/storage.objectUser', member: { $ref: i.trainer } }), ids)
+      // Data and features.
+      p = add(p, 'google_bigquery_dataset', 'ml', () => ({ dataset_id: 'gemini_mlops', location: 'US' }), ids)
+      p = add(p, 'google_bigquery_table', 'customers', (i) => ({ dataset_id: { $ref: i.ml }, table_id: 'customers', schema: '[\n  {"name": "customer_id", "type": "STRING", "mode": "REQUIRED"},\n  {"name": "tenure_months", "type": "INT64"},\n  {"name": "monthly_spend", "type": "NUMERIC"},\n  {"name": "feature_timestamp", "type": "TIMESTAMP"}\n]' }), ids)
+      p = add(p, 'google_vertex_ai_dataset', 'churn', () => ({ display_name: 'churn', metadata_schema_uri: 'gs://google-cloud-aiplatform/schema/dataset/metadata/tabular_1.0.0.yaml' }), ids)
+      p = add(p, 'google_vertex_ai_feature_group', 'customer', (i) => ({ name: 'customer', big_query: [{ big_query_source: [{ input_uri: { $ref: i.customers } }], entity_id_columns: ['customer_id'] }] }), ids)
+      p = add(p, 'google_vertex_ai_feature_group_feature', 'tenure', (i) => ({ feature_group: { $ref: i.customer }, name: 'tenure_months', region: { $var: 'region' } }), ids)
+      p = add(p, 'google_vertex_ai_feature_group_feature', 'spend', (i) => ({ feature_group: { $ref: i.customer }, name: 'monthly_spend', region: { $var: 'region' } }), ids)
+      p = add(p, 'google_vertex_ai_feature_online_store', 'online', () => ({ name: 'gemini_mlops_online', bigtable: [{ auto_scaling: [{ min_node_count: 1, max_node_count: 2, cpu_utilization_target: 60 }] }] }), ids)
+      p = add(p, 'google_vertex_ai_feature_online_store_featureview', 'customer_view', (i) => ({
+        feature_online_store: { $ref: i.online }, name: 'customer_view',
+        feature_registry_source: [{ feature_groups: [{ feature_group_id: { $ref: i.customer }, feature_ids: [{ $ref: i.tenure }, { $ref: i.spend }] }] }],
+        sync_config: [{ cron: '0 * * * *' }],
+      }), ids)
+      // Experiments, fine-tuning, registry and pipelines.
+      p = add(p, 'google_vertex_ai_tensorboard', 'board', () => ({ display_name: 'gemini-mlops' }), ids)
+      p = add(p, 'google_vertex_ai_tensorboard_experiment', 'tuning', (i) => ({ tensorboard: { $ref: i.board }, tensorboard_experiment_id: 'gemma-lora', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_vertex_ai_tensorboard_run', 'tuning_v1', (i) => ({ tensorboard: { $ref: i.board }, experiment: { $ref: i.tuning }, tensorboard_run_id: 'v1', display_name: 'v1', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_vertex_ai_custom_job', 'gemma_lora', (i) => ({
+        display_name: 'gemma-lora-finetune',
+        region: { $var: 'region' },
+        job_spec: [{
+          worker_pool_specs: [{ machine_spec: [{ machine_type: 'g2-standard-12', accelerator_type: 'NVIDIA_L4', accelerator_count: 1 }], replica_count: 1, container_spec: [{ image_uri: 'us-docker.pkg.dev/vertex-ai/training/pytorch-gpu.2-4.py310:latest', command: ['python', '-m', 'trainer.lora'], args: ['--base-model=google/gemma-3-1b-it', '--epochs=3'] }] }],
+          service_account: { $ref: i.trainer },
+          base_output_directory: [{ output_uri_prefix: { $ref: i.artifacts } }],
+          tensorboard: { $ref: i.board },
+          scheduling: [{ strategy: 'SPOT', timeout: '21600s' }],
+        }],
+      }), ids)
+      p = add(p, 'google_vertex_ai_training_pipeline', 'churn_model', (i) => ({
+        display_name: 'churn-automl', model_id: 'churn',
+        training_task_definition: 'gs://google-cloud-aiplatform/schema/trainingjob/definition/automl_tabular_1.0.0.yaml',
+        training_task_inputs: '{"targetColumn":"churned","predictionType":"classification","trainBudgetMilliNodeHours":"1000"}',
+        input_data_config: [{ dataset_id: { $ref: i.churn }, fraction_split: [{ training_fraction: 0.8, validation_fraction: 0.1, test_fraction: 0.1 }] }],
+        model_to_upload: [{ display_name: 'churn', version_aliases: ['candidate'] }],
+      }), ids)
+      p = add(p, 'google_vertex_ai_pipeline_job', 'retrain', (i) => ({
+        display_name: 'churn-retrain',
+        template_uri: 'https://us-kfp.pkg.dev/ml-pipeline/google-cloud-registry/automl-tabular/sha256:85e4218fc6604ee82353c9d2ebba20289eb1b71930798c0bb8ce32d8a10de146',
+        runtime_config: [{ gcs_output_directory: { $ref: i.artifacts }, parameter_values: { target_column: 'churned' } }],
+        service_account: { $ref: i.trainer },
+      }), ids)
+      // Serving: Gemma from Model Garden and an endpoint that logs to BigQuery.
+      p = add(p, 'google_vertex_ai_endpoint_with_model_garden_deployment', 'gemma', () => ({
+        publisher_model_name: 'publishers/google/models/gemma3@gemma-3-1b-it', location: { $var: 'region' },
+        model_config: [{ accept_eula: true }],
+        deploy_config: [{ dedicated_resources: [{ machine_spec: [{ machine_type: 'g2-standard-12', accelerator_type: 'NVIDIA_L4', accelerator_count: 1 }], min_replica_count: 1, max_replica_count: 1 }] }],
+        endpoint_config: [{ endpoint_display_name: 'gemma', dedicated_endpoint_enabled: true }],
+      }), ids)
+      p = add(p, 'google_vertex_ai_endpoint', 'churn_endpoint', (i) => ({
+        display_name: 'churn', location: { $var: 'region' }, dedicated_endpoint_enabled: true,
+        predict_request_response_logging_config: [{ enabled: true, sampling_rate: 0.2, bigquery_destination: [{ output_uri: { $ref: i.ml } }] }],
+      }), ids)
+      // Evaluation and monitoring.
+      p = add(p, 'google_vertex_ai_evaluation_metric', 'helpfulness', () => ({ display_name: 'helpfulness', region: { $var: 'region' } }), ids)
+      p = add(p, 'google_vertex_ai_evaluation_item', 'refund_case', () => ({
+        display_name: 'refund-policy', region: { $var: 'region' }, evaluation_item_type: 'REQUEST',
+        evaluation_request: [{ prompt: [{ text: 'Can I get a refund after 30 days?' }], golden_response: [{ candidate: 'reference', text: 'Refunds are accepted up to 30 days after purchase.' }], candidate_responses: [{ candidate: 'gemma-lora-v1', text: 'Only within 30 days of purchase.' }] }],
+      }), ids)
+      p = add(p, 'google_vertex_ai_online_evaluator', 'agent_quality', (i) => ({
+        agent_resource: 'projects/example-project/locations/us-central1/reasoningEngines/1234567890',
+        display_name: 'support-agent-quality',
+        cloud_observability: [{ open_telemetry: [{ semconv_version: '1.39.0' }], trace_scope: [{}] }],
+        config: [{ random_sampling: [{ percentage: 10 }] }],
+        metric_sources: [{ metric_resource_name: { $ref: i.helpfulness } }],
+      }), ids)
+      return p
+    },
+  },
+  {
+    id: 'notebooks',
+    icon: 'template',
+    title: { pt: 'Colab Enterprise e Workbench', en: 'Colab Enterprise and Workbench' },
+    description: {
+      pt: 'Rede privada com NAT, modelo do Colab com GPU e desligamento por inatividade, runtime por usuário, notebook agendado e Workbench sem IP público',
+      en: 'Private network with NAT, a Colab template with GPU and idle shutdown, a per-user runtime, a scheduled notebook and a Workbench without a public IP',
+    },
+    build: () => {
+      let { p, ids } = network('notebooks')
+      p = add(p, 'google_compute_router', 'router', (i) => ({ network: { $ref: i.vpc } }), ids)
+      p = add(p, 'google_compute_router_nat', 'nat', (i) => ({ router: { $ref: i.router } }), ids)
+      for (const api of ['aiplatform', 'notebooks']) p = add(p, 'google_project_service', `${api}_api`, () => ({ service: `${api}.googleapis.com`, disable_on_destroy: false }), ids)
+      p = add(p, 'google_storage_bucket', 'notebooks', () => ({ name: 'notebooks-output-0001', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_service_account', 'runner', () => ({ account_id: 'notebooks-runner', display_name: 'Scheduled notebooks' }), ids)
+      p = add(p, 'google_project_iam_member', 'runner_ai', (i) => ({ project: { $var: 'project_id' }, role: 'roles/aiplatform.user', member: { $ref: i.runner } }), ids)
+      p = add(p, 'google_storage_bucket_iam_member', 'runner_output', (i) => ({ bucket: { $ref: i.notebooks }, role: 'roles/storage.objectUser', member: { $ref: i.runner } }), ids)
+      p = add(p, 'google_colab_runtime_template', 'gpu', (i) => ({
+        display_name: 'gpu-l4', location: { $var: 'region' },
+        machine_spec: [{ machine_type: 'g2-standard-8', accelerator_type: 'NVIDIA_L4', accelerator_count: 1 }],
+        idle_shutdown_config: [{ idle_timeout: '3600s' }],
+        network_spec: [{ network: { $ref: i.vpc }, subnetwork: { $ref: i.subnet }, enable_internet_access: false }],
+        euc_config: [{ euc_disabled: false }],
+      }), ids)
+      p = add(p, 'google_colab_runtime_template_iam_member', 'gpu_users', (i) => ({ runtime_template: { $ref: i.gpu }, location: { $ref: i.gpu }, role: 'roles/aiplatform.notebookRuntimeUser', member: 'group:data-science@example.com' }), ids)
+      p = add(p, 'google_colab_runtime', 'ana', (i) => ({ display_name: 'ana-gpu', runtime_user: 'ana@example.com', location: { $var: 'region' }, notebook_runtime_template_ref: [{ notebook_runtime_template: { $ref: i.gpu } }], desired_state: 'STOPPED' }), ids)
+      p = add(p, 'google_colab_schedule', 'daily_report', (i) => ({
+        display_name: 'daily-report', location: { $var: 'region' }, cron: 'TZ=America/Sao_Paulo 0 6 * * *', max_concurrent_run_count: '1',
+        create_notebook_execution_job_request: [{ notebook_execution_job: [{
+          display_name: 'daily-report',
+          gcs_notebook_source: [{ uri: 'gs://notebooks-output-0001/src/report.ipynb' }],
+          notebook_runtime_template_resource_name: { $ref: i.gpu },
+          gcs_output_uri: { $ref: i.notebooks },
+          service_account: { $ref: i.runner },
+          execution_timeout: '3600s',
+        }] }],
+      }), ids)
+      p = add(p, 'google_workbench_instance', 'lab', (i) => ({
+        name: 'notebooks-lab', location: { $var: 'zone' },
+        gce_setup: [{
+          machine_type: 'e2-standard-4', disable_public_ip: true,
+          network_interfaces: [{ network: { $ref: i.vpc }, subnet: { $ref: i.subnet } }],
+          service_accounts: [{ email: { $ref: i.runner } }],
+          metadata: { 'idle-timeout-seconds': '10800' },
+        }],
+        instance_owners: ['ana@example.com'],
+      }), ids)
+      p = add(p, 'google_workbench_instance_iam_member', 'lab_owner', (i) => ({ name: { $ref: i.lab }, location: { $ref: i.lab }, role: 'roles/notebooks.runner', member: 'user:ana@example.com' }), ids)
+      return p
+    },
+  },
 ]
 
 /** Workflow of the GitHub → Google Cloud template: tests on every PR, keyless deploy on main. */

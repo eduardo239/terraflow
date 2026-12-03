@@ -139,3 +139,34 @@ describe('project file with several providers', () => {
     expect(generate(emptyProject()).map((f) => f.path)).toContain('main.tf')
   })
 })
+
+describe('Gemini Platform', () => {
+  const ai = (id: string) => TEMPLATES.find((t) => t.id === id)!.build()
+
+  it('templates and fixture have no validation errors', async () => {
+    const { aiProject } = await import('./fixtures')
+    for (const p of [ai('gemini-mlops'), ai('notebooks'), aiProject().p]) expect(validate(p).filter((i) => i.severity === 'error'), p.name).toEqual([])
+  })
+
+  it('wires datasets, features, experiments and logging by reference', () => {
+    const m = file(ai('gemini-mlops'), 'main.tf')
+    expect(m).toContain('dataset_id = element(split("/", google_vertex_ai_dataset.churn.name), 5)')
+    expect(m).toContain('input_uri = "bq://${google_bigquery_table.customers.project}.${google_bigquery_table.customers.dataset_id}.${google_bigquery_table.customers.table_id}"')
+    expect(m).toContain('feature_ids      = [google_vertex_ai_feature_group_feature.tenure.name, google_vertex_ai_feature_group_feature.spend.name]')
+    expect(m).toContain('tensorboard     = google_vertex_ai_tensorboard.board.id')
+    expect(m).toContain('output_uri = "bq://${google_bigquery_dataset.ml.project}.${google_bigquery_dataset.ml.dataset_id}"')
+    expect(m).toMatch(/resource "google_vertex_ai_endpoint" "churn_endpoint" \{\n  name += "[1-9]\d{9}"/)
+    expect(m).toContain('depends_on = [google_project_service.aiplatform_api]')
+  })
+
+  it('checks the rules Vertex AI enforces', () => {
+    const p = ai('gemini-mlops')
+    expect(errorsOf(set(p, 'churn_model', { input_data_config: [{ dataset_id: { $ref: p.resources.find((r) => r.name === 'churn')!.id }, fraction_split: [{ training_fraction: 0.8, validation_fraction: 0.3, test_fraction: 0.1 }] }] }), 'churn_model').map((i) => i.path)).toContain('input_data_config.0.fraction_split')
+    expect(errorsOf(set(p, 'gemma', { model_config: [{ accept_eula: false }] }), 'gemma').map((i) => i.path)).toContain('model_config.0.accept_eula')
+    expect(errorsOf(set(p, 'retrain', { pipeline_spec: '{}' }), 'retrain').map((i) => i.path)).toContain('template_uri')
+    expect(errorsOf(set(p, 'agent_quality', { cloud_observability: [{ open_telemetry: [{ semconv_version: '1.39.0' }] }] }), 'agent_quality').map((i) => i.path)).toContain('cloud_observability.0.trace_scope')
+    const job = p.resources.find((r) => r.name === 'gemma_lora')!
+    const spec = { ...(job.values.job_spec as Record<string, unknown>[])[0], service_account: undefined }
+    expect(errorsOf(set(p, 'gemma_lora', { job_spec: [spec] }), 'gemma_lora').map((i) => i.path)).toContain('job_spec.0.service_account')
+  })
+})

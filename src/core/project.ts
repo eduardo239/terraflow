@@ -110,6 +110,7 @@ export function createResource(project: Project, type: string): Resource {
   const base = `${project.name}-${name}`
   const gcpName = def.autoName ? def.autoName(base) : base.replace(/_/g, '-').slice(0, 63).replace(/-+$/, '')
   if (gcpName) for (const a of def.nameAttrs ?? ['name']) values[a] = gcpName
+  if (def.initValues) Object.assign(values, def.initValues(base))
   return { id: newId(), type, name, values }
 }
 

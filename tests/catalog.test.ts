@@ -13,7 +13,7 @@ const CATALOGS = [
 ]
 
 interface SAttr { type: unknown; required?: boolean; optional?: boolean; computed?: boolean; deprecated?: boolean }
-interface SBlock { attributes?: Record<string, SAttr>; block_types?: Record<string, { nesting_mode: string; min_items?: number; max_items?: number; block: SBlock }> }
+interface SBlock { deprecated?: boolean; attributes?: Record<string, SAttr>; block_types?: Record<string, { nesting_mode: string; min_items?: number; max_items?: number; block: SBlock }> }
 
 const EXPECTED: Record<FieldDef['kind'], (t: unknown) => boolean> = {
   string: (t) => t === 'string',
@@ -34,6 +34,7 @@ function check(type: string, fields: FieldDef[], block: SBlock, path: string, er
     if (f.kind === 'block') {
       const bt = block.block_types?.[f.attr]
       if (!bt) { errors.push(`${where}: block not in schema`); continue }
+      if (bt.block.deprecated) errors.push(`${where}: block is deprecated in ${version}`)
       if (bt.max_items && (f.max ?? Infinity) > bt.max_items) errors.push(`${where}: max ${f.max} > schema max_items ${bt.max_items}`)
       if (bt.min_items && (f.min ?? 0) < bt.min_items) errors.push(`${where}: min ${f.min} < schema min_items ${bt.min_items}`)
       if (bt.block.attributes) {

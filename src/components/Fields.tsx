@@ -321,7 +321,7 @@ function BlockInput({ field: f, value, onChange, path, ctx, msgs }: { field: Ext
 /** What a bound string field will write, e.g. `github_repository.app.full_name` or `principalSet://…/github_repository.app`. */
 function refLabel(ref: RefTarget, r: ResourceLike): string {
   const shape = ref.byType?.[r.type] ?? ref
-  const e = `${r.type}.${r.name}.${shape.output}`
+  const e = shape.output.includes('{}') ? shape.output.replace('{}', `${r.type}.${r.name}`) : `${r.type}.${r.name}.${shape.output}`
   if ('build' in shape && shape.build) return `principalSet → ${r.type}.${r.name}`
   return shape.format ? shape.format.replace('{}', e) : e
 }
