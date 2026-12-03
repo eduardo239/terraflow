@@ -16,6 +16,7 @@ export const dnsZone: ResourceDef = {
   lane: 'dns',
   prefix: 'zone',
   docs: 'dns_managed_zone',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome da zona no Cloud DNS (não é o domínio).', en: 'Zone name in Cloud DNS (not the domain).' }),
     { attr: 'dns_name', kind: 'string', label: { pt: 'Domínio', en: 'Domain' }, placeholder: 'exemplo.internal.', required: true, pattern: { ...FQDN, re: FQDN.re.replace('(\\*\\.)?', '') } },
@@ -91,6 +92,7 @@ export const dnsRecord: ResourceDef = {
   lane: 'records',
   prefix: 'rec',
   docs: 'dns_record_set',
+  group: 'network',
   autoName: () => null,
   uniqueKey: (v) => `${isRef(v.managed_zone) ? v.managed_zone.$ref : ''}|${String(v.name ?? '').toLowerCase()}|${String(v.type ?? '')}`,
   fields: [

@@ -548,9 +548,6 @@ select { background: var(--bg-elev); }
 .notice span { flex: 1; }
 
 /* ------------------------------------------------------------ diagram */
-.add-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.add-label { font-size: 12px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
-.add-btn { padding-left: 4px; gap: 6px; }
 .edge.rel-applies { stroke-dasharray: 2 5; stroke: color-mix(in srgb, #ea4335 45%, var(--edge)); }
 .edge.rel-applies.hot { stroke: #ea4335; stroke-dasharray: 2 5; }
 .edge-label.rel-applies { fill: #ea4335; }
@@ -724,6 +721,23 @@ select.input { padding-right: 6px; }
   .topbar { gap: 6px; padding: 8px 10px; }
   .file-title { gap: 6px; }
   .file-title .badge, .module-title small, .topbar .lang-picker .lang-short { display: none; }
-  .add-label { display: none; }
   .map-legend { display: none; }
 }
+.f-row .ref-pick { flex: 0 0 auto; width: auto; max-width: 160px; }
+
+/* ------------------------------------------------------------ add menu */
+.add-menu { position: relative; }
+.add-menu > summary { list-style: none; cursor: pointer; }
+.add-menu > summary::-webkit-details-marker { display: none; }
+.add-panel {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0;
+  width: min(720px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 14px;
+  padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elev); box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / .18));
+}
+.add-section h5 { margin: 4px 6px 6px; font-size: 11.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+.add-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 6px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--text); font-size: 13px; text-align: left;
+}
+.add-item:hover, .add-item:focus-visible { background: var(--bg-sunken); outline: 0; }

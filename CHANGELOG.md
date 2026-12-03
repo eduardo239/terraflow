@@ -2,6 +2,20 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terranow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.2.0] — 2026-12-03
+
+### Adicionado
+- Hierarquia: pasta (`google_folder`), projeto (`google_project`), API ativada (`google_project_service`), Shared VPC host e projeto de serviço.
+- Computação: disco (`google_compute_disk`, anexável à VM em `attached_disk`), health check, instance template (com `name_prefix` e `lifecycle { create_before_destroy = true }`), grupos de instâncias zonal e regional.
+- Armazenamento e eventos: bucket do Cloud Storage, tópico e assinatura Pub/Sub, gatilho Eventarc, repositório do Artifact Registry.
+- VPN e Interconnect: gateway HA VPN, gateway VPN externo, túnel VPN, interface e sessão BGP do Cloud Router, anexo do Interconnect (Partner e Dedicated).
+- Variáveis do módulo `org_id` e `billing_account` (com padrão nas configurações) e `vpn_shared_secret` (sensível, sem padrão).
+- Campos de texto que também aceitam referência: `project` de qualquer recurso pode apontar para um `google_project` do módulo.
+- `depends_on` automático nas APIs ativadas do projeto de destino.
+- Menu "Adicionar" agrupado por categoria; novas faixas no diagrama.
+- Modelos “Shared VPC”, “Grupo de VMs”, “Eventos e artefatos” e “HA VPN”.
+- Validações dos novos recursos (ciclos de pastas, ASN 16550 no Partner Interconnect, IPs BGP, redundância do peer, liberação dos health checkers no firewall, regras de ciclo de vida, Eventarc × local do bucket, entre outras).
+
 ## [1.1.0] — 2026-12-03
 
 ### Adicionado

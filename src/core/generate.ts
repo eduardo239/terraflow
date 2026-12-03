@@ -1,14 +1,17 @@
 import { docsUrl, providerOf, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, type BlockItem, type FieldDef, type ModuleVar, type ProviderDef, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type ModuleVar, type ProviderDef, type Values } from '../catalog/types'
 import { APP_VERSION, serializeProject, type Project, type Resource } from './project'
 import { attr, blank, block, comment, file, heredoc, list, object, quote, render, type Node } from './hcl'
 
 export interface GeneratedFile { path: string; content: string; lang: 'hcl' | 'md' | 'json' }
 
-const VAR_META: Record<ModuleVar, { description: string; setting: 'projectId' | 'region' | 'zone' }> = {
+const VAR_META: Record<ModuleVar, { description: string; setting?: 'projectId' | 'region' | 'zone' | 'orgId' | 'billingAccount'; sensitive?: boolean }> = {
   project_id: { description: 'Google Cloud project ID.', setting: 'projectId' },
   region: { description: 'Default region for regional resources.', setting: 'region' },
   zone: { description: 'Default zone for zonal resources.', setting: 'zone' },
+  org_id: { description: 'Numeric ID of the Google Cloud organization.', setting: 'orgId' },
+  billing_account: { description: 'Billing account ID (XXXXXX-XXXXXX-XXXXXX) for new projects.', setting: 'billingAccount' },
+  vpn_shared_secret: { description: 'IKE pre-shared key for the VPN tunnels. Pass it with TF_VAR_vpn_shared_secret; never commit it.', sensitive: true },
 }
 
 export function versionConstraint(p: ProviderDef, mode: Project['settings']['constraint']): string {
@@ -20,7 +23,7 @@ export function versionConstraint(p: ProviderDef, mode: Project['settings']['con
 /** True when a value would produce something in HCL. */
 export function isSet(f: FieldDef, v: unknown): boolean {
   if (v === undefined || v === null) return false
-  if (f.kind === 'string') return isVar(v) || (typeof v === 'string' && v !== '')
+  if (f.kind === 'string') return isVar(v) || (!!f.ref && isRef(v)) || (typeof v === 'string' && v !== '')
   if (f.kind === 'list' || f.kind === 'block') return Array.isArray(v) && v.length > 0
   if (f.kind === 'map') return typeof v === 'object' && Object.keys(v as object).length > 0
   if (f.kind === 'ref') return isRef(v)
@@ -36,7 +39,7 @@ function refExpr(ctx: Ctx, id: string, out: string): string | null {
   return r ? `${r.type}.${r.name}.${out}` : null
 }
 
-function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed: Record<string, string> = {}): Node[] {
+function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed: Record<string, string> = {}, lifecycle?: Record<string, string>): Node[] {
   const attrs: Node[] = []
   const blocks: Node[] = []
   const indent = '  '.repeat(depth)
@@ -45,7 +48,8 @@ function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed
     if (!isSet(f, v)) continue
     switch (f.kind) {
       case 'string':
-        if (isVar(v)) { ctx.vars.add(v.$var); attrs.push(attr(f.attr, `var.${v.$var}`)) }
+        if (isVar(v)) { ctx.vars.add(v.$var); attrs.push(attr(f.attr, f.varFormat ? `"${f.varFormat.replace('{var}', '${var.' + v.$var + '}')}"` : `var.${v.$var}`)) }
+        else if (isRef(v)) { const e = f.ref ? refExpr(ctx, v.$ref, f.ref.output) : null; if (e) attrs.push(attr(f.attr, e)) }
         else if (f.multiline && (v as string).includes('\n')) attrs.push(attr(f.attr, heredoc(v as string, indent)))
         else attrs.push(attr(f.attr, quote(v as string)))
         break
@@ -70,6 +74,7 @@ function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed
     }
   }
   for (const [k, expr] of Object.entries(fixed)) attrs.push(attr(k, expr))
+  if (lifecycle) blocks.push(block('lifecycle', [], Object.entries(lifecycle).map(([k, e]) => attr(k, e))))
   // Attributes first, then nested blocks (Terraform style guide).
   return blocks.length && attrs.length ? [...attrs, blank, ...interleave(blocks)] : [...attrs, ...interleave(blocks)]
 }
@@ -85,11 +90,35 @@ function ordered(project: Project) {
   return [...project.resources].sort((a, b) => (rank.get(a.type) ?? 99) - (rank.get(b.type) ?? 99))
 }
 
+/**
+ * Resources placed in a project of this module must wait for the APIs enabled there
+ * (`google_project_service`); nothing else tells Terraform about that dependency.
+ */
+function apiDependencies(project: Project, r: Resource): string[] {
+  if (r.type === 'google_project_service' || r.type === 'google_project') return []
+  const def = resourceDef(r.type)
+  if (!def) return []
+  const projects = new Set<string>()
+  for (const f of def.fields) {
+    const v = r.values[f.attr]
+    if (f.kind === 'string' && f.ref?.targets.includes('google_project') && isRef(v)) projects.add(v.$ref)
+  }
+  return project.resources
+    .filter((x) => x.type === 'google_project_service' && isRef(x.values.project) && projects.has(x.values.project.$ref))
+    .map((x) => `${x.type}.${x.name}`)
+}
+
+function resourceBlock(ctx: Ctx, r: Resource): Node {
+  const def = resourceDef(r.type)!
+  const deps = apiDependencies(ctx.project, r)
+  const fixed = deps.length ? { ...def.fixed, depends_on: list(deps) } : def.fixed
+  return block('resource', [r.type, r.name], body(ctx, def.fields, r.values, 1, fixed, def.lifecycle))
+}
+
 /** HCL of a single resource, for the inspector preview. */
 export function resourceHcl(project: Project, r: Resource): string {
-  const def = resourceDef(r.type)
-  if (!def) return ''
-  return render([block('resource', [r.type, r.name], body({ project, vars: new Set() }, def.fields, r.values, 1, def.fixed))])
+  if (!resourceDef(r.type)) return ''
+  return render([resourceBlock({ project, vars: new Set() }, r)])
 }
 
 export function generate(project: Project): GeneratedFile[] {
@@ -98,10 +127,7 @@ export function generate(project: Project): GeneratedFile[] {
   const ctx: Ctx = { project, vars: new Set() }
 
   // main.tf
-  const resources = ordered(project).map((r) => {
-    const def = resourceDef(r.type)!
-    return block('resource', [r.type, r.name], body(ctx, def.fields, r.values, 1, def.fixed))
-  })
+  const resources = ordered(project).map((r) => resourceBlock(ctx, r))
 
   // providers.tf
   const providerNodes: Node[] = []
@@ -111,14 +137,16 @@ export function generate(project: Project): GeneratedFile[] {
   }
 
   // variables.tf
-  const order: ModuleVar[] = ['project_id', 'region', 'zone']
-  const variables = order.filter((v) => ctx.vars.has(v)).map((v) => {
+  const used = MODULE_VARS.filter((v) => ctx.vars.has(v))
+  const variables = used.map((v) => {
     const meta = VAR_META[v]
-    const def = s[meta.setting].trim()
+    const def = meta.setting ? s[meta.setting].trim() : ''
     const b: Node[] = [attr('description', quote(meta.description)), attr('type', 'string')]
+    if (meta.sensitive) b.push(attr('sensitive', 'true'))
     if (def) b.push(attr('default', quote(def)))
     return block('variable', [v], b)
   })
+  const required = used.filter((v) => { const m = VAR_META[v]; return !m.setting || !s[m.setting].trim() })
 
   // outputs.tf
   const outputs: Node[] = []
@@ -155,12 +183,12 @@ export function generate(project: Project): GeneratedFile[] {
   if (variables.length) files.push({ path: 'variables.tf', content: file(variables), lang: 'hcl' })
   if (outputs.length) files.push({ path: 'outputs.tf', content: file(outputs), lang: 'hcl' })
   if (s.includeLock && s.includeProvider) files.push({ path: '.terraform.lock.hcl', content: p.lockFile, lang: 'hcl' })
-  files.push({ path: 'README.md', content: readme(project, p, variables.length > 0), lang: 'md' })
+  files.push({ path: 'README.md', content: readme(project, p, required), lang: 'md' })
   files.push({ path: 'terranow.json', content: serializeProject(project), lang: 'json' })
   return files
 }
 
-function readme(project: Project, p: ProviderDef, hasVars: boolean): string {
+function readme(project: Project, p: ProviderDef, required: ModuleVar[]): string {
   const rows = ordered(project).map((r) => {
     const def = resourceDef(r.type)!
     return `| \`${r.type}.${r.name}\` | ${def.label.en} | [docs](${docsUrl(p, def)}) |`
@@ -183,7 +211,8 @@ function readme(project: Project, p: ProviderDef, hasVars: boolean): string {
     '',
     '```bash',
     'terraform init',
-    hasVars && !project.settings.projectId ? 'terraform plan -var="project_id=<your-project>"' : 'terraform plan',
+    ...required.filter((v) => VAR_META[v].sensitive).map((v) => `export TF_VAR_${v}='<secret>'`),
+    ['terraform plan', ...required.filter((v) => !VAR_META[v].sensitive).map((v) => `-var="${v}=<${v.replace(/_/g, '-')}>"`)].join(' '),
     '```',
     '',
   ]

@@ -11,6 +11,7 @@ export const subnetwork: ResourceDef = {
   lane: 'subnet',
   prefix: 'subnet',
   docs: 'compute_subnetwork',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome da sub-rede no GCP.', en: 'Subnetwork name in GCP.' }),
     {

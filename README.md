@@ -4,16 +4,28 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 
 | Provider | Versão fixada | Recursos |
 |---|---|---|
-| Google Cloud (`hashicorp/google`) | **8.12.0** | `google_compute_network` · `google_compute_subnetwork` · `google_compute_firewall` · `google_compute_instance` · `google_compute_address` · `google_compute_global_address` · `google_compute_router` · `google_compute_router_nat` · `google_compute_forwarding_rule` (PSC) · `google_compute_global_forwarding_rule` (PSC APIs do Google) · `google_dns_managed_zone` · `google_dns_record_set` |
+| Google Cloud (`hashicorp/google`) | **8.12.0** | 33 recursos, listados abaixo |
+
+### Catálogo
+
+| Grupo | Recursos |
+|---|---|
+| Organização e projetos | `google_folder` · `google_project` · `google_project_service` · `google_compute_shared_vpc_host_project` · `google_compute_shared_vpc_service_project` |
+| Rede | `google_compute_network` · `google_compute_subnetwork` · `google_compute_firewall` · `google_compute_address` · `google_compute_global_address` · `google_compute_router` · `google_compute_router_nat` · `google_compute_forwarding_rule` (PSC) · `google_compute_global_forwarding_rule` (PSC para APIs do Google) · `google_dns_managed_zone` · `google_dns_record_set` |
+| Computação | `google_compute_instance` · `google_compute_disk` · `google_compute_health_check` · `google_compute_instance_template` · `google_compute_instance_group_manager` · `google_compute_region_instance_group_manager` |
+| VPN e Interconnect | `google_compute_ha_vpn_gateway` · `google_compute_external_vpn_gateway` · `google_compute_vpn_tunnel` · `google_compute_router_interface` · `google_compute_router_peer` · `google_compute_interconnect_attachment` |
+| Armazenamento e eventos | `google_storage_bucket` · `google_artifact_registry_repository` · `google_pubsub_topic` · `google_pubsub_subscription` · `google_eventarc_trigger` |
+
+A organização não é um recurso do Terraform: ela entra como a variável `var.org_id`, pai de pastas e projetos.
 
 ## Recursos
 
 - **Diagrama em faixas** (Rede → Sub-redes → Computação; abaixo Firewall, Cloud Router → Cloud NAT, Endereços IP → Private Service Connect e Zonas → Registros DNS), com zoom/pan, minimapa, busca (`/`) e destaque da linhagem ao passar o mouse. Regras de firewall aparecem ligadas às VMs que alcançam (mesma VPC e tags de destino).
-- **Inspetor** com formulário por recurso: campos básicos e avançados, blocos aninhados (`allow`, `boot_disk`, `network_interface`, …), referências entre recursos e variáveis do módulo (`var.region`, `var.zone`). Cada campo mostra o atributo Terraform e a descrição oficial do schema.
+- **Inspetor** com formulário por recurso: campos básicos e avançados, blocos aninhados (`allow`, `boot_disk`, `network_interface`, …), referências entre recursos e variáveis do módulo (`var.project_id`, `var.region`, `var.zone`, `var.org_id`, `var.billing_account` e `var.vpn_shared_secret`, que é sensível e nunca recebe valor padrão). O campo `project` de qualquer recurso pode apontar para um projeto criado no próprio módulo; o gerador acrescenta `depends_on` nas APIs ativadas nesse projeto. Cada campo mostra o atributo Terraform e a descrição oficial do schema.
 - **Validação na hora**: obrigatórios, nomes RFC 1035, CIDRs inválidos ou sobrepostos na mesma VPC, SSH/RDP abertos para `0.0.0.0/0`, VMs SPOT mal configuradas, referências quebradas, regiões divergentes, IPs fora da sub-rede ou colidindo com ela, NAT manual sem IPs, ASN BGP não privado, endpoint PSC com IP errado, registros DNS fora do domínio da zona ou CNAME em conflito.
 - **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terranow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
-- Modelos prontos, salvamento automático no navegador, português e inglês, tema claro/escuro.
+- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
 ## Versão correta, sem quebrar
 

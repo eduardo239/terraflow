@@ -14,6 +14,7 @@ export const instance: ResourceDef = {
   lane: 'compute',
   prefix: 'vm',
   docs: 'compute_instance',
+  group: 'compute',
   fields: [
     nameField({ pt: 'Nome da VM no GCP.', en: 'VM name in GCP.' }),
     { attr: 'machine_type', kind: 'string', label: { pt: 'Tipo de máquina', en: 'Machine type' }, required: true, default: 'e2-small', suggestions: MACHINE_TYPES },
@@ -60,6 +61,16 @@ export const instance: ResourceDef = {
             { attr: 'network_tier', kind: 'enum', label: { pt: 'Nível de rede', en: 'Network tier' }, options: ['PREMIUM', 'STANDARD'] },
           ],
         },
+      ],
+    },
+    {
+      attr: 'attached_disk',
+      kind: 'block',
+      label: { pt: 'Discos adicionais', en: 'Additional disks' },
+      fields: [
+        { attr: 'source', kind: 'ref', label: { pt: 'Disco', en: 'Disk' }, targets: ['google_compute_disk'], output: 'self_link', required: true },
+        { attr: 'device_name', kind: 'string', label: { pt: 'Nome do dispositivo', en: 'Device name' }, help: { pt: 'Aparece em /dev/disk/by-id/google-<nome>.', en: 'Shows up as /dev/disk/by-id/google-<name>.' }, pattern: { re: '^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$', msg: { pt: 'Padrão RFC 1035.', en: 'RFC 1035 pattern.' } } },
+        { attr: 'mode', kind: 'enum', label: { pt: 'Modo', en: 'Mode' }, options: ['READ_WRITE', 'READ_ONLY'] },
       ],
     },
     { attr: 'tags', kind: 'list', label: { pt: 'Tags de rede', en: 'Network tags' }, itemPattern: NETWORK_TAG, help: { pt: 'Usadas pelas regras de firewall (tags de destino).', en: 'Matched by firewall rules (target tags).' } },
@@ -137,6 +148,17 @@ export const instance: ResourceDef = {
         const region = typeof ip.values.region === 'string' && ip.values.region ? ip.values.region : null
         if (zone && region && !zone.startsWith(region + '-')) out.push({ severity: 'error', path, msg: { pt: `${ip.name} está em ${region}; a VM está em ${zone}.`, en: `${ip.name} is in ${region}; the VM is in ${zone}.` } })
       })
+    })
+    ;((v.attached_disk as BlockItem[] | undefined) ?? []).forEach((ad, i) => {
+      const d = target(ctx, ad.source)
+      if (!d) return
+      const dz = isVar(d.values.zone) ? 'var.zone' : typeof d.values.zone === 'string' && d.values.zone ? d.values.zone : 'var.zone'
+      const vz = isVar(v.zone) ? 'var.zone' : typeof v.zone === 'string' && v.zone ? v.zone : 'var.zone'
+      if (dz.startsWith('var.') === vz.startsWith('var.') && dz !== vz) out.push({ severity: 'error', path: `attached_disk.${i}.source`, msg: { pt: `O disco ${d.name} está em ${dz}; a VM está em ${vz}.`, en: `Disk ${d.name} is in ${dz}; the VM is in ${vz}.` } })
+      if (ad.mode !== 'READ_ONLY') {
+        const other = ctx.resources.find((r) => r.id !== ctx.self.id && r.type === 'google_compute_instance' && ((r.values.attached_disk as BlockItem[] | undefined) ?? []).some((x) => isRef(x.source) && x.source.$ref === d.id && x.mode !== 'READ_ONLY'))
+        if (other) out.push({ severity: 'error', path: `attached_disk.${i}.source`, msg: { pt: `O disco ${d.name} já está anexado em modo leitura e escrita à VM ${other.name}.`, en: `Disk ${d.name} is already attached read-write to VM ${other.name}.` } })
+      }
     })
     const sched = (v.scheduling as BlockItem[] | undefined)?.[0]
     if (sched?.provisioning_model === 'SPOT' && (sched.automatic_restart === true || sched.on_host_maintenance === 'MIGRATE')) {

@@ -13,6 +13,7 @@ export const address: ResourceDef = {
   lane: 'address',
   prefix: 'ip',
   docs: 'compute_address',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome do endereço no GCP.', en: 'Address name in GCP.' }),
     {

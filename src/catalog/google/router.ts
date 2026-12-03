@@ -16,6 +16,7 @@ export const router: ResourceDef = {
   lane: 'router',
   prefix: 'router',
   docs: 'compute_router',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome do roteador no GCP.', en: 'Router name in GCP.' }),
     { attr: 'network', kind: 'ref', label: { pt: 'Rede VPC', en: 'VPC network' }, targets: ['google_compute_network'], output: 'id', required: true },

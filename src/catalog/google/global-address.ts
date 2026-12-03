@@ -11,6 +11,7 @@ export const globalAddress: ResourceDef = {
   lane: 'address',
   prefix: 'gip',
   docs: 'compute_global_address',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome do endereço no GCP.', en: 'Address name in GCP.' }),
     {

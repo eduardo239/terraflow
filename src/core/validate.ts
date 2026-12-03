@@ -19,6 +19,11 @@ function walk(fields: FieldDef[], values: Values, prefix: string, project: Proje
     }
     switch (f.kind) {
       case 'string':
+        if (isRef(v)) {
+          const target = project.resources.find((r) => r.id === v.$ref)
+          if (!target || !f.ref?.targets.includes(target.type)) out.push({ severity: 'error', path, msg: { pt: 'Referência para um recurso que não existe mais.', en: 'Reference to a resource that no longer exists.' } })
+          break
+        }
         if (typeof v !== 'string') break
         if (f.pattern && !new RegExp(f.pattern.re).test(v)) out.push({ severity: 'error', path, msg: f.pattern.msg })
         if (f.cidr) checkCidr(v, path, out)
@@ -85,7 +90,7 @@ export function validate(project: Project): Issue[] {
   const gcpNames = new Map<string, number>()
   const keyOf = (r: Project['resources'][number]) => {
     const def = resourceDef(r.type)
-    return `${r.type}|${def?.uniqueKey ? def.uniqueKey(r.values) : String(r.values.name ?? '')}`
+    return `${r.type}|${def?.uniqueKey ? def.uniqueKey(r.values) : String(r.values[def?.nameAttrs?.[0] ?? 'name'] ?? '')}`
   }
   for (const r of project.resources) gcpNames.set(keyOf(r), (gcpNames.get(keyOf(r)) ?? 0) + 1)
 
@@ -95,8 +100,10 @@ export function validate(project: Project): Issue[] {
     const out: Omit<Issue, 'resource'>[] = []
     if (!LOCAL_NAME.test(r.name)) out.push({ severity: 'error', path: '$name', msg: { pt: 'Nome no Terraform: minúsculas, números e _, começando com letra ou _.', en: 'Terraform name: lowercase letters, digits and _, starting with a letter or _.' } })
     if ((names.get(r.name) ?? 0) > 1) out.push({ severity: 'error', path: '$name', msg: { pt: `O nome "${r.name}" já está em uso.`, en: `The name "${r.name}" is already in use.` } })
-    if (typeof r.values.name === 'string' && r.values.name && (gcpNames.get(keyOf(r)) ?? 0) > 1) {
-      out.push({ severity: 'error', path: 'name', msg: { pt: `Outro ${def.short} já usa o nome "${r.values.name}".`, en: `Another ${def.short} already uses the name "${r.values.name}".` } })
+    const nameAttr = def.nameAttrs?.[0] ?? 'name'
+    const gcpName = r.values[nameAttr]
+    if (typeof gcpName === 'string' && gcpName && (gcpNames.get(keyOf(r)) ?? 0) > 1) {
+      out.push({ severity: 'error', path: nameAttr, msg: { pt: `Outro ${def.short} já usa o nome "${gcpName}".`, en: `Another ${def.short} already uses the name "${gcpName}".` } })
     }
     walk(def.fields, r.values, '', project, out)
     if (def.validate) out.push(...def.validate(r.values, { self: r, resources: project.resources }))

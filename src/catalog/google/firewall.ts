@@ -33,6 +33,7 @@ export const firewall: ResourceDef = {
   lane: 'security',
   prefix: 'fw',
   docs: 'compute_firewall',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome da regra no GCP.', en: 'Rule name in GCP.' }),
     { attr: 'network', kind: 'ref', label: { pt: 'Rede VPC', en: 'VPC network' }, targets: ['google_compute_network'], output: 'id', required: true },

@@ -23,6 +23,7 @@ export const pscGoogleApis: ResourceDef = {
   lane: 'psc',
   prefix: 'psc_apis',
   docs: 'compute_global_forwarding_rule',
+  group: 'network',
   fixed: { load_balancing_scheme: '""' },
   autoName: (base) => {
     const s = base.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[^a-z]+/, '')
@@ -68,6 +69,7 @@ export const pscEndpoint: ResourceDef = {
   lane: 'psc',
   prefix: 'psc',
   docs: 'compute_forwarding_rule',
+  group: 'network',
   fixed: { load_balancing_scheme: '""' },
   fields: [
     nameField({ pt: 'Nome do endpoint no GCP.', en: 'Endpoint name in GCP.' }),

@@ -74,7 +74,17 @@ function Input({ id, field: f, value, onChange, ctx }: { id: string; field: Excl
   const listId = `${id}-list`
   switch (f.kind) {
     case 'string': {
+      const linked = isRef(value) && f.ref ? ctx.project.resources.find((r) => r.id === value.$ref) : undefined
+      if (isRef(value) || linked) {
+        return (
+          <div className="f-row">
+            <input id={id} className="input bound" disabled value={linked ? `${linked.type}.${linked.name}.${f.ref!.output}` : '?'} />
+            <button type="button" className="btn ghost icon sm" onClick={() => onChange(undefined)} aria-label={t('field.removeItem')} title={t('field.removeItem')}><IconX size={13} /></button>
+          </div>
+        )
+      }
       const bound = isVar(value)
+      const refTargets = f.ref ? ctx.project.resources.filter((r) => f.ref!.targets.includes(r.type)) : []
       return (
         <div className="f-row">
           {f.multiline && !bound ? (
@@ -99,6 +109,12 @@ function Input({ id, field: f, value, onChange, ctx }: { id: string; field: Excl
               var.{v}
             </label>
           ))}
+          {refTargets.length > 0 && (
+            <select className="input ref-pick" value="" aria-label={t('field.useRef')} title={t('field.useRef')} onChange={(e) => e.target.value && onChange({ $ref: e.target.value })}>
+              <option value="">{t('field.useRef')}</option>
+              {refTargets.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </select>
+          )}
         </div>
       )
     }

@@ -1,5 +1,5 @@
 import { PROVIDERS, providerOf, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, type BlockItem, type FieldDef, type L10n, type ModuleVar, type ResourceDef, type Value, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type L10n, type ModuleVar, type ResourceDef, type Value, type Values } from '../catalog/types'
 
 /** Project file format. Bump FORMAT_VERSION and add a step to MIGRATIONS on breaking changes. */
 export const FORMAT = 'terranow.project'
@@ -9,6 +9,8 @@ export interface Settings {
   projectId: string
   region: string
   zone: string
+  orgId: string
+  billingAccount: string
   /** Emit a provider block (root module). Off = reusable child module. */
   includeProvider: boolean
   /** `exact` pins `= x.y.z`; `pessimistic` allows patch/minor updates (`~> x.y`). */
@@ -40,7 +42,7 @@ export const LIMITS = { fileBytes: 2_000_000, resources: 300, string: 65_536, li
 export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev'
 
 export function defaultSettings(): Settings {
-  return { projectId: '', region: 'us-central1', zone: 'us-central1-a', includeProvider: true, constraint: 'exact', includeLock: true }
+  return { projectId: '', region: 'us-central1', zone: 'us-central1-a', orgId: '', billingAccount: '', includeProvider: true, constraint: 'exact', includeLock: true }
 }
 
 export function emptyProject(name = 'my-network', providerId = 'google'): Project {
@@ -75,7 +77,12 @@ export function defaultValues(fields: FieldDef[], pick: (targets: string[]) => s
       }
       case 'list': if (f.default) out[f.attr] = [...f.default]; break
       case 'map': if (f.default) out[f.attr] = { ...f.default }; break
-      case 'string': if (f.default !== undefined) out[f.attr] = typeof f.default === 'string' ? f.default : { ...f.default }; break
+      case 'string': {
+        const id = f.ref && f.autoLink ? pick(f.ref.targets) : undefined
+        if (id) out[f.attr] = { $ref: id }
+        else if (f.default !== undefined) out[f.attr] = typeof f.default === 'string' ? f.default : { ...f.default }
+        break
+      }
       case 'refs': break
       default: if (f.default !== undefined) out[f.attr] = f.default
     }
@@ -91,7 +98,7 @@ export function createResource(project: Project, type: string): Resource {
   const values = defaultValues(def.fields, pick)
   const base = `${project.name}-${name}`
   const gcpName = def.autoName ? def.autoName(base) : base.replace(/_/g, '-').slice(0, 63).replace(/-+$/, '')
-  if (gcpName) values.name = gcpName
+  if (gcpName) for (const a of def.nameAttrs ?? ['name']) values[a] = gcpName
   return { id: newId(), type, name, values }
 }
 
@@ -101,7 +108,7 @@ export function removeResource(project: Project, id: string): Project {
     const out: Values = { ...vals }
     for (const f of fields) {
       const v = out[f.attr]
-      if (f.kind === 'ref' && isRef(v) && v.$ref === id) delete out[f.attr]
+      if ((f.kind === 'ref' || f.kind === 'string') && isRef(v) && v.$ref === id) delete out[f.attr]
       if (f.kind === 'refs' && isRefList(v)) {
         const rest = v.filter((x) => x.$ref !== id)
         if (rest.length) out[f.attr] = rest
@@ -125,7 +132,7 @@ const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, 
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown, max = LIMITS.string): v is string => typeof v === 'string' && v.length <= max
-const VARS: ModuleVar[] = ['project_id', 'region', 'zone']
+const VARS: ModuleVar[] = MODULE_VARS
 
 function matches(re: string | undefined, s: string): boolean {
   return !re || new RegExp(re).test(s)
@@ -143,6 +150,7 @@ export function sanitizeValues(raw: unknown, fields: FieldDef[], ids: Map<string
       case 'string':
         if (str(v)) clean = v
         else if (isVar(v) && f.vars?.includes(v.$var) && VARS.includes(v.$var)) clean = { $var: v.$var }
+        else if (isRef(v) && f.ref?.targets.includes(ids.get(v.$ref) ?? '')) clean = { $ref: v.$ref }
         break
       case 'enum': if (typeof v === 'string' && f.options.includes(v)) clean = v; break
       case 'number': if (typeof v === 'number' && Number.isFinite(v)) clean = v; break
@@ -210,6 +218,8 @@ export function parseProject(text: string): Parsed {
     projectId: str(s.projectId, 64) ? s.projectId : '',
     region: str(s.region, 64) ? s.region : base.settings.region,
     zone: str(s.zone, 64) ? s.zone : base.settings.zone,
+    orgId: str(s.orgId, 32) && /^\d*$/.test(s.orgId) ? s.orgId : '',
+    billingAccount: str(s.billingAccount, 32) && /^([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})?$/.test(s.billingAccount) ? s.billingAccount : '',
     includeProvider: typeof s.includeProvider === 'boolean' ? s.includeProvider : true,
     constraint: s.constraint === 'pessimistic' ? 'pessimistic' : 'exact',
     includeLock: typeof s.includeLock === 'boolean' ? s.includeLock : true,

@@ -170,19 +170,41 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
     setView((v) => ({ ...v, x: size.w / 2 - lx * v.k, y: size.h / 2 - ly * v.k }))
   }
 
+  const addMenu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      const m = addMenu.current
+      if (!m?.open) return
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !m.contains(e.target as Node)) m.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
+  }, [])
   const laneLabel = (id: string) => l(provider.lanes.find((x) => x.id === id)!.label)
 
   return (
     <div className="map">
       <div className="toolbar">
-        <div className="add-group" role="group" aria-label={t('map.add')}>
-          <span className="add-label">{t('map.add')}</span>
-          {provider.resources.map((r) => (
-            <button key={r.type} className="btn sm add-btn" onClick={() => onAdd(r.type)} title={`${l(r.label)} · ${r.type}`}>
-              <ResourceIcon def={r} size={20} />{r.short}
-            </button>
-          ))}
-        </div>
+        <details className="add-menu" ref={addMenu}>
+          <summary className="btn primary sm"><IconPlus size={14} />{t('map.add')}</summary>
+          <div className="add-panel" role="menu">
+            {provider.groups.map((g) => {
+              const items = provider.resources.filter((r) => r.group === g.id)
+              if (!items.length) return null
+              return (
+                <div className="add-section" key={g.id}>
+                  <h5>{l(g.label)}</h5>
+                  {items.map((r) => (
+                    <button key={r.type} role="menuitem" className="add-item" onClick={() => { onAdd(r.type); if (addMenu.current) addMenu.current.open = false }} title={r.type}>
+                      <ResourceIcon def={r} size={22} /><span>{l(r.label)}</span>
+                    </button>
+                  ))}
+                </div>
+              )
+            })}
+          </div>
+        </details>
         <form className="search" onSubmit={submitSearch}>
           <IconSearch size={15} />
           <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('map.search')} aria-label={t('map.search')} />

@@ -6,6 +6,8 @@ import { l, t, useLocale } from '../i18n'
 import { IconLock } from './Icons'
 import { ResourceIcon } from './ResourceIcon'
 
+const BILLING = /^([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})?$/
+
 export function ModuleView({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   useLocale()
   const p = providerOf(project.provider.id)
@@ -13,6 +15,8 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
   const [name, setName] = useState(project.name)
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...project, settings: { ...s, [k]: v } })
   const nameOk = MODULE_NAME.test(name)
+  const [billing, setBilling] = useState(s.billingAccount)
+  const billingOk = BILLING.test(billing)
 
   return (
     <div className="scroll-pane">
@@ -34,6 +38,17 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
             <div className="field">
               <div className="f-label"><label htmlFor="m-region">{t('module.region')}</label></div>
               <input id="m-region" className="input mono" value={s.region} maxLength={64} spellCheck={false} onChange={(e) => set('region', e.target.value.trim())} />
+            </div>
+            <div className="field">
+              <div className="f-label"><label htmlFor="m-org">{t('module.orgId')}</label></div>
+              <input id="m-org" className="input mono" value={s.orgId} maxLength={32} spellCheck={false} inputMode="numeric" placeholder="123456789012" onChange={(e) => set('orgId', e.target.value.replace(/\D/g, ''))} />
+              <p className="f-help">{t('module.orgIdHelp')}</p>
+            </div>
+            <div className={`field${billingOk ? '' : ' invalid'}`}>
+              <div className="f-label"><label htmlFor="m-billing">{t('module.billing')}</label></div>
+              <input id="m-billing" className="input mono" value={billing} maxLength={20} spellCheck={false} placeholder="012345-6789AB-CDEF01"
+                onChange={(e) => { const v = e.target.value.trim().toUpperCase(); setBilling(v); if (BILLING.test(v)) set('billingAccount', v) }} />
+              <p className="f-help">{t('module.billingHelp')}</p>
             </div>
             <div className="field">
               <div className="f-label"><label htmlFor="m-zone">{t('module.zone')}</label></div>

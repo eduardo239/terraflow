@@ -11,6 +11,7 @@ export const network: ResourceDef = {
   lane: 'network',
   prefix: 'vpc',
   docs: 'compute_network',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome da rede no GCP.', en: 'Network name in GCP.' }),
     descriptionField,

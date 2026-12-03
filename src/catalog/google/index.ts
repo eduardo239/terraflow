@@ -1,8 +1,12 @@
 import type { ProviderDef, SchemaBlock } from '../types'
 import { address } from './address'
+import { disk, healthCheck, instanceGroup, instanceTemplate, regionInstanceGroup } from './compute'
+import { artifactRepo, bucket, eventarcTrigger, subscription, topic } from './data'
 import { dnsRecord, dnsZone } from './dns'
 import { firewall } from './firewall'
 import { globalAddress } from './global-address'
+import { folder, project, projectService, sharedVpcHost, sharedVpcService } from './hierarchy'
+import { externalVpnGateway, haVpnGateway, interconnectAttachment, routerInterface, routerPeer, vpnTunnel } from './hybrid'
 import { instance } from './instance'
 import { network } from './network'
 import meta from './provider.json'
@@ -23,18 +27,45 @@ export const google: ProviderDef = {
   lockFile,
   schema: schema.resources as Record<string, { block: SchemaBlock }>,
   // Dependency order: generated main.tf follows it.
-  resources: [network, subnetwork, firewall, address, globalAddress, instance, router, routerNat, pscGoogleApis, pscEndpoint, dnsZone, dnsRecord],
+  resources: [
+    folder, project, projectService, sharedVpcHost, sharedVpcService,
+    network, subnetwork, firewall, address, globalAddress,
+    disk, healthCheck, instance, instanceTemplate, instanceGroup, regionInstanceGroup,
+    router, routerNat, haVpnGateway, externalVpnGateway, interconnectAttachment, vpnTunnel, routerInterface, routerPeer,
+    pscGoogleApis, pscEndpoint, dnsZone, dnsRecord,
+    bucket, artifactRepo, topic, subscription, eventarcTrigger,
+  ],
+  groups: [
+    { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
+    { id: 'network', label: { pt: 'Rede', en: 'Networking' } },
+    { id: 'compute', label: { pt: 'Computação', en: 'Compute' } },
+    { id: 'hybrid', label: { pt: 'VPN e Interconnect', en: 'VPN and Interconnect' } },
+    { id: 'data', label: { pt: 'Armazenamento e eventos', en: 'Storage and events' } },
+  ],
+  // Columns 0–3; bands stack top to bottom. Each (col, band) cell holds one lane.
   lanes: [
+    { id: 'folder', label: { pt: 'Pastas', en: 'Folders' }, col: 0, band: -1 },
+    { id: 'project', label: { pt: 'Projetos', en: 'Projects' }, col: 1, band: -1 },
+    { id: 'project-config', label: { pt: 'APIs e Shared VPC', en: 'APIs and Shared VPC' }, col: 2, band: -1 },
     { id: 'network', label: { pt: 'Rede', en: 'Network' }, col: 0, band: 0 },
     { id: 'subnet', label: { pt: 'Sub-redes', en: 'Subnets' }, col: 1, band: 0 },
+    { id: 'compute', label: { pt: 'VMs e templates', en: 'VMs and templates' }, col: 2, band: 0 },
+    { id: 'group', label: { pt: 'Grupos de instâncias', en: 'Instance groups' }, col: 3, band: 0 },
     { id: 'security', label: { pt: 'Firewall', en: 'Firewall' }, col: 1, band: 1 },
-    { id: 'compute', label: { pt: 'Computação', en: 'Compute' }, col: 2, band: 0 },
+    { id: 'disk', label: { pt: 'Discos', en: 'Disks' }, col: 2, band: 1 },
+    { id: 'health', label: { pt: 'Health checks', en: 'Health checks' }, col: 3, band: 1 },
     { id: 'router', label: { pt: 'Cloud Router', en: 'Cloud Router' }, col: 1, band: 2 },
     { id: 'nat', label: { pt: 'Cloud NAT', en: 'Cloud NAT' }, col: 2, band: 2 },
-    { id: 'address', label: { pt: 'Endereços IP', en: 'IP addresses' }, col: 1, band: 3 },
-    { id: 'psc', label: { pt: 'Private Service Connect', en: 'Private Service Connect' }, col: 2, band: 3 },
-    { id: 'dns', label: { pt: 'Zonas DNS', en: 'DNS zones' }, col: 1, band: 4 },
-    { id: 'records', label: { pt: 'Registros DNS', en: 'DNS records' }, col: 2, band: 4 },
+    { id: 'vpn-gateway', label: { pt: 'Gateways VPN', en: 'VPN gateways' }, col: 1, band: 3 },
+    { id: 'link', label: { pt: 'Túneis e VLANs', en: 'Tunnels and VLANs' }, col: 2, band: 3 },
+    { id: 'bgp', label: { pt: 'BGP', en: 'BGP' }, col: 3, band: 3 },
+    { id: 'address', label: { pt: 'Endereços IP', en: 'IP addresses' }, col: 1, band: 4 },
+    { id: 'psc', label: { pt: 'Private Service Connect', en: 'Private Service Connect' }, col: 2, band: 4 },
+    { id: 'dns', label: { pt: 'Zonas DNS', en: 'DNS zones' }, col: 1, band: 5 },
+    { id: 'records', label: { pt: 'Registros DNS', en: 'DNS records' }, col: 2, band: 5 },
+    { id: 'storage', label: { pt: 'Buckets e repositórios', en: 'Buckets and repositories' }, col: 1, band: 6 },
+    { id: 'topic', label: { pt: 'Tópicos', en: 'Topics' }, col: 2, band: 6 },
+    { id: 'consumer', label: { pt: 'Assinaturas e gatilhos', en: 'Subscriptions and triggers' }, col: 3, band: 6 },
   ],
   providerArgs: [
     { attr: 'project', var: 'project_id' },

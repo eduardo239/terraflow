@@ -35,3 +35,30 @@ export function edgeProject(): { p: Project; ids: Record<string, string> } {
   put('google_dns_record_set', 'www_txt', { managed_zone: { $ref: ids.public }, name: 'www.example.com.', type: 'TXT', ttl: 300, rrdatas: ['"v=spf1 -all"'] })
   return { p, ids }
 }
+
+/** Resources the templates do not cover: attached disk, zonal MIG, Interconnect, project refs. */
+export function hybridProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('hybrid')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('google_project', 'app', { project_id: 'hybrid-app-0001', name: 'Hybrid app', org_id: { $var: 'org_id' }, billing_account: { $var: 'billing_account' }, auto_create_network: false })
+  put('google_compute_network', 'vpc', { project: { $ref: ids.app } })
+  put('google_compute_subnetwork', 'subnet', { project: { $ref: ids.app }, network: { $ref: ids.vpc }, ip_cidr_range: '10.30.0.0/24', region: 'us-central1' })
+  put('google_compute_disk', 'data', { project: { $ref: ids.app }, zone: 'us-central1-a', type: 'pd-ssd', size: 200 })
+  put('google_compute_instance', 'db', { project: { $ref: ids.app }, zone: 'us-central1-a', network_interface: [{ subnetwork: { $ref: ids.subnet } }], attached_disk: [{ source: { $ref: ids.data }, device_name: 'data', mode: 'READ_WRITE' }] })
+  put('google_compute_health_check', 'tcp', { project: { $ref: ids.app }, tcp_health_check: [{ port: 5432 }] })
+  put('google_compute_instance_template', 'worker_tpl', { project: { $ref: ids.app }, machine_type: 'e2-medium', disk: [{ source_image: 'debian-cloud/debian-12', boot: true }], network_interface: [{ subnetwork: { $ref: ids.subnet } }] })
+  put('google_compute_instance_group_manager', 'workers', { project: { $ref: ids.app }, zone: 'us-central1-a', base_instance_name: 'worker', version: [{ instance_template: { $ref: ids.worker_tpl } }], target_size: 2, auto_healing_policies: [{ health_check: { $ref: ids.tcp }, initial_delay_sec: 120 }] })
+  put('google_compute_firewall', 'allow_hc', { project: { $ref: ids.app }, network: { $ref: ids.vpc }, allow: [{ protocol: 'tcp', ports: ['5432'] }], source_ranges: ['35.191.0.0/16', '130.211.0.0/22'] })
+  put('google_compute_router', 'partner_router', { project: { $ref: ids.app }, network: { $ref: ids.vpc }, region: 'us-central1', bgp: [{ asn: 16550 }] })
+  put('google_compute_interconnect_attachment', 'partner_a', { project: { $ref: ids.app }, region: 'us-central1', router: { $ref: ids.partner_router }, type: 'PARTNER', edge_availability_domain: 'AVAILABILITY_DOMAIN_1', admin_enabled: true })
+  put('google_compute_interconnect_attachment', 'partner_b', { project: { $ref: ids.app }, region: 'us-central1', router: { $ref: ids.partner_router }, type: 'PARTNER', edge_availability_domain: 'AVAILABILITY_DOMAIN_2', admin_enabled: true })
+  put('google_compute_router', 'dedicated_router', { project: { $ref: ids.app }, network: { $ref: ids.vpc }, region: 'us-central1', bgp: [{ asn: 64600 }] })
+  put('google_compute_interconnect_attachment', 'dedicated', { project: { $ref: ids.app }, region: 'us-central1', router: { $ref: ids.dedicated_router }, type: 'DEDICATED', interconnect: 'projects/hybrid-app-0001/global/interconnects/dc1', vlan_tag8021q: 100, bandwidth: 'BPS_10G' })
+  put('google_compute_router_interface', 'dedicated_if', { project: { $ref: ids.app }, region: 'us-central1', router: { $ref: ids.dedicated_router }, interconnect_attachment: { $ref: ids.dedicated }, ip_range: { $ref: ids.dedicated } })
+  put('google_compute_router_peer', 'dedicated_peer', { project: { $ref: ids.app }, region: 'us-central1', router: { $ref: ids.dedicated_router }, interface: { $ref: ids.dedicated_if }, peer_asn: 65010 })
+  put('google_storage_bucket', 'backups', { project: { $ref: ids.app }, name: 'hybrid-backups-example-0001', location: 'US', storage_class: 'NEARLINE' })
+  put('google_pubsub_topic', 'alerts', { project: { $ref: ids.app }, message_storage_policy: [{ allowed_persistence_regions: ['us-central1'] }] })
+  put('google_pubsub_subscription', 'alerts_push', { project: { $ref: ids.app }, topic: { $ref: ids.alerts }, push_config: [{ push_endpoint: 'https://alerts.example.com/hook' }] })
+  return { p, ids }
+}

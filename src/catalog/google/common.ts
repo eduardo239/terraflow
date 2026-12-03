@@ -39,8 +39,9 @@ export const projectField: StringField = {
   attr: 'project',
   kind: 'string',
   label: { pt: 'Projeto', en: 'Project' },
-  help: { pt: 'Vazio = projeto do provider.', en: 'Empty = provider project.' },
+  help: { pt: 'Vazio = projeto do provider. Pode apontar para um projeto criado neste módulo.', en: 'Empty = provider project. Can point to a project created in this module.' },
   vars: ['project_id'],
+  ref: { targets: ['google_project'], output: 'project_id' },
   advanced: true,
 }
 

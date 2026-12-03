@@ -15,7 +15,8 @@ export type BlockItem = Record<string, Value>
 export type Values = Record<string, Value>
 
 /** Module input variables a field may be bound to. */
-export type ModuleVar = 'project_id' | 'region' | 'zone'
+export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret'
+export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret']
 
 interface Base {
   /** Attribute / block name in the provider schema. */
@@ -40,6 +41,12 @@ export interface StringField extends Base {
   /** Module variables this field can be bound to. */
   vars?: ModuleVar[]
   cidr?: boolean
+  /** The value may instead point to a resource of the module (e.g. `project` → a `google_project`). */
+  ref?: { targets: string[]; output: RefOutput }
+  /** Pre-fill `ref` with the latest matching resource. */
+  autoLink?: boolean
+  /** How a bound module variable is written, e.g. `organizations/{var}` → `"organizations/${var.org_id}"`. */
+  varFormat?: string
 }
 export interface NumberField extends Base { kind: 'number'; default?: number; min?: number; max?: number; integer?: boolean }
 export interface BoolField extends Base { kind: 'bool'; default?: boolean }
@@ -68,7 +75,7 @@ export interface RefsField extends Base {
   targets: string[]
   output: RefOutput
 }
-export type RefOutput = 'id' | 'self_link' | 'name' | 'address'
+export type RefOutput = 'id' | 'self_link' | 'name' | 'address' | 'project_id' | 'number' | 'project' | 'cloud_router_ip_address'
 export interface BlockField extends Base {
   kind: 'block'
   fields: FieldDef[]
@@ -111,9 +118,17 @@ export interface ResourceDef {
   fixed?: Record<string, string>
   /** GCP name for a new resource from the module name + local name; `null` leaves it empty. Default: RFC 1035 slug. */
   autoName?: (base: string) => string | null
-  /** Key that must be unique among resources of this type. Default: the `name` value. */
+  /** Key that must be unique among resources of this type. Default: the value of the first `nameAttrs`. */
   uniqueKey?: (v: Values) => string
+  /** Attributes filled by `autoName` on creation. Default: `['name']`. */
+  nameAttrs?: string[]
+  /** `lifecycle` meta-arguments (attr → HCL expression), e.g. `create_before_destroy = true`. */
+  lifecycle?: Record<string, string>
+  /** Group in the "Add" menu. */
+  group: string
 }
+
+export interface GroupDef { id: string; label: L10n }
 
 export interface ResourceLike { id: string; type: string; name: string; values: Values }
 export interface ValidateCtx {
@@ -141,6 +156,7 @@ export interface ProviderDef {
   schema: Record<string, { block: SchemaBlock }>
   resources: ResourceDef[]
   lanes: LaneDef[]
+  groups: GroupDef[]
   /** Provider block arguments, bound to module variables. */
   providerArgs: { attr: string; var: ModuleVar }[]
 }

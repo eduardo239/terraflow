@@ -3,18 +3,20 @@ import { join } from 'node:path'
 import { it } from 'vitest'
 import { generate } from '../src/core/generate'
 import { TEMPLATES } from '../src/core/templates'
-import { edgeProject } from './fixtures'
+import { edgeProject, hybridProject } from './fixtures'
 
 /** `npm run examples` writes every template to .examples/<id>/ for `terraform validate` in CI. */
 const out = process.env.TERRANOW_EXAMPLES
 
 it.skipIf(!out)('writes example modules', () => {
   rmSync(out!, { recursive: true, force: true })
-  const builds = [...TEMPLATES.map((t) => ({ id: t.id, build: t.build })), { id: 'edge', build: () => edgeProject().p }]
+  const builds = [...TEMPLATES.map((t) => ({ id: t.id, build: t.build })), { id: 'edge', build: () => edgeProject().p }, { id: 'hybrid', build: () => hybridProject().p }]
   for (const t of builds) {
     for (const mode of ['root', 'child'] as const) {
       const p = t.build()
       p.settings.projectId = 'example-project'
+      p.settings.orgId = '123456789012'
+      p.settings.billingAccount = '012345-6789AB-CDEF01'
       p.settings.includeProvider = mode === 'root'
       const dir = join(out!, `${t.id}-${mode}`)
       mkdirSync(dir, { recursive: true })

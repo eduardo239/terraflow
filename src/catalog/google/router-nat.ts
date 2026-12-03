@@ -14,6 +14,7 @@ export const routerNat: ResourceDef = {
   lane: 'nat',
   prefix: 'nat',
   docs: 'compute_router_nat',
+  group: 'network',
   fields: [
     nameField({ pt: 'Nome do gateway NAT.', en: 'NAT gateway name.' }),
     { attr: 'router', kind: 'ref', label: { pt: 'Cloud Router', en: 'Cloud Router' }, targets: ['google_compute_router'], output: 'name', required: true },

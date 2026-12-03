@@ -13,6 +13,27 @@
     "google_compute_forwarding_rule",
     "google_compute_global_forwarding_rule",
     "google_dns_managed_zone",
-    "google_dns_record_set"
+    "google_dns_record_set",
+    "google_folder",
+    "google_project",
+    "google_project_service",
+    "google_compute_shared_vpc_host_project",
+    "google_compute_shared_vpc_service_project",
+    "google_compute_disk",
+    "google_compute_health_check",
+    "google_compute_instance_template",
+    "google_compute_instance_group_manager",
+    "google_compute_region_instance_group_manager",
+    "google_storage_bucket",
+    "google_pubsub_topic",
+    "google_pubsub_subscription",
+    "google_eventarc_trigger",
+    "google_artifact_registry_repository",
+    "google_compute_ha_vpn_gateway",
+    "google_compute_external_vpn_gateway",
+    "google_compute_vpn_tunnel",
+    "google_compute_router_interface",
+    "google_compute_router_peer",
+    "google_compute_interconnect_attachment"
   ]
 }
