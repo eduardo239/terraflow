@@ -44,6 +44,10 @@ const G: Record<string, ReactNode> = {
   nfs: <><rect x="3.5" y="5" width="17" height="5.5" rx="1.5" /><rect x="3.5" y="13.5" width="17" height="5.5" rx="1.5" /><path d="M7 7.75h.01M7 16.25h.01M11 7.75h6M11 16.25h6" /></>,
   cache: <><path d="M13 3 5.5 13H11l-1 8 7.5-10H12z" /><path d="M3.5 19.5h5M15.5 19.5h5" opacity=".6" /></>,
   alloydb: <><ellipse cx="12" cy="6" rx="7" ry="2.5" /><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" /><path d="M9 13.5l2 2 4-4" /></>,
+  run: <><path d="M5 4.5 19 12 5 19.5z" /><path d="M9 9.5 13.5 12 9 14.5" opacity=".7" /></>,
+  job: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m9 8.5 6 3.5-6 3.5z" /></>,
+  function: <><path d="M14.5 4h-1.8a2.7 2.7 0 0 0-2.7 2.5L9 17.5A2.7 2.7 0 0 1 6.3 20H5" /><path d="M7 11h8" /><path d="m15.5 14 4 4M19.5 14l-4 4" opacity=".75" /></>,
+  connector: <><circle cx="5.5" cy="12" r="2.5" /><rect x="14.5" y="7" width="6" height="10" rx="1.5" /><path d="M8 12h6.5" strokeDasharray="2 2" /></>,
   vm: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /><path d="M7 8h4M7 11h7" opacity=".7" /></>,
 }
 

@@ -13,6 +13,7 @@ import { network } from './network'
 import meta from './provider.json'
 import { pscEndpoint, pscGoogleApis } from './psc'
 import { router } from './router'
+import { cloudFunction, runIamMember, runJob, runService, vpcConnector } from './serverless'
 import { routerNat } from './router-nat'
 import schema from './schema.json'
 import { accessLevel, accessPolicy, customRole, folderIamMember, orgIamMember, orgPolicy, projectIamMember, serviceAccount, servicePerimeter } from './security'
@@ -39,12 +40,15 @@ export const google: ProviderDef = {
     accessPolicy, accessLevel, servicePerimeter,
     serviceNetworking, sqlInstance, sqlDatabase, sqlUser, alloydbCluster, alloydbInstance, spannerInstance, spannerDatabase, firestore, redis,
     bqDataset, bqTable,
-    bucket, filestore, artifactRepo, topic, subscription, eventarcTrigger,
+    bucket, filestore, artifactRepo, topic,
+    vpcConnector, runService, runJob, cloudFunction, runIamMember,
+    subscription, eventarcTrigger,
   ],
   groups: [
     { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
     { id: 'network', label: { pt: 'Rede', en: 'Networking' } },
     { id: 'compute', label: { pt: 'Computação', en: 'Compute' } },
+    { id: 'serverless', label: { pt: 'Serverless', en: 'Serverless' } },
     { id: 'hybrid', label: { pt: 'VPN e Interconnect', en: 'VPN and Interconnect' } },
     { id: 'databases', label: { pt: 'Bancos de dados e analytics', en: 'Databases and analytics' } },
     { id: 'data', label: { pt: 'Armazenamento e eventos', en: 'Storage and events' } },
@@ -62,6 +66,9 @@ export const google: ProviderDef = {
     { id: 'security', label: { pt: 'Firewall', en: 'Firewall' }, col: 1, band: 1 },
     { id: 'disk', label: { pt: 'Discos', en: 'Disks' }, col: 2, band: 1 },
     { id: 'health', label: { pt: 'Health checks', en: 'Health checks' }, col: 3, band: 1 },
+    { id: 'connector', label: { pt: 'Conectores VPC', en: 'VPC connectors' }, col: 1, band: 1.5 },
+    { id: 'serverless', label: { pt: 'Cloud Run e Functions', en: 'Cloud Run and Functions' }, col: 2, band: 1.5 },
+    { id: 'run-iam', label: { pt: 'Quem invoca', en: 'Invokers' }, col: 3, band: 1.5 },
     { id: 'router', label: { pt: 'Cloud Router', en: 'Cloud Router' }, col: 1, band: 2 },
     { id: 'nat', label: { pt: 'Cloud NAT', en: 'Cloud NAT' }, col: 2, band: 2 },
     { id: 'vpn-gateway', label: { pt: 'Gateways VPN', en: 'VPN gateways' }, col: 1, band: 3 },

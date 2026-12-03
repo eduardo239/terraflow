@@ -147,7 +147,14 @@ export const subscription: ResourceDef = {
       help: { pt: 'Desligado = pull (o consumidor busca as mensagens).', en: 'Off = pull (the consumer fetches messages).' },
       max: 1,
       fields: [
-        { attr: 'push_endpoint', kind: 'string', label: { pt: 'Endpoint HTTPS', en: 'HTTPS endpoint' }, required: true, placeholder: 'https://service-xyz.run.app/events', pattern: { re: '^https://\\S+$', msg: { pt: 'URL https://.', en: 'An https:// URL.' } } },
+        { attr: 'push_endpoint', kind: 'string', label: { pt: 'Endpoint HTTPS', en: 'HTTPS endpoint' }, help: { pt: 'URL https:// ou um serviço do Cloud Run deste módulo.', en: 'An https:// URL or a Cloud Run service of this module.' }, required: true, placeholder: 'https://service-xyz.run.app/events', ref: { targets: ['google_cloud_run_v2_service'], output: 'uri' }, pattern: { re: '^https://\\S+$', msg: { pt: 'URL https://.', en: 'An https:// URL.' } } },
+        {
+          attr: 'oidc_token', kind: 'block', label: { pt: 'Autenticar com token OIDC', en: 'Authenticate with an OIDC token' }, help: { pt: 'Necessário para serviços do Cloud Run privados. A conta precisa de roles/run.invoker.', en: 'Required for private Cloud Run services. The account needs roles/run.invoker.' }, max: 1,
+          fields: [
+            { attr: 'service_account_email', kind: 'string', label: { pt: 'Conta de serviço', en: 'Service account' }, required: true, ref: { targets: ['google_service_account'], output: 'email' }, autoLink: true },
+            { attr: 'audience', kind: 'string', label: { pt: 'Audiência', en: 'Audience' }, help: { pt: 'Vazio = a URL do endpoint.', en: 'Empty = the endpoint URL.' }, advanced: true },
+          ],
+        },
         { attr: 'attributes', kind: 'map', label: { pt: 'Atributos', en: 'Attributes' }, advanced: true },
       ],
     },
@@ -183,12 +190,18 @@ export const subscription: ResourceDef = {
   ],
   outputs: [{ name: 'id', expr: 'id', description: { pt: 'ID da assinatura', en: 'Subscription ID' } }],
   summary: (v) => ((v.push_config as BlockItem[] | undefined)?.length ? 'push' : 'pull') + ((v.dead_letter_policy as BlockItem[] | undefined)?.length ? ' · DLQ' : ''),
-  validate: (v) => {
+  validate: (v, ctx) => {
     const out: Omit<Issue, 'resource'>[] = []
     checkGoog(v, out)
     const dl = (v.dead_letter_policy as BlockItem[] | undefined)?.[0]
     if (dl && isRef(dl.dead_letter_topic) && isRef(v.topic) && dl.dead_letter_topic.$ref === v.topic.$ref) out.push({ severity: 'error', path: 'dead_letter_policy.0.dead_letter_topic', msg: { pt: 'Use um tópico diferente do tópico assinado.', en: 'Use a topic other than the subscribed one.' } })
     if (dl && !isRef(dl.dead_letter_topic)) out.push({ severity: 'error', path: 'dead_letter_policy.0.dead_letter_topic', msg: { pt: 'Escolha o tópico de mensagens mortas.', en: 'Pick the dead-letter topic.' } })
+    const push = (v.push_config as BlockItem[] | undefined)?.[0]
+    const run = push ? target(ctx, push.push_endpoint) : undefined
+    if (run && !(push!.oidc_token as BlockItem[] | undefined)?.length) {
+      const open = ctx.resources.some((r) => r.type === 'google_cloud_run_v2_service_iam_member' && isRef(r.values.name) && r.values.name.$ref === run.id && r.values.member === 'allUsers') || run.values.invoker_iam_disabled === true
+      if (!open) out.push({ severity: 'error', path: 'push_config.0.oidc_token', msg: { pt: `${run.name} exige autenticação; ative o token OIDC com uma conta que tenha roles/run.invoker.`, en: `${run.name} requires authentication; enable the OIDC token with an account that has roles/run.invoker.` } })
+    }
     if (v.enable_exactly_once_delivery === true && (v.push_config as BlockItem[] | undefined)?.length) out.push({ severity: 'error', path: 'enable_exactly_once_delivery', msg: { pt: 'Entrega exatamente uma vez só funciona com pull.', en: 'Exactly-once delivery only works with pull.' } })
     const s = seconds(v.message_retention_duration)
     if (s !== undefined && (s < 600 || s > 604800)) out.push({ severity: 'error', path: 'message_retention_duration', msg: { pt: 'Entre 600s (10 min) e 604800s (7 dias).', en: 'Between 600s (10 min) and 604800s (7 days).' } })
@@ -242,7 +255,7 @@ export const eventarcTrigger: ResourceDef = {
         {
           attr: 'cloud_run_service', kind: 'block', label: { pt: 'Serviço do Cloud Run', en: 'Cloud Run service' }, max: 1,
           fields: [
-            { attr: 'service', kind: 'string', label: { pt: 'Serviço', en: 'Service' }, required: true, pattern: { re: '^[a-z]([-a-z0-9]{0,47}[a-z0-9])?$', msg: { pt: 'Nome do serviço do Cloud Run.', en: 'Cloud Run service name.' } } },
+            { attr: 'service', kind: 'string', label: { pt: 'Serviço', en: 'Service' }, required: true, ref: { targets: ['google_cloud_run_v2_service'], output: 'name' }, autoLink: true, pattern: { re: '^[a-z]([-a-z0-9]{0,47}[a-z0-9])?$', msg: { pt: 'Nome do serviço do Cloud Run.', en: 'Cloud Run service name.' } } },
             { attr: 'region', kind: 'string', label: { pt: 'Região', en: 'Region' }, vars: ['region'], help: { pt: 'Vazio = região do gatilho.', en: 'Empty = trigger region.' } },
             { attr: 'path', kind: 'string', label: { pt: 'Caminho', en: 'Path' }, placeholder: '/events' },
           ],

@@ -56,6 +56,11 @@
     "google_filestore_instance",
     "google_redis_instance",
     "google_alloydb_cluster",
-    "google_alloydb_instance"
+    "google_alloydb_instance",
+    "google_cloud_run_v2_service",
+    "google_cloud_run_v2_job",
+    "google_cloud_run_v2_service_iam_member",
+    "google_cloudfunctions2_function",
+    "google_vpc_access_connector"
   ]
 }

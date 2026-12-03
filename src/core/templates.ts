@@ -283,4 +283,43 @@ export const TEMPLATES: Template[] = [
       return p
     },
   },
+  {
+    id: 'serverless',
+    icon: 'run',
+    title: { pt: 'Serverless', en: 'Serverless' },
+    description: { pt: 'Cloud Run com saída pela VPC, Pub/Sub push autenticado, Cloud Function por upload no bucket e job agendável', en: 'Cloud Run with VPC egress, authenticated Pub/Sub push, a Cloud Function on bucket uploads and a schedulable job' },
+    build: () => {
+      let { p, ids } = network('serverless')
+      p = add(p, 'google_service_account', 'api_sa', () => ({ account_id: 'serverless-api', display_name: 'API service' }), ids)
+      p = add(p, 'google_service_account', 'pusher_sa', () => ({ account_id: 'serverless-pusher', display_name: 'Pub/Sub push' }), ids)
+      p = add(p, 'google_service_account', 'fn_sa', () => ({ account_id: 'serverless-thumbnail', display_name: 'Thumbnail function' }), ids)
+      p = add(p, 'google_cloud_run_v2_service', 'api', (i) => ({
+        location: { $var: 'region' },
+        ingress: 'INGRESS_TRAFFIC_ALL',
+        template: [{
+          containers: [{ image: 'us-docker.pkg.dev/cloudrun/container/hello', resources: [{ limits: { cpu: '1', memory: '512Mi' }, cpu_idle: true }], ports: [{ container_port: 8080 }] }],
+          service_account: { $ref: i.api_sa },
+          scaling: [{ min_instance_count: 0, max_instance_count: 10 }],
+          max_instance_request_concurrency: 80,
+          vpc_access: [{ network_interfaces: [{ subnetwork: { $ref: i.subnet } }], egress: 'PRIVATE_RANGES_ONLY' }],
+        }],
+      }), ids)
+      p = add(p, 'google_cloud_run_v2_service_iam_member', 'api_pusher', (i) => ({ name: { $ref: i.api }, location: { $var: 'region' }, role: 'roles/run.invoker', member: { $ref: i.pusher_sa } }), ids)
+      p = add(p, 'google_pubsub_topic', 'jobs', () => ({}), ids)
+      p = add(p, 'google_pubsub_subscription', 'jobs_push', (i) => ({ topic: { $ref: i.jobs }, ack_deadline_seconds: 60, push_config: [{ push_endpoint: { $ref: i.api }, oidc_token: [{ service_account_email: { $ref: i.pusher_sa } }] }] }), ids)
+      p = add(p, 'google_storage_bucket', 'functions_source', () => ({ name: 'serverless-fn-source-0001', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_storage_bucket', 'uploads', () => ({ name: 'serverless-uploads-0001', location: { $var: 'region' } }), ids)
+      p = add(p, 'google_cloudfunctions2_function', 'thumbnail', (i) => ({
+        location: { $var: 'region' },
+        build_config: [{ runtime: 'nodejs22', entry_point: 'thumbnail', source: [{ storage_source: [{ bucket: { $ref: i.functions_source }, object: 'thumbnail.zip' }] }] }],
+        service_config: [{ available_memory: '512M', timeout_seconds: 120, max_instance_count: 10, ingress_settings: 'ALLOW_INTERNAL_ONLY', service_account_email: { $ref: i.fn_sa } }],
+        event_trigger: [{ event_type: 'google.cloud.storage.object.v1.finalized', event_filters: [{ attribute: 'bucket', value: { $ref: i.uploads } }], retry_policy: 'RETRY_POLICY_RETRY', service_account_email: { $ref: i.fn_sa } }],
+      }), ids)
+      p = add(p, 'google_cloud_run_v2_job', 'nightly', (i) => ({
+        location: { $var: 'region' },
+        template: [{ task_count: 1, template: [{ containers: [{ image: 'us-docker.pkg.dev/cloudrun/container/job' }], service_account: { $ref: i.api_sa }, timeout: '600s', max_retries: 3 }] }],
+      }), ids)
+      return p
+    },
+  },
 ]

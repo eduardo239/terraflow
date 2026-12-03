@@ -90,3 +90,34 @@ export function dataProject(): { p: Project; ids: Record<string, string> } {
   put('google_access_context_manager_service_perimeter', 'legacy', { parent: 'accessPolicies/987654321', name: 'legacy', title: 'Legacy', status: [{ resources: ['projects/111111111111'], restricted_services: ['storage.googleapis.com'] }], spec: [{ resources: ['projects/111111111111'], restricted_services: ['storage.googleapis.com', 'bigquery.googleapis.com'] }], use_explicit_dry_run_spec: true })
   return { p, ids }
 }
+
+/** Serverless pieces the template does not cover: connector, Cloud SQL volume, HTTP function, function invoker. */
+export function serverlessProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('svl')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('google_compute_network', 'vpc', {})
+  put('google_compute_subnetwork', 'subnet', { network: { $ref: ids.vpc }, ip_cidr_range: '10.40.0.0/24', region: 'us-central1' })
+  put('google_vpc_access_connector', 'conn', { region: 'us-central1', network: { $ref: ids.vpc }, ip_cidr_range: '10.8.0.0/28', min_instances: 2, max_instances: 3 })
+  put('google_sql_database_instance', 'db', { database_version: 'POSTGRES_16', region: 'us-central1', settings: [{ tier: 'db-custom-1-3840', ip_configuration: [{ ipv4_enabled: true }], backup_configuration: [{ enabled: true }] }] })
+  put('google_service_account', 'app', { account_id: 'svl-app-runner' })
+  put('google_cloud_run_v2_service', 'web', {
+    location: 'us-central1',
+    ingress: 'INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER',
+    template: [{
+      containers: [{ image: 'us-docker.pkg.dev/cloudrun/container/hello', env: [{ name: 'DB_HOST', value: '/cloudsql' }, { name: 'DB_PASSWORD', value_source: [{ secret_key_ref: [{ secret: 'db-password', version: 'latest' }] }] }], volume_mounts: [{ name: 'cloudsql', mount_path: '/cloudsql' }] }],
+      service_account: { $ref: ids.app },
+      volumes: [{ name: 'cloudsql', cloud_sql_instance: [{ instances: [{ $ref: ids.db }] }] }],
+      vpc_access: [{ connector: { $ref: ids.conn }, egress: 'ALL_TRAFFIC' }],
+      timeout: '60s',
+    }],
+    deletion_protection: false,
+  })
+  put('google_cloudfunctions2_function', 'hello', {
+    location: 'us-central1',
+    build_config: [{ runtime: 'python312', entry_point: 'hello', source: [{ storage_source: [{ bucket: 'svl-source-bucket', object: 'hello.zip' }] }] }],
+    service_config: [{ available_memory: '256M', ingress_settings: 'ALLOW_ALL', service_account_email: { $ref: ids.app }, vpc_connector: { $ref: ids.conn }, vpc_connector_egress_settings: 'PRIVATE_RANGES_ONLY' }],
+  })
+  put('google_cloud_run_v2_service_iam_member', 'hello_public', { name: { $ref: ids.hello }, location: 'us-central1', role: 'roles/run.invoker', member: 'allUsers' })
+  return { p, ids }
+}

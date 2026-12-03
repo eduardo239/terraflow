@@ -2,6 +2,15 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terranow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.4.0] — 2026-12-03
+
+### Adicionado
+- Cloud Run: serviço e job (contêineres, variáveis e secrets, recursos, escala, direct VPC egress ou conector, volumes do Cloud SQL e de buckets) e permissão de invocação.
+- Cloud Functions de 2ª geração (código no Cloud Storage, HTTP ou eventos do Pub/Sub e Cloud Storage).
+- Conector de acesso VPC (`google_vpc_access_connector`).
+- Eventarc e assinaturas push do Pub/Sub podem apontar para serviços do Cloud Run deste módulo; push com token OIDC.
+- Modelo “Serverless”.
+
 ## [1.3.0] — 2026-12-03
 
 ### Adicionado

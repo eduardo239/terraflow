@@ -4,7 +4,7 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 
 | Provider | Versão fixada | Recursos |
 |---|---|---|
-| Google Cloud (`hashicorp/google`) | **8.12.0** | 55 recursos, listados abaixo |
+| Google Cloud (`hashicorp/google`) | **8.12.0** | 60 recursos, listados abaixo |
 
 ### Catálogo
 
@@ -13,6 +13,7 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 | Organização e projetos | `google_folder` · `google_project` · `google_project_service` · `google_compute_shared_vpc_host_project` · `google_compute_shared_vpc_service_project` |
 | Rede | `google_service_networking_connection` (acesso a serviços privados) · `google_compute_network` · `google_compute_subnetwork` · `google_compute_firewall` · `google_compute_address` · `google_compute_global_address` · `google_compute_router` · `google_compute_router_nat` · `google_compute_forwarding_rule` (PSC) · `google_compute_global_forwarding_rule` (PSC para APIs do Google) · `google_dns_managed_zone` · `google_dns_record_set` |
 | Computação | `google_compute_instance` · `google_compute_disk` · `google_compute_health_check` · `google_compute_instance_template` · `google_compute_instance_group_manager` · `google_compute_region_instance_group_manager` |
+| Serverless | `google_cloud_run_v2_service` · `google_cloud_run_v2_job` · `google_cloud_run_v2_service_iam_member` · `google_cloudfunctions2_function` · `google_vpc_access_connector` |
 | VPN e Interconnect | `google_compute_ha_vpn_gateway` · `google_compute_external_vpn_gateway` · `google_compute_vpn_tunnel` · `google_compute_router_interface` · `google_compute_router_peer` · `google_compute_interconnect_attachment` |
 | Bancos de dados e analytics | `google_sql_database_instance` · `google_sql_database` · `google_sql_user` · `google_alloydb_cluster` · `google_alloydb_instance` · `google_spanner_instance` · `google_spanner_database` · `google_firestore_database` · `google_redis_instance` · `google_bigquery_dataset` · `google_bigquery_table` |
 | IAM, políticas e VPC-SC | `google_service_account` · `google_project_iam_custom_role` · `google_project_iam_member` · `google_folder_iam_member` · `google_organization_iam_member` · `google_org_policy_policy` · `google_access_context_manager_access_policy` · `google_access_context_manager_access_level` · `google_access_context_manager_service_perimeter` |
@@ -27,7 +28,7 @@ A organização não é um recurso do Terraform: ela entra como a variável `var
 - **Validação na hora**: obrigatórios, nomes RFC 1035, CIDRs inválidos ou sobrepostos na mesma VPC, SSH/RDP abertos para `0.0.0.0/0`, VMs SPOT mal configuradas, referências quebradas, regiões divergentes, IPs fora da sub-rede ou colidindo com ela, NAT manual sem IPs, ASN BGP não privado, endpoint PSC com IP errado, registros DNS fora do domínio da zona ou CNAME em conflito.
 - **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terranow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
-- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics), salvamento automático no navegador, português e inglês, tema claro/escuro.
+- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
 ## Versão correta, sem quebrar
 
