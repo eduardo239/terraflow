@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { officialDescription, resourceDef } from '../catalog'
-import { isRef, isRefList, isVar, type BlockItem, type RefItem, type FieldDef, type ProviderDef, type Value, type Values } from '../catalog/types'
+import { isRef, isRefList, isVar, type BlockItem, type RefItem, type FieldDef, type ProviderDef, type RefTarget, type ResourceLike, type Value, type Values } from '../catalog/types'
 import { defaultValues, type Project } from '../core/project'
 import { l, t } from '../i18n'
 import { IconInfo, IconPlus, IconTrash, IconX } from './Icons'
@@ -78,7 +78,7 @@ function Input({ id, field: f, value, onChange, ctx }: { id: string; field: Excl
       if (isRef(value) || linked) {
         return (
           <div className="f-row">
-            <input id={id} className="input bound" disabled value={linked ? `${linked.type}.${linked.name}.${f.ref!.output}` : '?'} />
+            <input id={id} className="input bound" disabled value={linked ? refLabel(f.ref!, linked) : '?'} />
             <button type="button" className="btn ghost icon sm" onClick={() => onChange(undefined)} aria-label={t('field.removeItem')} title={t('field.removeItem')}><IconX size={13} /></button>
           </div>
         )
@@ -316,4 +316,12 @@ function BlockInput({ field: f, value, onChange, path, ctx, msgs }: { field: Ext
       )}
     </fieldset>
   )
+}
+
+/** What a bound string field will write, e.g. `github_repository.app.full_name` or `principalSet://…/github_repository.app`. */
+function refLabel(ref: RefTarget, r: ResourceLike): string {
+  const shape = ref.byType?.[r.type] ?? ref
+  const e = `${r.type}.${r.name}.${shape.output}`
+  if ('build' in shape && shape.build) return `principalSet → ${r.type}.${r.name}`
+  return shape.format ? shape.format.replace('{}', e) : e
 }

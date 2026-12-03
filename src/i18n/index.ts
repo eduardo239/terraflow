@@ -12,11 +12,11 @@ export const LOCALES: { id: Lang; label: string; short: string; bcp47: string }[
 ]
 
 const DICTS: Record<Lang, Dict> = { pt, en }
-const STORAGE_KEY = 'terranow-lang'
+const STORAGE_KEY = 'terraflow-lang'
 
 function detect(): Lang {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('terranow-lang')
     if (saved === 'pt' || saved === 'en') return saved
   } catch { /* storage unavailable */ }
   const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : []

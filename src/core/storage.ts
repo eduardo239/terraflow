@@ -1,11 +1,12 @@
 import { parseProject, serializeProject, type Project } from './project'
 
-const KEY = 'terranow-project'
+const KEY = 'terraflow-project'
+const LEGACY_KEY = 'terranow-project'
 
 /** Last project, re-validated like any imported file. */
 export function loadSaved(): Project | null {
   try {
-    const s = localStorage.getItem(KEY)
+    const s = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY)
     return s ? parseProject(s).project : null
   } catch {
     return null

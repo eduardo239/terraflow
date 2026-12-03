@@ -1,13 +1,11 @@
 // Reduces `terraform providers schema -json` output to the resources listed in
-// src/catalog/google/provider.json, keeping only what the catalog and its tests need.
-// Usage: node scripts/filter-schema.mjs <schema.json> <source> <version> <terraformVersion>
+// src/catalog/<provider>/provider.json, keeping only what the catalog and its tests need.
+// Usage: node scripts/filter-schema.mjs <schema.json> <catalog dir> <source> <version> <terraformVersion>
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 
-const [file, source, version, terraformVersion] = process.argv.slice(2)
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const { resources } = JSON.parse(readFileSync(join(root, 'src/catalog/google/provider.json'), 'utf8'))
+const [file, dir, source, version, terraformVersion] = process.argv.slice(2)
+const { resources } = JSON.parse(readFileSync(join(dir, 'provider.json'), 'utf8'))
 const all = JSON.parse(readFileSync(file, 'utf8'))
 const provider = all.provider_schemas[`registry.terraform.io/${source}`]
 if (!provider) throw new Error(`provider ${source} not found in schema`)

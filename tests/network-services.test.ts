@@ -132,7 +132,7 @@ describe('network services', () => {
   })
 
   it.skipIf(!hasTerraform)('edge project output is terraform fmt formatted', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'terranow-'))
+    const dir = mkdtempSync(join(tmpdir(), 'terraflow-'))
     try {
       for (const f of generate(edgeProject().p)) if (f.path.endsWith('.tf')) writeFileSync(join(dir, f.path), f.content)
       expect(execFileSync('terraform', ['fmt', '-check', '-diff', '-recursive', dir], { encoding: 'utf8' })).toBe('')

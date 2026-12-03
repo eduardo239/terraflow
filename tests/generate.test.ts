@@ -40,7 +40,7 @@ describe('generate', () => {
 
   it.skipIf(!hasTerraform)('output is already terraform fmt formatted', () => {
     for (const t of TEMPLATES) {
-      const dir = mkdtempSync(join(tmpdir(), 'terranow-'))
+      const dir = mkdtempSync(join(tmpdir(), 'terraflow-'))
       try {
         for (const f of generate(t.build())) if (f.path.endsWith('.tf')) writeFileSync(join(dir, f.path), f.content)
         const diff = execFileSync('terraform', ['fmt', '-check', '-diff', '-recursive', dir], { encoding: 'utf8' })

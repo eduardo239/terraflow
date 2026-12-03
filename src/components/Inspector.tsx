@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { docsUrl, fieldAt, providerOf, resourceDef } from '../catalog'
+import { docsUrl, fieldAt, providerOfType, resourceDef } from '../catalog'
 import type { Issue } from '../catalog/types'
 import { resourceHcl } from '../core/generate'
 import { LOCAL_NAME, type Project, type Resource } from '../core/project'
@@ -22,7 +22,7 @@ interface Props {
 export function Inspector({ project, resource: r, issues, onChange, onDelete, onDuplicate, onClose }: Props) {
   useLocale()
   const def = resourceDef(r.type)!
-  const provider = providerOf(project.provider.id)
+  const provider = providerOfType(r.type)
   const [confirm, setConfirm] = useState(false)
   const mine = issues.filter((i) => i.resource === r.id)
 

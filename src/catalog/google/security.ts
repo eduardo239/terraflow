@@ -1,5 +1,5 @@
-import { isRef, isRefList, isVar, type BlockItem, type FieldDef, type Issue, type Pattern, type ResourceDef, type StringField, type Values } from '../types'
-import { projectField, target } from './common'
+import { isRef, isRefList, isVar, type BlockItem, type FieldDef, type Issue, type Pattern, type ResourceDef, type ResourceLike, type StringField, type ValidateCtx, type Values } from '../types'
+import { projectField, regionField, target } from './common'
 
 const slug = (base: string, max: number) => base.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').slice(0, max).replace(/-+$/, '')
 const underscore = (base: string, max: number) => base.replace(/[^A-Za-z0-9]/g, '_').replace(/_+/g, '_').replace(/^[^A-Za-z]+/, '').slice(0, max).replace(/_+$/, '') || 'x'
@@ -226,29 +226,79 @@ const ROLES = [
 ]
 const BASIC_ROLES = ['roles/owner', 'roles/editor', 'roles/viewer']
 
-const iamFields = (scope: FieldDef): FieldDef[] => [
+/**
+ * Pool a GitHub repository signs in through: the pool of the provider whose condition
+ * names the repository, otherwise the only pool of the module.
+ */
+export function poolForRepo(repo: ResourceLike, resources: ResourceLike[]): ResourceLike | undefined {
+  const named = resources.find((r) => r.type === 'google_iam_workload_identity_pool_provider' && isRef(r.values.attribute_condition) && r.values.attribute_condition.$ref === repo.id)
+  if (named) return isRef(named.values.workload_identity_pool_id) ? resources.find((r) => r.id === (named.values.workload_identity_pool_id as { $ref: string }).$ref) : undefined
+  const pools = resources.filter((r) => r.type === 'google_iam_workload_identity_pool')
+  return pools.length === 1 ? pools[0] : undefined
+}
+
+/** `member` of every IAM binding: a service account, a GitHub repository (through WIF) or a whole WIF pool. */
+export const memberField: StringField = {
+  attr: 'member',
+  kind: 'string',
+  label: { pt: 'Membro', en: 'Member' },
+  help: {
+    pt: 'Conta de serviço, repositório do GitHub (via Workload Identity Federation) ou user:/group:/serviceAccount:/principalSet:…',
+    en: 'Service account, GitHub repository (through Workload Identity Federation) or user:/group:/serviceAccount:/principalSet:…',
+  },
+  placeholder: 'group:devs@example.com',
+  required: true,
+  ref: {
+    targets: ['google_service_account', 'github_repository', 'google_iam_workload_identity_pool'],
+    output: 'member',
+    byType: {
+      github_repository: {
+        output: 'full_name',
+        build: (repo, all) => {
+          const pool = poolForRepo(repo, all)
+          return pool ? `principalSet://iam.googleapis.com/{${pool.id}.name}/attribute.repository/{${repo.id}.full_name}` : null
+        },
+      },
+      google_iam_workload_identity_pool: { output: 'name', format: 'principalSet://iam.googleapis.com/{}/*' },
+    },
+  },
+  autoLink: true,
+  pattern: MEMBER,
+}
+
+/** Checks of a member pointing to a GitHub repository or a WIF pool. */
+export function memberIssues(v: Values, ctx: ValidateCtx): Omit<Issue, 'resource'>[] {
+  const out: Omit<Issue, 'resource'>[] = []
+  const m = target(ctx, v.member)
+  if (m?.type === 'github_repository') {
+    const pool = poolForRepo(m, ctx.resources)
+    if (!pool) {
+      out.push({ severity: 'error', path: 'member', msg: { pt: 'Um repositório do GitHub só vira membro por um pool de Workload Identity. Crie um pool e um provider que aponte para o repositório.', en: 'A GitHub repository becomes a member only through a Workload Identity pool. Create a pool and a provider pointing to the repository.' } })
+    } else {
+      const providers = ctx.resources.filter((r) => r.type === 'google_iam_workload_identity_pool_provider' && isRef(r.values.workload_identity_pool_id) && r.values.workload_identity_pool_id.$ref === pool.id)
+      const mapped = providers.some((p) => typeof (p.values.attribute_mapping as Record<string, string> | undefined)?.['attribute.repository'] === 'string')
+      if (!mapped) out.push({ severity: 'error', path: 'member', msg: { pt: `Nenhum provider do pool ${pool.name} mapeia attribute.repository; o principalSet nunca casaria.`, en: `No provider of pool ${pool.name} maps attribute.repository; the principalSet would never match.` } })
+    }
+  }
+  if (m?.type === 'google_iam_workload_identity_pool') out.push({ severity: 'warning', path: 'member', msg: { pt: `Qualquer identidade do pool ${m.name} recebe o papel. Prefira um repositório.`, en: `Every identity of pool ${m.name} gets the role. Prefer a repository.` } })
+  return out
+}
+
+const roleField = (suggestions: string[]): StringField => ({
+  attr: 'role',
+  kind: 'string',
+  label: { pt: 'Papel', en: 'Role' },
+  help: { pt: 'Papel predefinido (roles/…) ou um papel personalizado deste módulo.', en: 'Predefined role (roles/…) or a custom role of this module.' },
+  required: true,
+  suggestions,
+  ref: { targets: ['google_project_iam_custom_role'], output: 'name' },
+  pattern: { re: '^(roles/[A-Za-z0-9_.]+|projects/[^/]+/roles/[A-Za-z0-9_.]+|organizations/\\d+/roles/[A-Za-z0-9_.]+)$', msg: { pt: 'Use roles/… ou projects/P/roles/…', en: 'Use roles/… or projects/P/roles/…' } },
+})
+
+const iamFields = (scope: FieldDef, roles = ROLES, extra: FieldDef[] = []): FieldDef[] => [
   scope,
-  {
-    attr: 'role',
-    kind: 'string',
-    label: { pt: 'Papel', en: 'Role' },
-    help: { pt: 'Papel predefinido (roles/…) ou um papel personalizado deste módulo.', en: 'Predefined role (roles/…) or a custom role of this module.' },
-    required: true,
-    suggestions: ROLES,
-    ref: { targets: ['google_project_iam_custom_role'], output: 'name' },
-    pattern: { re: '^(roles/[A-Za-z0-9_.]+|projects/[^/]+/roles/[A-Za-z0-9_.]+|organizations/\\d+/roles/[A-Za-z0-9_.]+)$', msg: { pt: 'Use roles/… ou projects/P/roles/…', en: 'Use roles/… or projects/P/roles/…' } },
-  },
-  {
-    attr: 'member',
-    kind: 'string',
-    label: { pt: 'Membro', en: 'Member' },
-    help: { pt: 'Conta de serviço deste módulo ou user:/group:/serviceAccount:…', en: 'A service account of this module or user:/group:/serviceAccount:…' },
-    placeholder: 'group:devs@example.com',
-    required: true,
-    ref: { targets: ['google_service_account'], output: 'member' },
-    autoLink: true,
-    pattern: MEMBER,
-  },
+  roleField(roles),
+  memberField,
   {
     attr: 'condition',
     kind: 'block',
@@ -261,14 +311,16 @@ const iamFields = (scope: FieldDef): FieldDef[] => [
       { attr: 'description', kind: 'string', label: { pt: 'Descrição', en: 'Description' } },
     ],
   },
+  ...extra,
 ]
 
-const iamValidate = (level: string) => (v: Values): Omit<Issue, 'resource'>[] => {
-  const out: Omit<Issue, 'resource'>[] = []
+const iamValidate = (level: string, single = false) => (v: Values, ctx: ValidateCtx): Omit<Issue, 'resource'>[] => {
+  const out: Omit<Issue, 'resource'>[] = memberIssues(v, ctx)
   const role = typeof v.role === 'string' ? v.role : ''
   if (role === 'roles/owner' || role === 'roles/editor') out.push({ severity: 'warning', path: 'role', msg: { pt: `${role} dá acesso amplo demais; prefira um papel predefinido específico.`, en: `${role} grants far too much; prefer a specific predefined role.` } })
   if ((v.condition as BlockItem[] | undefined)?.length && BASIC_ROLES.includes(role)) out.push({ severity: 'error', path: 'condition', msg: { pt: 'Papéis básicos (owner/editor/viewer) não aceitam condições.', en: 'Basic roles (owner/editor/viewer) do not accept conditions.' } })
-  if (v.member === 'allUsers' || v.member === 'allAuthenticatedUsers') out.push({ severity: 'error', path: 'member', msg: { pt: `${v.member} no nível de ${level} expõe tudo publicamente.`, en: `${v.member} at the ${level} level makes everything public.` } })
+  if (single && (v.member === 'allUsers' || v.member === 'allAuthenticatedUsers')) out.push({ severity: 'warning', path: 'member', msg: { pt: `${v.member} torna este recurso público.`, en: `${v.member} makes this resource public.` } })
+  else if (v.member === 'allUsers' || v.member === 'allAuthenticatedUsers') out.push({ severity: 'error', path: 'member', msg: { pt: `${v.member} no nível de ${level} expõe tudo publicamente.`, en: `${v.member} at the ${level} level makes everything public.` } })
   return out
 }
 
@@ -485,3 +537,193 @@ export const orgPolicy: ResourceDef = {
     return out
   },
 }
+
+// ------------------------------------------------------------------ Workload Identity Federation
+
+const WIF_ID: Pattern = {
+  re: '^(?!gcp-)[a-z0-9-]{4,32}$',
+  msg: { pt: '4–32 caracteres: minúsculas, números e hífens; não pode começar com gcp-.', en: '4–32 characters: lowercase letters, digits and hyphens; must not start with gcp-.' },
+}
+const wifName = (base: string) => { const s = slug(base, 32).replace(/^gcp-/, ''); return s.length >= 4 ? s : `${s}-wif`.slice(0, 32) }
+export const GITHUB_ISSUER = 'https://token.actions.githubusercontent.com'
+const WIF_APIS = ['iam.googleapis.com', 'iamcredentials.googleapis.com', 'sts.googleapis.com']
+export const GITHUB_MAPPING: Record<string, string> = {
+  'google.subject': 'assertion.sub',
+  'attribute.actor': 'assertion.actor',
+  'attribute.repository': 'assertion.repository',
+  'attribute.repository_owner': 'assertion.repository_owner',
+  'attribute.ref': 'assertion.ref',
+}
+
+export const wifPool: ResourceDef = {
+  type: 'google_iam_workload_identity_pool',
+  label: { pt: 'Pool de Workload Identity', en: 'Workload Identity pool' },
+  short: 'WIF pool',
+  description: { pt: 'Agrupa identidades externas (GitHub Actions, AWS, OIDC) que podem agir no Google Cloud sem chave de conta de serviço.', en: 'Groups external identities (GitHub Actions, AWS, OIDC) that can act on Google Cloud without service account keys.' },
+  icon: 'federation',
+  color: '#1a73e8',
+  lane: 'wif',
+  group: 'security',
+  prefix: 'wif_pool',
+  docs: 'iam_workload_identity_pool',
+  nameAttrs: ['workload_identity_pool_id'],
+  autoName: wifName,
+  fields: [
+    { attr: 'workload_identity_pool_id', kind: 'string', label: { pt: 'ID do pool', en: 'Pool ID' }, help: { pt: 'Um pool apagado fica 30 dias reservado: o mesmo ID não pode ser recriado nesse tempo.', en: 'A deleted pool stays reserved for 30 days: the same ID cannot be recreated meanwhile.' }, required: true, pattern: WIF_ID },
+    { attr: 'display_name', kind: 'string', label: { pt: 'Nome de exibição', en: 'Display name' }, pattern: { re: '^.{0,32}$', msg: { pt: 'Até 32 caracteres.', en: 'Up to 32 characters.' } } },
+    { attr: 'description', kind: 'string', label: { pt: 'Descrição', en: 'Description' } },
+    { attr: 'disabled', kind: 'bool', label: { pt: 'Desativado', en: 'Disabled' }, advanced: true },
+    projectField,
+  ],
+  outputs: [{ name: 'name', expr: 'name', description: { pt: 'Nome completo do pool (projects/NÚMERO/locations/global/workloadIdentityPools/ID)', en: 'Full pool name (projects/NUMBER/locations/global/workloadIdentityPools/ID)' } }],
+  summary: (v) => (typeof v.workload_identity_pool_id === 'string' ? v.workload_identity_pool_id : '—'),
+  // Pools and providers fail until these APIs are on; nothing else references them.
+  dependsOn: (v, resources) => resources
+    .filter((r) => r.type === 'google_project_service' && WIF_APIS.includes(String(r.values.service)) && JSON.stringify(r.values.project ?? null) === JSON.stringify(v.project ?? null))
+    .map((r) => r.id),
+}
+
+export const wifProvider: ResourceDef = {
+  type: 'google_iam_workload_identity_pool_provider',
+  label: { pt: 'Provider de Workload Identity (OIDC)', en: 'Workload Identity provider (OIDC)' },
+  short: 'WIF provider',
+  description: { pt: 'Confia nos tokens OIDC de um emissor (GitHub Actions por padrão) e define quais repositórios podem entrar.', en: 'Trusts the OIDC tokens of an issuer (GitHub Actions by default) and decides which repositories may sign in.' },
+  icon: 'oidc',
+  color: '#4285f4',
+  lane: 'wif',
+  group: 'security',
+  prefix: 'wif_provider',
+  docs: 'iam_workload_identity_pool_provider',
+  nameAttrs: ['workload_identity_pool_provider_id'],
+  autoName: wifName,
+  uniqueKey: (v) => `${JSON.stringify(v.workload_identity_pool_id ?? '')}|${String(v.workload_identity_pool_provider_id ?? '')}`,
+  fields: [
+    { attr: 'workload_identity_pool_id', kind: 'string', label: { pt: 'Pool', en: 'Pool' }, required: true, ref: { targets: ['google_iam_workload_identity_pool'], output: 'workload_identity_pool_id' }, autoLink: true, pattern: WIF_ID },
+    { attr: 'workload_identity_pool_provider_id', kind: 'string', label: { pt: 'ID do provider', en: 'Provider ID' }, required: true, pattern: WIF_ID },
+    { attr: 'display_name', kind: 'string', label: { pt: 'Nome de exibição', en: 'Display name' }, pattern: { re: '^.{0,32}$', msg: { pt: 'Até 32 caracteres.', en: 'Up to 32 characters.' } } },
+    {
+      attr: 'attribute_condition',
+      kind: 'string',
+      label: { pt: 'Condição de entrada', en: 'Sign-in condition' },
+      help: { pt: 'Escolha um repositório deste módulo (vira assertion.repository == "dono/repo") ou escreva uma expressão CEL. Obrigatória para o GitHub.', en: 'Pick a repository of this module (becomes assertion.repository == "owner/repo") or write a CEL expression. Required for GitHub.' },
+      placeholder: 'assertion.repository_owner == "my-org"',
+      ref: { targets: ['github_repository'], output: 'full_name', format: 'assertion.repository == "{}"' },
+      autoLink: true,
+    },
+    { attr: 'attribute_mapping', kind: 'map', label: { pt: 'Mapeamento de atributos', en: 'Attribute mapping' }, help: { pt: 'Claims do token que viram atributos (usados em principalSet e na condição).', en: 'Token claims turned into attributes (used by principalSet and the condition).' }, default: GITHUB_MAPPING, keyPattern: { re: '^(google\\.subject|google\\.groups|attribute\\.[a-z0-9_]{1,50})$', msg: { pt: 'google.subject, google.groups ou attribute.NOME.', en: 'google.subject, google.groups or attribute.NAME.' } } },
+    {
+      attr: 'oidc',
+      kind: 'block',
+      label: { pt: 'Emissor OIDC', en: 'OIDC issuer' },
+      min: 1,
+      max: 1,
+      fields: [
+        { attr: 'issuer_uri', kind: 'string', label: { pt: 'URL do emissor', en: 'Issuer URL' }, required: true, default: GITHUB_ISSUER, suggestions: [GITHUB_ISSUER, 'https://gitlab.com', 'https://app.terraform.io'], pattern: { re: '^https://\\S+$', msg: { pt: 'URL https://.', en: 'An https:// URL.' } } },
+        { attr: 'allowed_audiences', kind: 'list', label: { pt: 'Audiências permitidas', en: 'Allowed audiences' }, help: { pt: 'Vazio = o nome completo do provider (padrão do google-github-actions/auth).', en: 'Empty = the full provider name (google-github-actions/auth default).' }, advanced: true },
+      ],
+    },
+    { attr: 'description', kind: 'string', label: { pt: 'Descrição', en: 'Description' }, advanced: true },
+    { attr: 'disabled', kind: 'bool', label: { pt: 'Desativado', en: 'Disabled' }, advanced: true },
+    projectField,
+  ],
+  outputs: [{ name: 'name', expr: 'name', description: { pt: 'Nome completo do provider (workload_identity_provider no GitHub Actions)', en: 'Full provider name (workload_identity_provider in GitHub Actions)' } }],
+  summary: (v) => {
+    const issuer = (v.oidc as BlockItem[] | undefined)?.[0]?.issuer_uri
+    return issuer === GITHUB_ISSUER ? 'GitHub Actions' : typeof issuer === 'string' ? issuer.replace(/^https:\/\//, '') : 'OIDC'
+  },
+  validate: (v, ctx) => {
+    const out: Omit<Issue, 'resource'>[] = []
+    const issuer = (v.oidc as BlockItem[] | undefined)?.[0]?.issuer_uri
+    const cond = v.attribute_condition
+    const mapping = (v.attribute_mapping as Record<string, string> | undefined) ?? {}
+    if (issuer === GITHUB_ISSUER && !cond) out.push({ severity: 'error', path: 'attribute_condition', msg: { pt: 'O Google exige uma condição para o emissor do GitHub; sem ela qualquer repositório do GitHub entraria.', en: 'Google requires a condition for the GitHub issuer; without it any GitHub repository could sign in.' } })
+    if (issuer === GITHUB_ISSUER && typeof cond === 'string' && cond && !/assertion\.(repository|repository_owner|repository_id|repository_owner_id)\b/.test(cond)) out.push({ severity: 'warning', path: 'attribute_condition', msg: { pt: 'A condição não limita repositório nem dono; confira se só quem deve consegue entrar.', en: 'The condition limits neither repository nor owner; make sure only the right callers can sign in.' } })
+    if (!mapping['google.subject']) out.push({ severity: 'error', path: 'attribute_mapping', msg: { pt: 'Mapeie google.subject (ex.: assertion.sub).', en: 'Map google.subject (e.g. assertion.sub).' } })
+    const pool = target(ctx, v.workload_identity_pool_id)
+    if (pool && JSON.stringify(pool.values.project ?? null) !== JSON.stringify(v.project ?? null)) out.push({ severity: 'error', path: 'project', msg: { pt: `O provider precisa estar no mesmo projeto do pool ${pool.name}.`, en: `The provider must be in the same project as pool ${pool.name}.` } })
+    return out
+  },
+}
+
+export const serviceAccountIamMember: ResourceDef = {
+  type: 'google_service_account_iam_member',
+  label: { pt: 'Permissão IAM na conta de serviço', en: 'Service account IAM member' },
+  short: 'IAM (SA)',
+  description: { pt: 'Quem pode agir como a conta de serviço, ex.: um repositório do GitHub via Workload Identity (roles/iam.workloadIdentityUser).', en: 'Who may act as the service account, e.g. a GitHub repository through Workload Identity (roles/iam.workloadIdentityUser).' },
+  icon: 'iam',
+  color: '#3949ab',
+  lane: 'iam',
+  group: 'security',
+  prefix: 'sa_iam',
+  docs: 'google_service_account_iam',
+  autoName: () => null,
+  uniqueKey: iamKey('service_account_id'),
+  fields: iamFields({
+    attr: 'service_account_id',
+    kind: 'string',
+    label: { pt: 'Conta de serviço', en: 'Service account' },
+    required: true,
+    placeholder: 'projects/my-project/serviceAccounts/deployer@my-project.iam.gserviceaccount.com',
+    ref: { targets: ['google_service_account'], output: 'name' },
+    autoLink: true,
+    pattern: { re: '^projects/[^/]+/serviceAccounts/\\S+$', msg: { pt: 'Use projects/PROJETO/serviceAccounts/E-MAIL.', en: 'Use projects/PROJECT/serviceAccounts/EMAIL.' } },
+  }, ['roles/iam.workloadIdentityUser', 'roles/iam.serviceAccountUser', 'roles/iam.serviceAccountTokenCreator', 'roles/iam.serviceAccountViewer']),
+  outputs: [],
+  summary: iamSummary,
+  validate: (v, ctx) => {
+    const out = iamValidate('service account')(v, ctx)
+    const m = target(ctx, v.member)
+    if (v.role === 'roles/iam.workloadIdentityUser' && m?.type === 'google_service_account') out.push({ severity: 'warning', path: 'role', msg: { pt: 'workloadIdentityUser é para identidades externas (pools); entre contas de serviço use serviceAccountTokenCreator ou serviceAccountUser.', en: 'workloadIdentityUser is for external identities (pools); between service accounts use serviceAccountTokenCreator or serviceAccountUser.' } })
+    if (m?.type === 'github_repository' && typeof v.role === 'string' && !['roles/iam.workloadIdentityUser', 'roles/iam.serviceAccountTokenCreator'].includes(v.role)) out.push({ severity: 'warning', path: 'role', msg: { pt: 'Para o GitHub Actions agir como a conta use roles/iam.workloadIdentityUser.', en: 'For GitHub Actions to act as the account use roles/iam.workloadIdentityUser.' } })
+    return out
+  },
+}
+
+// ------------------------------------------------------------------ IAM on a single resource
+
+const resourceIam = (o: { type: string; label: ResourceDef['label']; short: string; target: string; attr: string; output: string; targetLabel: StringField['label']; roles: string[]; docs: string; color: string; extra?: FieldDef[]; pattern?: Pattern; placeholder?: string }): ResourceDef => ({
+  type: o.type,
+  label: o.label,
+  short: o.short,
+  description: { pt: `Concede um papel só neste recurso (${o.short}), sem permissão no projeto inteiro.`, en: `Grants a role on this resource only (${o.short}), not on the whole project.` },
+  icon: 'iam',
+  color: o.color,
+  lane: 'iam',
+  group: 'security',
+  prefix: `${o.attr.replace(/_id$/, '')}_iam`,
+  docs: o.docs,
+  autoName: () => null,
+  uniqueKey: iamKey(o.attr),
+  fields: iamFields({ attr: o.attr, kind: 'string', label: o.targetLabel, required: true, ref: { targets: [o.target], output: o.output }, autoLink: true, pattern: o.pattern, placeholder: o.placeholder }, o.roles, o.extra),
+  outputs: [],
+  summary: iamSummary,
+  validate: iamValidate('resource', true),
+})
+
+export const bucketIamMember = resourceIam({
+  type: 'google_storage_bucket_iam_member', label: { pt: 'Permissão IAM no bucket', en: 'Bucket IAM member' }, short: 'IAM (bucket)', target: 'google_storage_bucket', attr: 'bucket', output: 'name',
+  targetLabel: { pt: 'Bucket', en: 'Bucket' }, docs: 'storage_bucket_iam', color: '#00897b',
+  roles: ['roles/storage.objectViewer', 'roles/storage.objectCreator', 'roles/storage.objectUser', 'roles/storage.objectAdmin', 'roles/storage.legacyBucketReader'],
+})
+
+export const artifactRepoIamMember = resourceIam({
+  type: 'google_artifact_registry_repository_iam_member', label: { pt: 'Permissão IAM no repositório de artefatos', en: 'Artifact repository IAM member' }, short: 'IAM (registry)', target: 'google_artifact_registry_repository', attr: 'repository', output: 'name',
+  targetLabel: { pt: 'Repositório', en: 'Repository' }, docs: 'artifact_registry_repository_iam', color: '#5e35b1',
+  roles: ['roles/artifactregistry.reader', 'roles/artifactregistry.writer', 'roles/artifactregistry.createOnPushWriter', 'roles/artifactregistry.repoAdmin'],
+  extra: [{ ...regionField, attr: 'location', label: { pt: 'Local do repositório', en: 'Repository location' }, ref: { targets: ['google_artifact_registry_repository'], output: 'location' }, autoLink: true }, projectField],
+})
+
+export const topicIamMember = resourceIam({
+  type: 'google_pubsub_topic_iam_member', label: { pt: 'Permissão IAM no tópico', en: 'Topic IAM member' }, short: 'IAM (topic)', target: 'google_pubsub_topic', attr: 'topic', output: 'id',
+  targetLabel: { pt: 'Tópico', en: 'Topic' }, docs: 'pubsub_topic_iam', color: '#ef6c00',
+  roles: ['roles/pubsub.publisher', 'roles/pubsub.subscriber', 'roles/pubsub.viewer'],
+  placeholder: 'projects/my-project/topics/events',
+  extra: [projectField],
+})
+
+export const datasetIamMember = resourceIam({
+  type: 'google_bigquery_dataset_iam_member', label: { pt: 'Permissão IAM no dataset', en: 'Dataset IAM member' }, short: 'IAM (dataset)', target: 'google_bigquery_dataset', attr: 'dataset_id', output: 'dataset_id',
+  targetLabel: { pt: 'Dataset', en: 'Dataset' }, docs: 'bigquery_dataset_iam', color: '#1565c0',
+  roles: ['roles/bigquery.dataViewer', 'roles/bigquery.dataEditor', 'roles/bigquery.dataOwner', 'roles/bigquery.metadataViewer'],
+  extra: [projectField],
+})

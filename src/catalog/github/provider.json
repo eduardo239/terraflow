@@ -1,0 +1,19 @@
+{
+  "source": "integrations/github",
+  "version": "6.13.0",
+  "resources": [
+    "github_repository",
+    "github_branch",
+    "github_branch_default",
+    "github_branch_protection",
+    "github_repository_ruleset",
+    "github_repository_pull_request",
+    "github_repository_file",
+    "github_repository_environment",
+    "github_actions_variable",
+    "github_actions_environment_variable",
+    "github_team",
+    "github_team_repository",
+    "github_repository_collaborator"
+  ]
+}

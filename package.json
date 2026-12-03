@@ -1,7 +1,7 @@
 {
-  "name": "terranow",
+  "name": "terraflow",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Construtor visual de módulos Terraform, 100% no navegador",
   "type": "module",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "examples": "TERRANOW_EXAMPLES=.examples vitest run tests/examples.test.ts",
+    "examples": "TERRAFLOW_EXAMPLES=.examples vitest run tests/examples.test.ts",
     "sync-schema": "bash scripts/sync-schema.sh"
   },
   "devDependencies": {

@@ -26,7 +26,7 @@ const CSP = [
 
 function securityHeaders(): Plugin {
   return {
-    name: 'terranow-security-meta',
+    name: 'terraflow-security-meta',
     apply: 'build',
     transformIndexHtml() {
       return [

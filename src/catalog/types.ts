@@ -17,8 +17,8 @@ export type BlockItem = Record<string, Value>
 export type Values = Record<string, Value>
 
 /** Module input variables a field may be bound to. */
-export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret' | 'db_password'
-export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret', 'db_password']
+export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret' | 'db_password' | 'github_owner'
+export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret', 'db_password', 'github_owner']
 
 interface Base {
   /** Attribute / block name in the provider schema. */
@@ -64,6 +64,8 @@ export interface ListField extends Base {
   cidr?: boolean
   /** Item separator while typing (regex source). Default: comma or newline. */
   split?: string
+  /** Written as `[]` when empty: the schema requires the attribute but an empty list is a valid value. */
+  keepEmpty?: boolean
 }
 export interface MapField extends Base { kind: 'map'; default?: Record<string, string>; keyPattern?: Pattern }
 export interface RefField extends Base {
@@ -89,7 +91,17 @@ export interface RefsField extends Base {
 /** Attribute of the referenced resource written to HCL. */
 export type RefOutput = string
 /** Where a string field may point: default output/format, optionally per target type. */
-export interface RefTarget { targets: string[]; output: RefOutput; format?: string; byType?: Record<string, { output: RefOutput; format?: string }> }
+export interface RefTarget { targets: string[]; output: RefOutput; format?: string; byType?: Record<string, RefShape> }
+export interface RefShape {
+  output: RefOutput
+  format?: string
+  /**
+   * Value built from several resources: a template where `{<resource id>.<output>}` becomes
+   * `${<type>.<name>.<output>}`, e.g. a principalSet made of a WIF pool and a GitHub repository.
+   * `null` when the other resources it needs are missing (validation reports it).
+   */
+  build?: (target: ResourceLike, resources: ResourceLike[]) => string | null
+}
 export interface BlockField extends Base {
   kind: 'block'
   fields: FieldDef[]
@@ -175,6 +187,10 @@ export interface ProviderDef {
   groups: GroupDef[]
   /** Provider block arguments, bound to module variables. */
   providerArgs: { attr: string; var: ModuleVar }[]
+  /** One or two letters shown as the provider logo. */
+  mark: string
+  /** File in the generated module holding this provider's resources. */
+  file: string
 }
 
 export const isRef = (v: unknown): v is RefValue => typeof v === 'object' && v !== null && !Array.isArray(v) && typeof (v as RefValue).$ref === 'string'

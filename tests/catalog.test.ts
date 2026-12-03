@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { PROVIDERS } from '../src/catalog'
-import schema from '../src/catalog/google/schema.json'
-import meta from '../src/catalog/google/provider.json'
+import githubMeta from '../src/catalog/github/provider.json'
+import githubSchema from '../src/catalog/github/schema.json'
+import googleMeta from '../src/catalog/google/provider.json'
+import googleSchema from '../src/catalog/google/schema.json'
 import type { FieldDef } from '../src/catalog/types'
+
+/** Every catalog with its pinned version and schema snapshot. */
+const CATALOGS = [
+  { id: 'google', meta: googleMeta, schema: googleSchema },
+  { id: 'github', meta: githubMeta, schema: githubSchema },
+]
 
 interface SAttr { type: unknown; required?: boolean; optional?: boolean; computed?: boolean; deprecated?: boolean }
 interface SBlock { attributes?: Record<string, SAttr>; block_types?: Record<string, { nesting_mode: string; min_items?: number; max_items?: number; block: SBlock }> }
@@ -20,7 +28,7 @@ const EXPECTED: Record<FieldDef['kind'], (t: unknown) => boolean> = {
 }
 
 /** Walks curated fields against the official schema of the pinned provider version. */
-function check(type: string, fields: FieldDef[], block: SBlock, path: string, errors: string[]) {
+function check(type: string, fields: FieldDef[], block: SBlock, path: string, errors: string[], version: string) {
   for (const f of fields) {
     const where = `${type}.${path}${f.attr}`
     if (f.kind === 'block') {
@@ -32,32 +40,32 @@ function check(type: string, fields: FieldDef[], block: SBlock, path: string, er
         const covered = new Set(f.fields.map((x) => x.attr))
         for (const [k, a] of Object.entries(bt.block.attributes)) if (a.required && !covered.has(k)) errors.push(`${where}.${k}: required by schema but not in catalog`)
       }
-      check(type, f.fields, bt.block, `${path}${f.attr}.`, errors)
+      check(type, f.fields, bt.block, `${path}${f.attr}.`, errors, version)
       continue
     }
     const a = block.attributes?.[f.attr]
     if (!a) { errors.push(`${where}: attribute not in schema`); continue }
     if (!a.optional && !a.required) errors.push(`${where}: attribute is computed-only`)
-    if (a.deprecated) errors.push(`${where}: attribute is deprecated in ${meta.version}`)
+    if (a.deprecated) errors.push(`${where}: attribute is deprecated in ${version}`)
     if (!EXPECTED[f.kind](a.type)) errors.push(`${where}: kind ${f.kind} does not match schema type ${JSON.stringify(a.type)}`)
-    if (a.required && !f.required) errors.push(`${where}: required by schema but optional in catalog`)
+    if (a.required && !f.required && !(f.kind === 'list' && f.keepEmpty)) errors.push(`${where}: required by schema but optional in catalog`)
   }
 }
 
-describe(`catalog matches ${meta.source} ${meta.version}`, () => {
+for (const { id, meta, schema } of CATALOGS) describe(`catalog matches ${meta.source} ${meta.version}`, () => {
   it('snapshot is for the pinned version', () => {
     expect(schema.source).toBe(meta.source)
     expect(schema.version).toBe(meta.version)
-    expect(PROVIDERS.google.version).toBe(meta.version)
-    expect(PROVIDERS.google.lockFile).toContain(`version     = "${meta.version}"`)
+    expect(PROVIDERS[id].version).toBe(meta.version)
+    expect(PROVIDERS[id].lockFile).toContain(`version     = "${meta.version}"`)
   })
 
-  for (const def of PROVIDERS.google.resources) {
+  for (const def of PROVIDERS[id].resources) {
     it(def.type, () => {
       const s = (schema.resources as Record<string, { block: SBlock }>)[def.type]
       expect(s, 'resource listed in provider.json').toBeTruthy()
       const errors: string[] = []
-      check(def.type, def.fields, s.block, '', errors)
+      check(def.type, def.fields, s.block, '', errors, meta.version)
       const covered = new Set(def.fields.map((f) => f.attr))
       for (const [k, a] of Object.entries(s.block.attributes ?? {})) if (a.required && !covered.has(k)) errors.push(`${def.type}.${k}: required by schema but not in catalog`)
       for (const [k, b] of Object.entries(s.block.block_types ?? {})) if (b.min_items && !covered.has(k)) errors.push(`${def.type}.${k}: required block not in catalog`)
@@ -71,7 +79,7 @@ describe(`catalog matches ${meta.source} ${meta.version}`, () => {
   }
 
   it('every resource type in provider.json has a catalog entry', () => {
-    expect(PROVIDERS.google.resources.map((r) => r.type).sort()).toEqual([...meta.resources].sort())
+    expect(PROVIDERS[id].resources.map((r) => r.type).sort()).toEqual([...meta.resources].sort())
   })
 
   it('field defaults satisfy their own constraints', () => {
@@ -85,6 +93,6 @@ describe(`catalog matches ${meta.source} ${meta.version}`, () => {
         if (f.kind === 'block') walk(f.fields)
       }
     }
-    for (const def of PROVIDERS.google.resources) walk(def.fields)
+    for (const def of PROVIDERS[id].resources) walk(def.fields)
   })
 })

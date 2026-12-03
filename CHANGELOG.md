@@ -1,6 +1,22 @@
 # Changelog
 
-Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terranow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
+Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
+
+## [1.5.0] — 2026-12-03
+
+### Adicionado
+- Provider do GitHub (`integrations/github` 6.13.0) no mesmo módulo que o Google Cloud: repositório, branch, branch padrão, proteção de branch, ruleset, pull request, arquivo no repositório (ex.: workflow), environment, variáveis do Actions (do repositório e do environment), time, acesso do time e colaborador.
+- Workload Identity Federation: pool e provider OIDC (GitHub Actions por padrão, com mapeamento de atributos e condição exigida pelo Google).
+- IAM na conta de serviço (`google_service_account_iam_member`) e em recursos: bucket, repositório do Artifact Registry, tópico do Pub/Sub e dataset do BigQuery.
+- O membro de qualquer permissão IAM pode ser um repositório do GitHub (principalSet pelo pool) ou um pool inteiro.
+- Diagrama com faixas do GitHub acima do Google Cloud e menu "Adicionar" por provider; o README gerado traz o fluxo GitHub → Google Cloud em passos e em Mermaid.
+- Modelo “GitHub → Google Cloud (sem chave)”.
+
+### Alterado
+- Formato do arquivo de projeto 2: `providers` (versão de cada provider usado) no lugar de `provider`; arquivos do formato 1 são migrados ao abrir.
+- Recursos do GitHub vão para `github.tf`; `versions.tf`, `providers.tf` e `.terraform.lock.hcl` trazem todos os providers usados. Nova variável `github_owner`.
+- `npm run sync-schema` sincroniza todos os providers (ou os indicados).
+- O app passa a se chamar Terraflow (antes Terranow). O arquivo de projeto agora é `terraflow.json`, com `format: "terraflow.project"`; projetos `terranow.project`, o autosave e as preferências de tema e idioma anteriores continuam sendo lidos.
 
 ## [1.4.0] — 2026-12-03
 
@@ -62,7 +78,7 @@ Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A vers
 - Catálogo Google Cloud fixado em `hashicorp/google` **8.12.0**: `google_compute_network`, `google_compute_subnetwork`, `google_compute_firewall`, `google_compute_instance`.
 - Formulários por recurso (campos básicos e avançados, blocos aninhados, referências, variáveis do módulo).
 - Diagrama em faixas com linhagem, minimapa, busca e ligações firewall → VM por tags.
-- Geração de `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl`, `README.md` e `terranow.json`; download em `.zip`.
+- Geração de `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl`, `README.md` e `terraflow.json`; download em `.zip`.
 - Validação: obrigatórios, nomes RFC 1035, CIDRs (sobreposição na mesma VPC), regras de firewall expostas à internet, SPOT, referências quebradas.
 - Modelos “Rede básica” e “VM web”; salvamento automático no navegador; importação/exportação do projeto.
 - Interface em português e inglês, tema claro/escuro.
