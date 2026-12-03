@@ -1,0 +1,3442 @@
+{
+ "source": "hashicorp/google",
+ "version": "8.12.0",
+ "terraformVersion": "1.17.3",
+ "resources": {
+  "google_compute_network": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "auto_create_subnetworks": {
+      "type": "bool",
+      "optional": true,
+      "description": "When set to 'true', the network is created in \"auto subnet mode\" and\nit will create a subnet for each region automatically across the\n'10.128.0.0/9' address range.\n\nWhen set to 'false', the network is created in \"custom subnet mode\" so\nthe user can explicitly connect subnetwork resources."
+     },
+     "bgp_always_compare_med": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Enables/disables the comparison of MED across routes with different Neighbor ASNs.\nThis value can only be set if the --bgp-best-path-selection-mode is STANDARD"
+     },
+     "bgp_best_path_selection_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The BGP best selection algorithm to be employed. MODE can be LEGACY or STANDARD. Possible values: [\"LEGACY\", \"STANDARD\"]"
+     },
+     "bgp_inter_region_cost": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Choice of the behavior of inter-regional cost and MED in the BPS algorithm. Possible values: [\"DEFAULT\", \"ADD_COST_TO_MED\"]"
+     },
+     "delete_bgp_always_compare_med": {
+      "type": "bool",
+      "optional": true,
+      "description": "If set to 'true', the 'bgp_always_compare_med' field will be cleared.\nIf set to 'false' (the default), 'bgp_always_compare_med' will be set to the value specified in the configuration."
+     },
+     "delete_default_routes_on_create": {
+      "type": "bool",
+      "optional": true,
+      "description": "If set to 'true', default routes ('0.0.0.0/0') will be deleted\nimmediately after network creation. Defaults to 'false'."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource. The resource must be\nrecreated to modify this field."
+     },
+     "enable_ula_internal_ipv6": {
+      "type": "bool",
+      "optional": true,
+      "description": "Enable ULA internal ipv6 on this network. Enabling this feature will assign\na /48 from google defined ULA prefix fd20::/20."
+     },
+     "gateway_ipv4": {
+      "type": "string",
+      "computed": true,
+      "description": "The gateway address for default routing out of the network. This value\nis selected by GCP."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "internal_ipv6_range": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "When enabling ula internal ipv6, caller optionally can specify the /48 range\nthey want from the google defined ULA prefix fd20::/20. The input must be a\nvalid /48 ULA IPv6 address and must be within the fd20::/20. Operation will\nfail if the speficied /48 is already in used by another resource.\nIf the field is not speficied, then a /48 range will be randomly allocated from fd20::/20 and returned via this field."
+     },
+     "mtu": {
+      "type": "number",
+      "optional": true,
+      "computed": true,
+      "description": "Maximum Transmission Unit in bytes. The default value is 1460 bytes.\nThe minimum value for this field is 1300 and the maximum value is 8896 bytes (jumbo frames).\nNote that packets larger than 1500 bytes (standard Ethernet) can be subject to TCP-MSS clamping or dropped\nwith an ICMP 'Fragmentation-Needed' message if the packets are routed to the Internet or other VPCs\nwith varying MTUs."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource. Provided by the client when the resource is\ncreated. The name must be 1-63 characters long, and comply with\nRFC1035. Specifically, the name must be 1-63 characters long and match\nthe regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the\nfirst character must be a lowercase letter, and all following\ncharacters must be a dash, lowercase letter, or digit, except the last\ncharacter, which cannot be a dash."
+     },
+     "network_firewall_policy_enforcement_order": {
+      "type": "string",
+      "optional": true,
+      "description": "Set the order that Firewall Rules and Firewall Policies are evaluated. Default value: \"AFTER_CLASSIC_FIREWALL\" Possible values: [\"BEFORE_CLASSIC_FIREWALL\", \"AFTER_CLASSIC_FIREWALL\"]"
+     },
+     "network_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The unique identifier for the resource. This identifier is defined by the server."
+     },
+     "network_profile": {
+      "type": "string",
+      "optional": true,
+      "description": "A full or partial URL of the network profile to apply to this network.\nThis field can be set only at resource creation time. For example, the\nfollowing are valid URLs:\n* https://www.googleapis.com/compute/v1/projects/{projectId}/global/networkProfiles/{network_profile_name}\n* projects/{projectId}/global/networkProfiles/{network_profile_name}"
+     },
+     "numeric_id": {
+      "type": "string",
+      "computed": true,
+      "deprecated": true,
+      "description": "The unique identifier for the resource. This identifier is defined by the server."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The network-wide routing mode to use. If set to 'REGIONAL', this\nnetwork's cloud routers will only advertise routes with subnetworks\nof this network in the same region as the router. If set to 'GLOBAL',\nthis network's cloud routers will advertise routes with all\nsubnetworks of this network, across regions. Possible values: [\"REGIONAL\", \"GLOBAL\"]"
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "params": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resource_manager_tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "Resource manager tags to be bound to the network. Tag keys and values have the\nsame definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},\nand values are in the format tagValues/456."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_subnetwork": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "allow_subnet_cidr_routes_overlap": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Typically packets destined to IPs within the subnetwork range that do not match\nexisting resources are dropped and prevented from leaving the VPC.\nSetting this field to true will allow these packets to match dynamic routes injected\nvia BGP even if their destinations match existing subnet ranges."
+     },
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource. Provide this property when\nyou create the resource. This field can be set only at resource\ncreation time."
+     },
+     "external_ipv6_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The range of external IPv6 addresses that are owned by this subnetwork. It's immutable and can only be\nspecified during creation or the first time the subnet is updated into IPV4_IPV6 dual stack. Changing this\nfield at any other time forces recreation of the subnetwork."
+     },
+     "fingerprint": {
+      "type": "string",
+      "computed": true,
+      "deprecated": true,
+      "description": "Fingerprint of this resource. This field is used internally during updates of this resource."
+     },
+     "gateway_address": {
+      "type": "string",
+      "computed": true,
+      "description": "The gateway address for default routes to reach destination addresses\noutside this subnetwork."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "internal_ipv6_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The internal IPv6 address range that is assigned to this subnetwork."
+     },
+     "ip_cidr_range": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The range of internal addresses that are owned by this subnetwork.\nProvide this property when you create the subnetwork. For example,\n10.0.0.0/8 or 192.168.0.0/16. Ranges must be unique and\nnon-overlapping within a network. Only IPv4 is supported.\nField is optional when 'reserved_internal_range' is defined, otherwise required."
+     },
+     "ip_collection": {
+      "type": "string",
+      "optional": true,
+      "description": "Resource reference of a PublicDelegatedPrefix. The PDP must be a sub-PDP\nin EXTERNAL_IPV6_SUBNETWORK_CREATION or INTERNAL_IPV6_SUBNETWORK_CREATION\nmode. It's immutable and can only be specified during creation or the first\ntime the subnet is updated into IPV4_IPV6 dual stack. Changing this field at\nany other time forces recreation of the subnetwork.\nUse one of the following formats to specify a sub-PDP when creating\na dual stack or IPv6-only subnetwork using BYOIP:\nFull resource URL, as in:\n  * 'https://www.googleapis.com/compute/v1/projects/{{projectId}}/regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'\nPartial URL, as in:\n  * 'projects/{{projectId}}/regions/region/publicDelegatedPrefixes/{{sub-pdp-name}}'\n  * 'regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'"
+     },
+     "ipv6_access_type": {
+      "type": "string",
+      "optional": true,
+      "description": "The access type of IPv6 address this subnet holds. It's immutable and can only be specified during creation\nor the first time the subnet is updated into IPV4_IPV6 dual stack. If the ipv6_type is EXTERNAL then this subnet\ncannot enable direct path. Changing this field at any other time forces recreation of the subnetwork. Possible values: [\"EXTERNAL\", \"INTERNAL\"]"
+     },
+     "ipv6_cidr_range": {
+      "type": "string",
+      "computed": true,
+      "description": "The range of internal IPv6 addresses that are owned by this subnetwork."
+     },
+     "ipv6_gce_endpoint": {
+      "type": "string",
+      "computed": true,
+      "description": "Possible endpoints of this subnetwork. It can be one of the following:\n  * VM_ONLY: The subnetwork can be used for creating instances and IPv6 addresses with VM endpoint type. Such a subnetwork\n  gets external IPv6 ranges from a public delegated prefix and cannot be used to create NetLb.\n  * VM_AND_FR: The subnetwork can be used for creating both VM instances and Forwarding Rules. It can also be used to reserve\n  IPv6 addresses with both VM and FR endpoint types. Such a subnetwork gets its IPv6 range from Google IP Pool directly."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the resource, provided by the client when initially\ncreating the resource. The name must be 1-63 characters long, and\ncomply with RFC1035. Specifically, the name must be 1-63 characters\nlong and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which\nmeans the first character must be a lowercase letter, and all\nfollowing characters must be a dash, lowercase letter, or digit,\nexcept the last character, which cannot be a dash."
+     },
+     "network": {
+      "type": "string",
+      "required": true,
+      "description": "The network this subnet belongs to.\nOnly networks that are in the distributed mode can have subnetworks."
+     },
+     "private_ip_google_access": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "When enabled, VMs in this subnetwork without external IP addresses can\naccess Google APIs and services by using Private Google Access."
+     },
+     "private_ipv6_google_access": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The private IPv6 google access type for the VMs in this subnet."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "purpose": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The purpose of the resource. This field can be either 'PRIVATE', 'REGIONAL_MANAGED_PROXY', 'GLOBAL_MANAGED_PROXY', 'PRIVATE_SERVICE_CONNECT', 'PEER_MIGRATION', 'PRIVATE_NAT'([Beta](../guides/provider_versions.html.markdown)) or 'CUSTOM_HARDWARE_LINK'([Beta](../guides/provider_versions.html.markdown)).\nA subnet with purpose set to 'REGIONAL_MANAGED_PROXY' is a user-created subnetwork that is reserved for regional Envoy-based load balancers.\nA subnetwork in a given region with purpose set to 'GLOBAL_MANAGED_PROXY' is a proxy-only subnet and is shared between all the cross-regional Envoy-based load balancers.\nA subnetwork with purpose set to 'PRIVATE_SERVICE_CONNECT' reserves the subnet for hosting a Private Service Connect published service.\nA subnetwork with purpose set to 'PEER_MIGRATION' is a user created subnetwork that is reserved for migrating resources from one peered network to another.\nA subnetwork with purpose set to 'PRIVATE_NAT' is used as source range for Private NAT gateways.\nA subnetwork with purpose set to 'CUSTOM_HARDWARE_LINK' is used by Custom Hardware Link.\nNote that 'REGIONAL_MANAGED_PROXY' is the preferred setting for all regional Envoy load balancers.\nIf unspecified, the purpose defaults to 'PRIVATE'."
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The GCP region for this subnetwork."
+     },
+     "reserved_internal_range": {
+      "type": "string",
+      "optional": true,
+      "description": "The ID of the reserved internal range. Must be prefixed with 'networkconnectivity.googleapis.com'\nE.g. 'networkconnectivity.googleapis.com/projects/{project}/locations/global/internalRanges/{rangeId}'"
+     },
+     "resolve_subnet_mask": {
+      "type": "string",
+      "optional": true,
+      "description": "'Configures subnet mask resolution for this subnetwork.' Possible values: [\"ARP_ALL_RANGES\", \"ARP_PRIMARY_RANGE\", \"ARP_BROADCAST_PRIMARY_RANGE\", \"ARP_BROADCAST_PRIMARY_RANGE_WITH_LEARNING\"]"
+     },
+     "role": {
+      "type": "string",
+      "optional": true,
+      "description": "The role of subnetwork.\nCurrently, this field is only used when 'purpose' is 'REGIONAL_MANAGED_PROXY' or 'GLOBAL_MANAGED_PROXY'.\nThe value can be set to 'ACTIVE' or 'BACKUP'.\nAn 'ACTIVE' subnetwork is one that is currently being used for Envoy-based load balancers in a region.\nA 'BACKUP' subnetwork is one that is ready to be promoted to 'ACTIVE' or is currently draining. Possible values: [\"ACTIVE\", \"BACKUP\"]"
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "send_secondary_ip_range_if_empty": {
+      "type": "bool",
+      "optional": true,
+      "description": "Controls the removal behavior of secondary_ip_range.\nWhen false, removing secondary_ip_range from config will not produce a diff as\nthe provider will default to the API's value.\nWhen true, the provider will treat removing secondary_ip_range as sending an\nempty list of secondary IP ranges to the API.\nDefaults to false."
+     },
+     "stack_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The stack type for this subnet to identify whether the IPv6 feature is enabled or not.\nIf not specified IPV4_ONLY will be used. Possible values: [\"IPV4_ONLY\", \"IPV4_IPV6\", \"IPV6_ONLY\"]"
+     },
+     "state": {
+      "type": "string",
+      "computed": true,
+      "description": "'The state of the subnetwork, which can be one of the following values:\n READY: Subnetwork is created and ready to use DRAINING: only applicable to subnetworks that have the purpose\n set to INTERNAL_HTTPS_LOAD_BALANCER and indicates that connections to the load balancer are being drained.\n A subnetwork that is draining cannot be used or modified until it reaches a status of READY'"
+     },
+     "subnetwork_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The unique identifier number for the resource. This identifier is defined by the server."
+     }
+    },
+    "block_types": {
+     "log_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "aggregation_interval": {
+         "type": "string",
+         "optional": true,
+         "description": "Can only be specified if VPC flow logging for this subnetwork is enabled.\nToggles the aggregation interval for collecting flow logs. Increasing the\ninterval time will reduce the amount of generated flow logs for long\nlasting connections. Default is an interval of 5 seconds per connection. Default value: \"INTERVAL_5_SEC\" Possible values: [\"INTERVAL_5_SEC\", \"INTERVAL_30_SEC\", \"INTERVAL_1_MIN\", \"INTERVAL_5_MIN\", \"INTERVAL_10_MIN\", \"INTERVAL_15_MIN\"]"
+        },
+        "filter_expr": {
+         "type": "string",
+         "optional": true,
+         "description": "Export filter used to define which VPC flow logs should be logged, as as CEL expression. See\nhttps://cloud.google.com/vpc/docs/flow-logs#filtering for details on how to format this field.\nThe default value is 'true', which evaluates to include everything."
+        },
+        "flow_sampling": {
+         "type": "number",
+         "optional": true,
+         "description": "Can only be specified if VPC flow logging for this subnetwork is enabled.\nThe value of the field must be in [0, 1]. Set the sampling rate of VPC\nflow logs within the subnetwork where 1.0 means all collected logs are\nreported and 0.0 means no logs are reported. Default is 0.5 which means\nhalf of all collected logs are reported."
+        },
+        "metadata": {
+         "type": "string",
+         "optional": true,
+         "description": "Can only be specified if VPC flow logging for this subnetwork is enabled.\nConfigures whether metadata fields should be added to the reported VPC\nflow logs. Default value: \"INCLUDE_ALL_METADATA\" Possible values: [\"EXCLUDE_ALL_METADATA\", \"INCLUDE_ALL_METADATA\", \"CUSTOM_METADATA\"]"
+        },
+        "metadata_fields": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "List of metadata fields that should be added to reported logs.\nCan only be specified if VPC flow logs for this subnetwork is enabled and \"metadata\" is set to CUSTOM_METADATA."
+        }
+       }
+      }
+     },
+     "params": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resource_manager_tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "Resource manager tags to be bound to the subnetwork. Tag keys and values have the\nsame definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},\nand values are in the format tagValues/456. The field is ignored when empty.\nThe field is immutable and causes resource replacement when mutated. This field is only\nset at create time and modifying this field after creation will trigger recreation.\nTo apply tags to an existing resource, see the google_tags_tag_binding resource."
+        }
+       }
+      }
+     },
+     "secondary_ip_range": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "ip_cidr_range": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The range of IP addresses belonging to this subnetwork secondary\nrange. Provide this property when you create the subnetwork.\nRanges must be unique and non-overlapping with all primary and\nsecondary IP ranges within a network. Only IPv4 is supported.\nField is optional when 'reserved_internal_range' is defined, otherwise required."
+        },
+        "range_name": {
+         "type": "string",
+         "required": true,
+         "description": "The name associated with this subnetwork secondary range, used\nwhen adding an alias IP range to a VM instance. The name must\nbe 1-63 characters long, and comply with RFC1035. The name\nmust be unique within the subnetwork."
+        },
+        "reserved_internal_range": {
+         "type": "string",
+         "optional": true,
+         "description": "The ID of the reserved internal range. Must be prefixed with 'networkconnectivity.googleapis.com'\nE.g. 'networkconnectivity.googleapis.com/projects/{project}/locations/global/internalRanges/{rangeId}'"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_firewall": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource. Provide this property when\nyou create the resource."
+     },
+     "destination_ranges": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "If destination ranges are specified, the firewall will apply only to\ntraffic that has destination IP address in these ranges. These ranges\nmust be expressed in CIDR format. IPv4 or IPv6 ranges are supported."
+     },
+     "direction": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Direction of traffic to which this firewall applies; default is\nINGRESS. Note: For INGRESS traffic, one of 'source_ranges',\n'source_tags' or 'source_service_accounts' is required. Possible values: [\"INGRESS\", \"EGRESS\"]"
+     },
+     "disabled": {
+      "type": "bool",
+      "optional": true,
+      "description": "Denotes whether the firewall rule is disabled, i.e not applied to the\nnetwork it is associated with. When set to true, the firewall rule is\nnot enforced and the network behaves as if it did not exist. If this\nis unspecified, the firewall rule will be enabled."
+     },
+     "enable_logging": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "deprecated": true,
+      "description": "This field denotes whether to enable logging for a particular firewall rule. If logging is enabled, logs will be exported to Stackdriver."
+     },
+     "firewall_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The unique identifier number for the resource. This identifier is defined by the server."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource. Provided by the client when the resource is\ncreated. The name must be 1-63 characters long, and comply with\nRFC1035. Specifically, the name must be 1-63 characters long and match\nthe regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the\nfirst character must be a lowercase letter, and all following\ncharacters must be a dash, lowercase letter, or digit, except the last\ncharacter, which cannot be a dash."
+     },
+     "network": {
+      "type": "string",
+      "required": true,
+      "description": "The name or self_link of the network to attach this firewall to."
+     },
+     "priority": {
+      "type": "number",
+      "optional": true,
+      "description": "Priority for this rule. This is an integer between 0 and 65535, both\ninclusive. When not specified, the value assumed is 1000. Relative\npriorities determine precedence of conflicting rules. Lower value of\npriority implies higher precedence (eg, a rule with priority 0 has\nhigher precedence than a rule with priority 1). DENY rules take\nprecedence over ALLOW rules having equal priority."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "source_ranges": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "If source ranges are specified, the firewall will apply only to\ntraffic that has source IP address in these ranges. These ranges must\nbe expressed in CIDR format. One or both of sourceRanges and\nsourceTags may be set. If both properties are set, the firewall will\napply to traffic that has source IP address within sourceRanges OR the\nsource IP that belongs to a tag listed in the sourceTags property. The\nconnection does not need to match both properties for the firewall to\napply. IPv4 or IPv6 ranges are supported. For INGRESS traffic, one of\n'source_ranges', 'source_tags' or 'source_service_accounts' is required."
+     },
+     "source_service_accounts": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "If source service accounts are specified, the firewall will apply only\nto traffic originating from an instance with a service account in this\nlist. Source service accounts cannot be used to control traffic to an\ninstance's external IP address because service accounts are associated\nwith an instance, not an IP address. sourceRanges can be set at the\nsame time as sourceServiceAccounts. If both are set, the firewall will\napply to traffic that has source IP address within sourceRanges OR the\nsource IP belongs to an instance with service account listed in\nsourceServiceAccount. The connection does not need to match both\nproperties for the firewall to apply. sourceServiceAccounts cannot be\nused at the same time as sourceTags or targetTags. For INGRESS traffic,\none of 'source_ranges', 'source_tags' or 'source_service_accounts' is required."
+     },
+     "source_tags": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "If source tags are specified, the firewall will apply only to traffic\nwith source IP that belongs to a tag listed in source tags. Source\ntags cannot be used to control traffic to an instance's external IP\naddress. Because tags are associated with an instance, not an IP\naddress. One or both of sourceRanges and sourceTags may be set. If\nboth properties are set, the firewall will apply to traffic that has\nsource IP address within sourceRanges OR the source IP that belongs to\na tag listed in the sourceTags property. The connection does not need\nto match both properties for the firewall to apply. For INGRESS traffic,\none of 'source_ranges', 'source_tags' or 'source_service_accounts' is required."
+     },
+     "target_service_accounts": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "A list of service accounts indicating sets of instances located in the\nnetwork that may make network connections as specified in allowed[].\ntargetServiceAccounts cannot be used at the same time as targetTags or\nsourceTags. If neither targetServiceAccounts nor targetTags are\nspecified, the firewall rule applies to all instances on the specified\nnetwork."
+     },
+     "target_tags": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "A list of instance tags indicating sets of instances located in the\nnetwork that may make network connections as specified in allowed[].\nIf no targetTags are specified, the firewall rule applies to all\ninstances on the specified network."
+     }
+    },
+    "block_types": {
+     "allow": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "ports": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "description": "An optional list of ports to which this rule applies. This field\nis only applicable for UDP or TCP protocol. Each entry must be\neither an integer or a range. If not specified, this rule\napplies to connections through any port.\n\nExample inputs include: [22], [80, 443], and\n[\"12345-12349\"]."
+        },
+        "protocol": {
+         "type": "string",
+         "required": true,
+         "description": "The IP protocol to which this rule applies. The protocol type is\nrequired when creating a firewall rule. This value can either be\none of the following well known protocol strings (tcp, udp,\nicmp, esp, ah, sctp, ipip, all), or the IP protocol number."
+        }
+       }
+      }
+     },
+     "deny": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "ports": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "description": "An optional list of ports to which this rule applies. This field\nis only applicable for UDP or TCP protocol. Each entry must be\neither an integer or a range. If not specified, this rule\napplies to connections through any port.\n\nExample inputs include: [22], [80, 443], and\n[\"12345-12349\"]."
+        },
+        "protocol": {
+         "type": "string",
+         "required": true,
+         "description": "The IP protocol to which this rule applies. The protocol type is\nrequired when creating a firewall rule. This value can either be\none of the following well known protocol strings (tcp, udp,\nicmp, esp, ah, sctp, ipip, all), or the IP protocol number."
+        }
+       }
+      }
+     },
+     "log_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "metadata": {
+         "type": "string",
+         "required": true,
+         "description": "This field denotes whether to include or exclude metadata for firewall logs. Possible values: [\"EXCLUDE_ALL_METADATA\", \"INCLUDE_ALL_METADATA\"]"
+        }
+       }
+      }
+     },
+     "params": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resource_manager_tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "Resource manager tags to be bound to the firewall. Tag keys and values have the\nsame definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},\nand values are in the format tagValues/456. The field is ignored when empty.\nThe field is immutable and causes resource replacement when mutated. This field is only\nset at create time and modifying this field after creation will trigger recreation.\nTo apply tags to an existing resource, see the google_tags_tag_binding resource."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_instance": {
+   "version": 6,
+   "block": {
+    "attributes": {
+     "allow_stopping_for_update": {
+      "type": "bool",
+      "optional": true,
+      "description": "If true, allows Terraform to stop the instance to update its properties. If you try to update a property that requires stopping the instance without setting this field, the update will fail."
+     },
+     "can_ip_forward": {
+      "type": "bool",
+      "optional": true,
+      "description": "Whether sending and receiving of packets with non-matching source or destination IPs is allowed."
+     },
+     "cpu_platform": {
+      "type": "string",
+      "computed": true,
+      "description": "The CPU platform used by this instance."
+     },
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "current_status": {
+      "type": "string",
+      "computed": true,
+      "description": "\n\t\t\t\t\tCurrent status of the instance.\n\t\t\t\t\tThis could be one of the following values: PROVISIONING, STAGING, RUNNING, STOPPING, SUSPENDING, SUSPENDED, REPAIRING, and TERMINATED.\n\t\t\t\t\tFor more information about the status of the instance, see [Instance life cycle](https://cloud.google.com/compute/docs/instances/instance-life-cycle)."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "deletion_protection": {
+      "type": "bool",
+      "optional": true,
+      "description": "Whether deletion protection is enabled on this instance."
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A brief description of the resource."
+     },
+     "desired_status": {
+      "type": "string",
+      "optional": true,
+      "description": "Desired status of the instance. Either \"RUNNING\", \"SUSPENDED\" or \"TERMINATED\"."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "enable_display": {
+      "type": "bool",
+      "optional": true,
+      "description": "Whether the instance has virtual displays enabled."
+     },
+     "hostname": {
+      "type": "string",
+      "optional": true,
+      "description": "A custom hostname for the instance. Must be a fully qualified DNS name and RFC-1035-valid. Valid format is a series of labels 1-63 characters long matching the regular expression [a-z]([-a-z0-9]*[a-z0-9]), concatenated with periods. The entire hostname must not exceed 253 characters. Changing this forces a new resource to be created."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The server-assigned unique identifier of this instance."
+     },
+     "key_revocation_action_type": {
+      "type": "string",
+      "optional": true,
+      "description": "Action to be taken when a customer's encryption key is revoked. Supports \"STOP\" and \"NONE\", with \"NONE\" being the default."
+     },
+     "label_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The unique fingerprint of the labels."
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "A set of key/value label pairs assigned to the instance.\n\n\t\t\t\t**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\n\t\t\t\tPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "machine_type": {
+      "type": "string",
+      "required": true,
+      "description": "The machine type to create."
+     },
+     "metadata": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Metadata key/value pairs made available within the instance."
+     },
+     "metadata_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The unique fingerprint of the metadata."
+     },
+     "metadata_startup_script": {
+      "type": "string",
+      "optional": true,
+      "description": "Metadata startup scripts made available within the instance."
+     },
+     "min_cpu_platform": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The minimum CPU platform specified for the VM instance."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the instance. One of name or self_link must be provided."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The ID of the project in which the resource belongs. If self_link is provided, this value is ignored. If neither self_link nor project are provided, the provider project is used."
+     },
+     "resource_policies": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "description": "A list of self_links of resource policies to attach to the instance. Currently a max of 1 resource policy is supported."
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true,
+      "description": "The URI of the created resource."
+     },
+     "tags": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "The list of tags attached to the instance."
+     },
+     "tags_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The unique fingerprint of the tags."
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource and default labels configured on the provider."
+     },
+     "zone": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The zone of the instance. If self_link is provided, this value is ignored. If neither self_link nor zone are provided, the provider zone is used."
+     }
+    },
+    "block_types": {
+     "advanced_machine_features": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_nested_virtualization": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether to enable nested virtualization or not."
+        },
+        "enable_uefi_networking": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether to enable UEFI networking for the instance."
+        },
+        "performance_monitoring_unit": {
+         "type": "string",
+         "optional": true,
+         "description": "The PMU is a hardware component within the CPU core that monitors how the processor runs code. Valid values for the level of PMU are \"STANDARD\", \"ENHANCED\", and \"ARCHITECTURAL\"."
+        },
+        "threads_per_core": {
+         "type": "number",
+         "optional": true,
+         "description": "The number of threads per physical core. To disable simultaneous multithreading (SMT) set this to 1. If unset, the maximum number of threads supported per core by the underlying processor is assumed."
+        },
+        "turbo_mode": {
+         "type": "string",
+         "optional": true,
+         "description": "Turbo frequency mode to use for the instance. Currently supported modes is \"ALL_CORE_MAX\"."
+        },
+        "visible_core_count": {
+         "type": "number",
+         "optional": true,
+         "description": "The number of physical cores to expose to an instance. Multiply by the number of threads per core to compute the total number of virtual CPUs to expose to the instance. If unset, the number of cores is inferred from the instance\\'s nominal CPU count and the underlying platform\\'s SMT width."
+        }
+       }
+      }
+     },
+     "attached_disk": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "device_name": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Name with which the attached disk is accessible under /dev/disk/by-id/"
+        },
+        "disk_encryption_key_raw": {
+         "type": "string",
+         "optional": true,
+         "sensitive": true,
+         "description": "A 256-bit customer-supplied encryption key, encoded in RFC 4648 base64 to encrypt this disk. Only one of kms_key_self_link, disk_encryption_key_rsa and disk_encryption_key_raw may be set."
+        },
+        "disk_encryption_key_rsa": {
+         "type": "string",
+         "optional": true,
+         "sensitive": true,
+         "description": "Specifies an RFC 4648 base64 encoded, RSA-wrapped 2048-bit customer-supplied encryption key to either encrypt or decrypt this resource. Only one of kms_key_self_link, disk_encryption_key_rsa and disk_encryption_key_raw may be set."
+        },
+        "disk_encryption_key_sha256": {
+         "type": "string",
+         "computed": true,
+         "description": "The RFC 4648 base64 encoded SHA-256 hash of the customer-supplied encryption key that protects this resource."
+        },
+        "disk_encryption_service_account": {
+         "type": "string",
+         "optional": true,
+         "description": "The service account being used for the encryption request for the given KMS key. If absent, the Compute Engine default service account is used"
+        },
+        "force_attach": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether to force attach the regional disk even if it's currently attached to another instance. If you try to force attach a zonal disk to an instance, you will receive an error. Setting this parameter cause VM recreation."
+        },
+        "kms_key_self_link": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The self_link of the encryption key that is stored in Google Cloud KMS to encrypt this disk. Only one of kms_key_self_link, disk_encryption_key_rsa and disk_encryption_key_raw may be set."
+        },
+        "mode": {
+         "type": "string",
+         "optional": true,
+         "description": "Read/write mode for the disk. One of \"READ_ONLY\" or \"READ_WRITE\"."
+        },
+        "source": {
+         "type": "string",
+         "required": true,
+         "description": "The name or self_link of the disk attached to this instance."
+        }
+       }
+      }
+     },
+     "boot_disk": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "auto_delete": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether the disk will be auto-deleted when the instance is deleted."
+        },
+        "device_name": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Name with which attached disk will be accessible under /dev/disk/by-id/"
+        },
+        "disk_encryption_key_raw": {
+         "type": "string",
+         "optional": true,
+         "sensitive": true,
+         "description": "A 256-bit customer-supplied encryption key, encoded in RFC 4648 base64 to encrypt this disk. Only one of kms_key_self_link, disk_encryption_key_raw and disk_encryption_key_rsa may be set."
+        },
+        "disk_encryption_key_rsa": {
+         "type": "string",
+         "optional": true,
+         "sensitive": true,
+         "description": "Specifies an RFC 4648 base64 encoded, RSA-wrapped 2048-bit customer-supplied encryption key to either encrypt or decrypt this resource. Only one of kms_key_self_link, disk_encryption_key_raw and disk_encryption_key_rsa may be set."
+        },
+        "disk_encryption_key_sha256": {
+         "type": "string",
+         "computed": true,
+         "description": "The RFC 4648 base64 encoded SHA-256 hash of the customer-supplied encryption key that protects this resource."
+        },
+        "disk_encryption_service_account": {
+         "type": "string",
+         "optional": true,
+         "description": "The service account being used for the encryption request for the given KMS key. If absent, the Compute Engine default service account is used"
+        },
+        "force_attach": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether to force attach the regional disk even if it's currently attached to another instance. If you try to force attach a zonal disk to an instance, you will receive an error. Setting this parameter cause VM recreation."
+        },
+        "guest_os_features": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true,
+         "description": "A list of features to enable on the guest operating system. Applicable only for bootable images."
+        },
+        "interface": {
+         "type": "string",
+         "optional": true,
+         "description": "The disk interface used for attaching this disk. One of SCSI or NVME. (This field is shared with attached_disk and only used for specific cases, please don't specify this field without advice from Google.)"
+        },
+        "kms_key_self_link": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The self_link of the encryption key that is stored in Google Cloud KMS to encrypt this disk. Only one of kms_key_self_link, disk_encryption_key_raw and disk_encryption_key_rsa may be set."
+        },
+        "mode": {
+         "type": "string",
+         "optional": true,
+         "description": "Read/write mode for the disk. One of \"READ_ONLY\" or \"READ_WRITE\"."
+        },
+        "source": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The name or self_link of the disk attached to this instance."
+        }
+       },
+       "block_types": {
+        "initialize_params": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "architecture": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The architecture of the disk. One of \"X86_64\" or \"ARM64\"."
+           },
+           "enable_confidential_compute": {
+            "type": "bool",
+            "optional": true,
+            "description": "A flag to enable confidential compute mode on boot disk"
+           },
+           "image": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The image from which this disk was initialised."
+           },
+           "labels": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true,
+            "computed": true,
+            "description": "A set of key/value label pairs assigned to the disk."
+           },
+           "provisioned_iops": {
+            "type": "number",
+            "optional": true,
+            "computed": true,
+            "description": "Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle."
+           },
+           "provisioned_throughput": {
+            "type": "number",
+            "optional": true,
+            "computed": true,
+            "description": "Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle."
+           },
+           "replica_zones": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true,
+            "description": "A list of short names or self_links of zones in which to create a regional disk."
+           },
+           "resource_manager_tags": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true,
+            "description": "A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty."
+           },
+           "resource_policies": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true,
+            "computed": true,
+            "description": "A list of self_links of resource policies to attach to the instance's boot disk. Modifying this list will cause the instance to recreate. Currently a max of 1 resource policy is supported."
+           },
+           "size": {
+            "type": "number",
+            "optional": true,
+            "computed": true,
+            "description": "The size of the image in gigabytes."
+           },
+           "snapshot": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The snapshot from which this disk was initialised."
+           },
+           "storage_pool": {
+            "type": "string",
+            "optional": true,
+            "description": "The URL of the storage pool in which the new disk is created"
+           },
+           "type": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The Google Compute Engine disk type. Such as pd-standard, pd-ssd or pd-balanced."
+           }
+          },
+          "block_types": {
+           "source_image_encryption_key": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "kms_key_self_link": {
+               "type": "string",
+               "optional": true,
+               "computed": true,
+               "description": "The self link of the encryption key that is stored in Google Cloud KMS. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "kms_key_service_account": {
+               "type": "string",
+               "optional": true,
+               "description": "The service account being used for the encryption request for the given KMS key. If absent, the Compute Engine default service account is used."
+              },
+              "raw_key": {
+               "type": "string",
+               "optional": true,
+               "sensitive": true,
+               "description": "Specifies a 256-bit customer-supplied encryption key, encoded in RFC 4648 base64 to either encrypt or decrypt this resource. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "rsa_encrypted_key": {
+               "type": "string",
+               "optional": true,
+               "sensitive": true,
+               "description": "Specifies an RFC 4648 base64 encoded, RSA-wrapped 2048-bit customer-supplied encryption key to either encrypt or decrypt this resource. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "sha256": {
+               "type": "string",
+               "computed": true,
+               "description": "The SHA256 hash of the encryption key used to encrypt this disk."
+              }
+             }
+            }
+           },
+           "source_snapshot_encryption_key": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "kms_key_self_link": {
+               "type": "string",
+               "optional": true,
+               "computed": true,
+               "description": "The self link of the encryption key that is stored in Google Cloud KMS. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "kms_key_service_account": {
+               "type": "string",
+               "optional": true,
+               "description": "The service account being used for the encryption request for the given KMS key. If absent, the Compute Engine default service account is used."
+              },
+              "raw_key": {
+               "type": "string",
+               "optional": true,
+               "sensitive": true,
+               "description": "Specifies a 256-bit customer-supplied encryption key, encoded in RFC 4648 base64 to either encrypt or decrypt this resource. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "rsa_encrypted_key": {
+               "type": "string",
+               "optional": true,
+               "sensitive": true,
+               "description": "Specifies an RFC 4648 base64 encoded, RSA-wrapped 2048-bit customer-supplied encryption key to either encrypt or decrypt this resource. Only one of kms_key_self_link, rsa_encrypted_key and raw_key may be set."
+              },
+              "sha256": {
+               "type": "string",
+               "computed": true,
+               "description": "The SHA256 hash of the encryption key used to encrypt this disk."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "confidential_instance_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "confidential_instance_type": {
+         "type": "string",
+         "optional": true,
+         "description": "\n\t\t\t\t\t\t\t\tThe confidential computing technology the instance uses.\n\t\t\t\t\t\t\t\tSEV is an AMD feature. TDX is an Intel feature. One of the following\n\t\t\t\t\t\t\t\tvalues is required: SEV, SEV_SNP, TDX. If SEV_SNP, min_cpu_platform =\n\t\t\t\t\t\t\t\t\"AMD Milan\" is currently required."
+        },
+        "enable_confidential_compute": {
+         "type": "bool",
+         "optional": true,
+         "description": "Defines whether the instance should have confidential compute enabled. Field will be deprecated in a future release"
+        }
+       }
+      }
+     },
+     "guest_accelerator": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "count": {
+         "type": "number",
+         "required": true,
+         "description": "The number of the guest accelerator cards exposed to this instance."
+        },
+        "type": {
+         "type": "string",
+         "required": true,
+         "description": "The accelerator type resource exposed to this instance. E.g. nvidia-tesla-k80."
+        }
+       }
+      }
+     },
+     "instance_encryption_key": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "kms_key_self_link": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The self link of the encryption key that is stored in Google Cloud KMS."
+        },
+        "kms_key_service_account": {
+         "type": "string",
+         "optional": true,
+         "description": "The service account being used for the encryption request for the given KMS key. If absent, the Compute Engine default service account is used."
+        },
+        "sha256": {
+         "type": "string",
+         "computed": true,
+         "description": "The SHA256 hash of the customer's encryption key."
+        }
+       }
+      }
+     },
+     "network_interface": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "block": {
+       "attributes": {
+        "enable_vpc_scoped_dns": {
+         "type": "bool",
+         "optional": true,
+         "description": "If true, DNS resolution will be enabled over this interface. Only valid with network_attachment."
+        },
+        "igmp_query": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Indicates whether igmp query is enabled on the network interface or not. If enabled, also indicates the version of IGMP supported."
+        },
+        "internal_ipv6_prefix_length": {
+         "type": "number",
+         "optional": true,
+         "computed": true,
+         "description": "The prefix length of the primary internal IPv6 range."
+        },
+        "ipv6_access_type": {
+         "type": "string",
+         "computed": true,
+         "description": "One of EXTERNAL, INTERNAL to indicate whether the IP can be accessed from the Internet. This field is always inherited from its subnetwork."
+        },
+        "ipv6_address": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "An IPv6 internal network address for this network interface. If not specified, Google Cloud will automatically assign an internal IPv6 address from the instance's subnetwork."
+        },
+        "name": {
+         "type": "string",
+         "computed": true,
+         "description": "The name of the interface"
+        },
+        "network": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The name or self_link of the network attached to this interface."
+        },
+        "network_attachment": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The URL of the network attachment that this interface should connect to in the following format: projects/{projectNumber}/regions/{region_name}/networkAttachments/{network_attachment_name}."
+        },
+        "network_ip": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The private IP address assigned to the instance."
+        },
+        "nic_type": {
+         "type": "string",
+         "optional": true,
+         "description": "The type of vNIC to be used on this interface. Possible values:GVNIC, VIRTIO_NET, IDPF, MRDMA, IRDMA and IDPF"
+        },
+        "parent_nic_name": {
+         "type": "string",
+         "computed": true,
+         "description": "Name of the parent network interface of a dynamic network interface."
+        },
+        "queue_count": {
+         "type": "number",
+         "optional": true,
+         "description": "The networking queue count that's specified by users for the network interface. Both Rx and Tx queues will be set to this number. It will be empty if not specified."
+        },
+        "service_class_id": {
+         "type": "string",
+         "optional": true,
+         "description": "Producer Service's Service class Id for the region of this network interface. Can only be used with network_attachment. It is not possible to use on its own; however, network_attachment can be used without service_class_id."
+        },
+        "stack_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The stack type for this network interface to identify whether the IPv6 feature is enabled or not. If not specified, IPV4_ONLY will be used."
+        },
+        "subnetwork": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The name or self_link of the subnetwork attached to this interface."
+        },
+        "subnetwork_project": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The project in which the subnetwork belongs."
+        },
+        "vlan": {
+         "type": "number",
+         "optional": true,
+         "description": "VLAN tag of a dynamic network interface, must be an integer in the range from 2 to 255 inclusively."
+        }
+       },
+       "block_types": {
+        "access_config": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "nat_ip": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The IP address that is be 1:1 mapped to the instance's network ip."
+           },
+           "network_tier": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The networking tier used for configuring this instance. One of PREMIUM or STANDARD."
+           },
+           "public_ptr_domain_name": {
+            "type": "string",
+            "optional": true,
+            "description": "The DNS domain name for the public PTR record."
+           }
+          }
+         }
+        },
+        "alias_ip_range": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "ip_cidr_range": {
+            "type": "string",
+            "required": true,
+            "description": "The IP CIDR range represented by this alias IP range."
+           },
+           "subnetwork_range_name": {
+            "type": "string",
+            "optional": true,
+            "description": "The subnetwork secondary range name specifying the secondary range from which to allocate the IP CIDR range for this alias IP range."
+           }
+          }
+         }
+        },
+        "ipv6_access_config": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "external_ipv6": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The first IPv6 address of the external IPv6 range associated with this instance, prefix length is stored in externalIpv6PrefixLength in ipv6AccessConfig. To use a static external IP address, it must be unused and in the same region as the instance's zone. If not specified, Google Cloud will automatically assign an external IPv6 address from the instance's subnetwork."
+           },
+           "external_ipv6_prefix_length": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The prefix length of the external IPv6 range."
+           },
+           "name": {
+            "type": "string",
+            "optional": true,
+            "computed": true,
+            "description": "The name of this access configuration. In ipv6AccessConfigs, the recommended name is External IPv6."
+           },
+           "network_tier": {
+            "type": "string",
+            "required": true,
+            "description": "The service-level to be provided for IPv6 traffic when the subnet has an external subnet. Only PREMIUM tier is valid for IPv6"
+           },
+           "public_ptr_domain_name": {
+            "type": "string",
+            "optional": true,
+            "description": "The domain name to be used when creating DNSv6 records for the external IPv6 ranges."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "network_performance_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "total_egress_bandwidth_tier": {
+         "type": "string",
+         "required": true,
+         "description": "The egress bandwidth tier to enable. Possible values:TIER_1, DEFAULT"
+        }
+       }
+      }
+     },
+     "params": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resource_manager_tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty."
+        }
+       }
+      }
+     },
+     "reservation_affinity": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "type": {
+         "type": "string",
+         "required": true,
+         "description": "The type of reservation from which this instance can consume resources."
+        }
+       },
+       "block_types": {
+        "specific_reservation": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "key": {
+            "type": "string",
+            "required": true,
+            "description": "Corresponds to the label key of a reservation resource. To target a SPECIFIC_RESERVATION by name, specify compute.googleapis.com/reservation-name as the key and specify the name of your reservation as the only value."
+           },
+           "values": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true,
+            "description": "Corresponds to the label values of a reservation resource."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "scheduling": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "automatic_restart": {
+         "type": "bool",
+         "optional": true,
+         "description": "Specifies if the instance should be restarted if it was terminated by Compute Engine (not a user)."
+        },
+        "availability_domain": {
+         "type": "number",
+         "optional": true,
+         "description": "Specifies the availability domain, which this instance should be scheduled on."
+        },
+        "host_error_timeout_seconds": {
+         "type": "number",
+         "optional": true,
+         "description": "Specify the time in seconds for host error detection, the value must be within the range of [90, 330] with the increment of 30, if unset, the default behavior of host error recovery will be used."
+        },
+        "instance_termination_action": {
+         "type": "string",
+         "optional": true,
+         "description": "Specifies the action GCE should take when SPOT VM is preempted."
+        },
+        "min_node_cpus": {
+         "type": "number",
+         "optional": true
+        },
+        "on_host_maintenance": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Describes maintenance behavior for the instance. One of MIGRATE or TERMINATE,"
+        },
+        "preemptible": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether the instance is preemptible."
+        },
+        "provisioning_model": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Describes the desired provisioning model for the instance. Possible values are STANDARD, SPOT, FLEX_START, and RESERVATION_BOUND. For STANDARD, resources are provisioned immediately. For SPOT, resources are offered at a discount compared to standard pricing but may be preempted. For FLEX_START, resources are offered at a discount with flexible start times. For RESERVATION_BOUND, the instance is bound to a specific reservation and will only consume capacity from that reservation."
+        },
+        "termination_time": {
+         "type": "string",
+         "optional": true,
+         "description": "Specifies the timestamp, when the instance will be terminated,\nin RFC3339 text format. If specified, the instance termination action\nwill be performed at the termination time."
+        }
+       },
+       "block_types": {
+        "local_ssd_recovery_timeout": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "nanos": {
+            "type": "number",
+            "optional": true,
+            "description": "Span of time that's a fraction of a second at nanosecond\nresolution. Durations less than one second are represented\nwith a 0 seconds field and a positive nanos field. Must\nbe from 0 to 999,999,999 inclusive."
+           },
+           "seconds": {
+            "type": "number",
+            "required": true,
+            "description": "Span of time at a resolution of a second.\nMust be from 0 to 315,576,000,000 inclusive."
+           }
+          }
+         }
+        },
+        "max_run_duration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "nanos": {
+            "type": "number",
+            "optional": true,
+            "description": "Span of time that's a fraction of a second at nanosecond\nresolution. Durations less than one second are represented\nwith a 0 seconds field and a positive nanos field. Must\nbe from 0 to 999,999,999 inclusive."
+           },
+           "seconds": {
+            "type": "number",
+            "required": true,
+            "description": "Span of time at a resolution of a second.\nMust be from 0 to 315,576,000,000 inclusive."
+           }
+          }
+         }
+        },
+        "node_affinities": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "key": {
+            "type": "string",
+            "required": true
+           },
+           "operator": {
+            "type": "string",
+            "required": true
+           },
+           "values": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "required": true
+           }
+          }
+         }
+        },
+        "on_instance_stop_action": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "discard_local_ssd": {
+            "type": "bool",
+            "optional": true,
+            "description": "If true, the contents of any attached Local SSD disks will be discarded."
+           }
+          }
+         }
+        },
+        "preemption_notice_duration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "nanos": {
+            "type": "number",
+            "optional": true,
+            "description": "Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are represented with a 0 seconds field and a positive nanos field. Must be from 0 to 999,999,999 inclusive."
+           },
+           "seconds": {
+            "type": "number",
+            "required": true,
+            "description": "Span of time at a resolution of a second. Must be from 0 to 315,576,000,000 inclusive."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "scratch_disk": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "device_name": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Name with which the attached disk is accessible under /dev/disk/by-id/"
+        },
+        "interface": {
+         "type": "string",
+         "required": true,
+         "description": "The disk interface used for attaching this disk. One of SCSI or NVME."
+        },
+        "size": {
+         "type": "number",
+         "optional": true,
+         "description": "The size of the disk in gigabytes. One of 375 or 3000."
+        }
+       }
+      }
+     },
+     "service_account": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "email": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "The service account e-mail address."
+        },
+        "scopes": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true,
+         "description": "A list of service scopes."
+        }
+       }
+      }
+     },
+     "shielded_instance_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_integrity_monitoring": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether integrity monitoring is enabled for the instance."
+        },
+        "enable_secure_boot": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether secure boot is enabled for the instance."
+        },
+        "enable_vtpm": {
+         "type": "bool",
+         "optional": true,
+         "description": "Whether the instance uses vTPM."
+        }
+       }
+      }
+     },
+     "workload_identity_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "identity": {
+         "type": "string",
+         "optional": true,
+         "description": "Identity SPIFFE id."
+        },
+        "identity_certificate_enabled": {
+         "type": "bool",
+         "optional": true,
+         "description": "Specifies whether identity certificates are enabled."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_address": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "address": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The static external IP address represented by this resource.\nThe IP address must be inside the specified subnetwork,\nif any. Set by the API if undefined."
+     },
+     "address_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The unique numeric identifier for the resource. This identifier is defined by the server."
+     },
+     "address_type": {
+      "type": "string",
+      "optional": true,
+      "description": "The type of address to reserve.\nNote: if you set this argument's value as 'INTERNAL' you need to leave the 'network_tier' argument unset in that resource block. Default value: \"EXTERNAL\" Possible values: [\"INTERNAL\", \"EXTERNAL\"]"
+     },
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_collection": {
+      "type": "string",
+      "optional": true,
+      "description": "Reference to the source of external IPv4/IPv6 addresses, like a PublicDelegatedPrefix(PDP) for BYOIP.\nIf an IPv4 PDP is used, the PDP must support enhanced IPv4 allocations.\nIf an IPv6 PDP is used, the PDP must be in EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.\nUse one of the following formats to specify a PDP when reserving an external IPv4 address using BYOIP.\nFull resource URL, as in:\n  * 'https://www.googleapis.com/compute/v1/projects/{{projectId}}/regions/{{region}}/publicDelegatedPrefixes/{{pdp-name}}'\nPartial URL, as in:\n  * 'projects/{{projectId}}/regions/region/publicDelegatedPrefixes/{{pdp-name}}'\n  * 'regions/{{region}}/publicDelegatedPrefixes/{{pdp-name}}'"
+     },
+     "ip_version": {
+      "type": "string",
+      "optional": true,
+      "description": "The IP Version that will be used by this address. The default value is 'IPV4'. Possible values: [\"IPV4\", \"IPV6\"]"
+     },
+     "ipv6_endpoint_type": {
+      "type": "string",
+      "optional": true,
+      "description": "The endpoint type of this address, which should be VM or NETLB. This is\nused for deciding which type of endpoint this address can be used after\nthe external IPv6 address reservation. Possible values: [\"VM\", \"NETLB\"]"
+     },
+     "label_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The fingerprint used for optimistic locking of this resource.  Used\ninternally during updates."
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Labels to apply to this address.  A list of key->value pairs.\n\n\n**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\nPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource. The name must be 1-63 characters long, and\ncomply with RFC1035. Specifically, the name must be 1-63 characters\nlong and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?'\nwhich means the first character must be a lowercase letter, and all\nfollowing characters must be a dash, lowercase letter, or digit,\nexcept the last character, which cannot be a dash."
+     },
+     "network": {
+      "type": "string",
+      "optional": true,
+      "description": "The URL of the network in which to reserve the address. This field\ncan only be used with INTERNAL type with the VPC_PEERING and\nIPSEC_INTERCONNECT purposes."
+     },
+     "network_tier": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The networking tier used for configuring this address. If this field is not\nspecified, it is assumed to be PREMIUM.\nThis argument should not be used when configuring Internal addresses, because [network tier cannot be set for internal traffic; it's always Premium](https://cloud.google.com/network-tiers/docs/overview). Possible values: [\"PREMIUM\", \"STANDARD\"]"
+     },
+     "prefix_length": {
+      "type": "number",
+      "optional": true,
+      "computed": true,
+      "description": "The prefix length if the resource represents an IP range."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "purpose": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The purpose of this resource, which can be one of the following values.\n\n* GCE_ENDPOINT for addresses that are used by VM instances, alias IP\nranges, load balancers, and similar resources.\n\n* SHARED_LOADBALANCER_VIP for an address that can be used by multiple\ninternal load balancers.\n\n* VPC_PEERING for addresses that are reserved for VPC peer networks.\n\n* IPSEC_INTERCONNECT for addresses created from a private IP range that\nare reserved for a VLAN attachment in an HA VPN over Cloud Interconnect\nconfiguration. These addresses are regional resources.\n\n* PRIVATE_SERVICE_CONNECT for a private network address that is used to\nconfigure Private Service Connect. Only global internal addresses can use\nthis purpose.\n\n* SYSTEM_MANAGED for regional internal IP address that is reserved and\nmanaged internally. It can not be assigned to compute resources such as\nVM and internal load balancer.\n\nThis should only be set when using an Internal address."
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The Region in which the created address should reside.\nIf it is not provided, the provider region is used."
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "subnetwork": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The URL of the subnetwork in which to reserve the address. If an IP\naddress is specified, it must be within the subnetwork's IP range.\nThis field can only be used with INTERNAL type with\nGCE_ENDPOINT/DNS_RESOLVER purposes, or with EXTERNAL type IPv6 addresses\nwhen 'ipv6_endpoint_type' is 'VM' or 'NETLB'."
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource\n and default labels configured on the provider."
+     },
+     "users": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true,
+      "description": "The URLs of the resources that are using this address."
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "google_compute_global_address": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "address": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The IP address or beginning of the address range represented by this\nresource. This can be supplied as an input to reserve a specific\naddress or omitted to allow GCP to choose a valid one for you."
+     },
+     "address_type": {
+      "type": "string",
+      "optional": true,
+      "description": "The type of the address to reserve.\n\n* EXTERNAL indicates public/external single IP address.\n* INTERNAL indicates internal IP ranges belonging to some network. Default value: \"EXTERNAL\" Possible values: [\"EXTERNAL\", \"INTERNAL\"]"
+     },
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_version": {
+      "type": "string",
+      "optional": true,
+      "description": "The IP Version that will be used by this address. The default value is 'IPV4'. Possible values: [\"IPV4\", \"IPV6\"]"
+     },
+     "label_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The fingerprint used for optimistic locking of this resource.  Used\ninternally during updates."
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Labels to apply to this address.  A list of key->value pairs.\n\n\n**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\nPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource. Provided by the client when the resource is\ncreated. The name must be 1-63 characters long, and comply with\nRFC1035.  Specifically, the name must be 1-63 characters long and\nmatch the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means\nthe first character must be a lowercase letter, and all following\ncharacters must be a dash, lowercase letter, or digit, except the last\ncharacter, which cannot be a dash."
+     },
+     "network": {
+      "type": "string",
+      "optional": true,
+      "description": "The URL of the network in which to reserve the IP range. The IP range\nmust be in RFC1918 space. The network cannot be deleted if there are\nany reserved IP ranges referring to it.\n\nThis should only be set when using an Internal address."
+     },
+     "prefix_length": {
+      "type": "number",
+      "optional": true,
+      "computed": true,
+      "description": "The prefix length of the IP range. If not present, it means the\naddress field is a single IP address.\n\nThis field is not applicable to addresses with addressType=INTERNAL\nwhen purpose=PRIVATE_SERVICE_CONNECT"
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "purpose": {
+      "type": "string",
+      "optional": true,
+      "description": "The purpose of the resource. Possible values include:\n\n* VPC_PEERING - for peer networks\n\n* PRIVATE_SERVICE_CONNECT - for ([Beta](../guides/provider_versions.html.markdown)) only) Private Service Connect networks\n\n* PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 - for Global External Passthrough Network Load Balancers\n\n* PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1 - for Global External Passthrough Network Load Balancers"
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource\n and default labels configured on the provider."
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "google_compute_router": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource."
+     },
+     "encrypted_interconnect_router": {
+      "type": "bool",
+      "optional": true,
+      "description": "Indicates if a router is dedicated for use with encrypted VLAN\nattachments (interconnectAttachments)."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource. The name must be 1-63 characters long, and\ncomply with RFC1035. Specifically, the name must be 1-63 characters\nlong and match the regular expression '[a-z]([-a-z0-9]*[a-z0-9])?'\nwhich means the first character must be a lowercase letter, and all\nfollowing characters must be a dash, lowercase letter, or digit,\nexcept the last character, which cannot be a dash."
+     },
+     "ncc_gateway": {
+      "type": "string",
+      "optional": true,
+      "description": "A URI of an NCC Gateway spoke"
+     },
+     "network": {
+      "type": "string",
+      "optional": true,
+      "description": "A reference to the network to which this router belongs."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where the router resides."
+     },
+     "router_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The unique identifier number for the resource. This identifier is defined by the server."
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "bgp": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "advertise_mode": {
+         "type": "string",
+         "optional": true,
+         "description": "User-specified flag to indicate which mode to use for advertisement. Default value: \"DEFAULT\" Possible values: [\"DEFAULT\", \"CUSTOM\"]"
+        },
+        "advertised_groups": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "description": "User-specified list of prefix groups to advertise in custom mode.\nThis field can only be populated if advertiseMode is CUSTOM and\nis advertised to all peers of the router. These groups will be\nadvertised in addition to any specified prefixes. Leave this field\nblank to advertise no custom groups.\n\nThis enum field has the one valid value: ALL_SUBNETS"
+        },
+        "asn": {
+         "type": "number",
+         "required": true,
+         "description": "Local BGP Autonomous System Number (ASN). Must be an RFC6996\nprivate ASN, either 16-bit or 32-bit. The value will be fixed for\nthis router resource. All VPN tunnels that link to this router\nwill have the same local ASN."
+        },
+        "identifier_range": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Explicitly specifies a range of valid BGP Identifiers for this Router.\nIt is provided as a link-local IPv4 range (from 169.254.0.0/16), of\nsize at least /30, even if the BGP sessions are over IPv6. It must\nnot overlap with any IPv4 BGP session ranges. Other vendors commonly\ncall this router ID."
+        },
+        "keepalive_interval": {
+         "type": "number",
+         "optional": true,
+         "description": "The interval in seconds between BGP keepalive messages that are sent\nto the peer. Hold time is three times the interval at which keepalive\nmessages are sent, and the hold time is the maximum number of seconds\nallowed to elapse between successive keepalive messages that BGP\nreceives from a peer.\n\nBGP will use the smaller of either the local hold time value or the\npeer's hold time value as the hold time for the BGP connection\nbetween the two peers. If set, this value must be between 20 and 60.\nThe default is 20."
+        }
+       },
+       "block_types": {
+        "advertised_ip_ranges": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "description": {
+            "type": "string",
+            "optional": true,
+            "description": "User-specified description for the IP range."
+           },
+           "range": {
+            "type": "string",
+            "required": true,
+            "description": "The IP range to advertise. The value must be a\nCIDR-formatted string."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "md5_authentication_keys": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "key": {
+         "type": "string",
+         "required": true,
+         "sensitive": true,
+         "description": "Value of the key used for MD5 authentication."
+        },
+        "name": {
+         "type": "string",
+         "required": true,
+         "description": "Name used to identify the key. Must be unique within a router.\nMust be referenced by exactly one bgpPeer. Must comply with RFC1035."
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "params": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resource_manager_tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "description": "Resource manager tags to be bound to the router. Tag keys and values have the\nsame definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},\nand values are in the format tagValues/456."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_router_nat": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "auto_network_tier": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The network tier to use when automatically reserving NAT IP addresses.\nMust be one of: PREMIUM, STANDARD. If not specified, then the current\nproject-level default tier is used. Possible values: [\"PREMIUM\", \"STANDARD\"]"
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "drain_nat_ips": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "A list of URLs of the IP resources to be drained. These IPs must be\nvalid static external IPs that have been assigned to the NAT."
+     },
+     "enable_dynamic_port_allocation": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Enable Dynamic Port Allocation.\nIf minPortsPerVm is set, minPortsPerVm must be set to a power of two greater than or equal to 32.\nIf minPortsPerVm is not set, a minimum of 32 ports will be allocated to a VM from this NAT config.\nIf maxPortsPerVm is set, maxPortsPerVm must be set to a power of two greater than minPortsPerVm.\nIf maxPortsPerVm is not set, a maximum of 65536 ports will be allocated to a VM from this NAT config.\n\nMutually exclusive with enableEndpointIndependentMapping."
+     },
+     "enable_endpoint_independent_mapping": {
+      "type": "bool",
+      "optional": true,
+      "computed": true,
+      "description": "Enable endpoint independent mapping.\nFor more information see the [official documentation](https://docs.cloud.google.com/nat/docs/public-nat#specs-rfcs)."
+     },
+     "endpoint_types": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "Specifies the endpoint Types supported by the NAT Gateway.\nSupported values include:\n      'ENDPOINT_TYPE_VM', 'ENDPOINT_TYPE_SWG',\n      'ENDPOINT_TYPE_MANAGED_PROXY_LB'."
+     },
+     "icmp_idle_timeout_sec": {
+      "type": "number",
+      "optional": true,
+      "description": "Timeout (in seconds) for ICMP connections. Defaults to 30s if not set."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "initial_nat_ips": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "Self-links of NAT IPs to be used as initial value for creation alongside a RouterNatAddress resource.\nConflicts with natIps and drainNatIps. Only valid if natIpAllocateOption is set to MANUAL_ONLY."
+     },
+     "max_ports_per_vm": {
+      "type": "number",
+      "optional": true,
+      "description": "Maximum number of ports allocated to a VM from this NAT.\nThis field can only be set when enableDynamicPortAllocation is enabled."
+     },
+     "min_ports_per_vm": {
+      "type": "number",
+      "optional": true,
+      "computed": true,
+      "description": "Minimum number of ports allocated to a VM from this NAT. Defaults to 64 for static port allocation and 32 dynamic port allocation if not set."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the NAT service. The name must be 1-63 characters long and\ncomply with RFC1035."
+     },
+     "nat_ip_allocate_option": {
+      "type": "string",
+      "optional": true,
+      "description": "How external IPs should be allocated for this NAT. Valid values are\n'AUTO_ONLY' for only allowing NAT IPs allocated by Google Cloud\nPlatform, or 'MANUAL_ONLY' for only user-allocated NAT IP addresses. Possible values: [\"MANUAL_ONLY\", \"AUTO_ONLY\"]"
+     },
+     "nat_ips": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "Self-links of NAT IPs. Only valid if natIpAllocateOption\nis set to MANUAL_ONLY.\nIf this field is used alongside with a count created list of address resources 'google_compute_address.foobar.*.self_link',\nthe access level resource for the address resource must have a 'lifecycle' block with 'create_before_destroy = true' so\nthe number of resources can be increased/decreased without triggering the 'resourceInUseByAnotherResource' error."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where the router and NAT reside."
+     },
+     "router": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the Cloud Router in which this NAT will be configured."
+     },
+     "source_subnetwork_ip_ranges_to_nat": {
+      "type": "string",
+      "required": true,
+      "description": "How NAT should be configured per Subnetwork.\nIf 'ALL_SUBNETWORKS_ALL_IP_RANGES', all of the\nIP ranges in every Subnetwork are allowed to Nat.\nIf 'ALL_SUBNETWORKS_ALL_PRIMARY_IP_RANGES', all of the primary IP\nranges in every Subnetwork are allowed to Nat.\n'LIST_OF_SUBNETWORKS': A list of Subnetworks are allowed to Nat\n(specified in the field subnetwork below). Note that if this field\ncontains ALL_SUBNETWORKS_ALL_IP_RANGES or\nALL_SUBNETWORKS_ALL_PRIMARY_IP_RANGES, then there should not be any\nother RouterNat section in any Router for this network in this region. Possible values: [\"ALL_SUBNETWORKS_ALL_IP_RANGES\", \"ALL_SUBNETWORKS_ALL_PRIMARY_IP_RANGES\", \"LIST_OF_SUBNETWORKS\"]"
+     },
+     "source_subnetwork_ip_ranges_to_nat64": {
+      "type": "string",
+      "optional": true,
+      "description": "Specify the Nat option for NAT64, which can take one of the following values:\nALL_IPV6_SUBNETWORKS: All of the IP ranges in every Subnetwork are allowed to Nat.\nLIST_OF_IPV6_SUBNETWORKS: A list of Subnetworks are allowed to Nat (specified in the field nat64Subnetwork below).\nNote that if this field contains NAT64_ALL_V6_SUBNETWORKS no other Router.Nat section in this region can also enable NAT64 for any Subnetworks in this network.\nOther Router.Nat sections can still be present to enable NAT44 only. Possible values: [\"ALL_IPV6_SUBNETWORKS\", \"LIST_OF_IPV6_SUBNETWORKS\"]"
+     },
+     "tcp_established_idle_timeout_sec": {
+      "type": "number",
+      "optional": true,
+      "description": "Timeout (in seconds) for TCP established connections.\nDefaults to 1200s if not set."
+     },
+     "tcp_time_wait_timeout_sec": {
+      "type": "number",
+      "optional": true,
+      "description": "Timeout (in seconds) for TCP connections that are in TIME_WAIT state.\nDefaults to 120s if not set."
+     },
+     "tcp_transitory_idle_timeout_sec": {
+      "type": "number",
+      "optional": true,
+      "description": "Timeout (in seconds) for TCP transitory connections.\nDefaults to 30s if not set."
+     },
+     "type": {
+      "type": "string",
+      "optional": true,
+      "description": "Indicates whether this NAT is used for public or private IP translation.\nIf unspecified, it defaults to PUBLIC.\nIf 'PUBLIC' NAT used for public IP translation.\nIf 'PRIVATE' NAT used for private IP translation. Default value: \"PUBLIC\" Possible values: [\"PUBLIC\", \"PRIVATE\"]"
+     },
+     "udp_idle_timeout_sec": {
+      "type": "number",
+      "optional": true,
+      "description": "Timeout (in seconds) for UDP connections. Defaults to 30s if not set."
+     }
+    },
+    "block_types": {
+     "log_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable": {
+         "type": "bool",
+         "required": true,
+         "description": "Indicates whether or not to export logs."
+        },
+        "filter": {
+         "type": "string",
+         "required": true,
+         "description": "Specifies the desired filtering of logs on this NAT. Possible values: [\"ERRORS_ONLY\", \"TRANSLATIONS_ONLY\", \"ALL\"]"
+        }
+       }
+      }
+     },
+     "nat64_subnetwork": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true,
+         "description": "Self-link of the subnetwork resource that will use NAT64"
+        }
+       }
+      }
+     },
+     "rules": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "description": {
+         "type": "string",
+         "optional": true,
+         "description": "An optional description of this rule."
+        },
+        "match": {
+         "type": "string",
+         "required": true,
+         "description": "CEL expression that specifies the match condition that egress traffic from a VM is evaluated against.\nIf it evaluates to true, the corresponding action is enforced.\n\nThe following examples are valid match expressions for public NAT:\n\n\"inIpRange(destination.ip, '1.1.0.0/16') || inIpRange(destination.ip, '2.2.0.0/16')\"\n\n\"destination.ip == '1.1.0.1' || destination.ip == '8.8.8.8'\"\n\nThe following example is a valid match expression for private NAT:\n\n\"nexthop.hub == 'https://networkconnectivity.googleapis.com/v1alpha1/projects/my-project/global/hub/hub-1'\""
+        },
+        "rule_number": {
+         "type": "number",
+         "required": true,
+         "description": "An integer uniquely identifying a rule in the list.\nThe rule number must be a positive value between 0 and 65000, and must be unique among rules within a NAT."
+        }
+       },
+       "block_types": {
+        "action": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "source_nat_active_ips": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "description": "A list of URLs of the IP resources used for this NAT rule.\nThese IP addresses must be valid static external IP addresses assigned to the project.\nThis field is used for public NAT."
+           },
+           "source_nat_active_ranges": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "description": "A list of URLs of the subnetworks used as source ranges for this NAT Rule.\nThese subnetworks must have purpose set to PRIVATE_NAT.\nThis field is used for private NAT."
+           },
+           "source_nat_drain_ips": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "description": "A list of URLs of the IP resources to be drained.\nThese IPs must be valid static external IPs that have been assigned to the NAT.\nThese IPs should be used for updating/patching a NAT rule only.\nThis field is used for public NAT."
+           },
+           "source_nat_drain_ranges": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "description": "A list of URLs of subnetworks representing source ranges to be drained.\nThis is only supported on patch/update, and these subnetworks must have previously been used as active ranges in this NAT Rule.\nThis field is used for private NAT."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "subnetwork": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true,
+         "description": "Self-link of subnetwork to NAT"
+        },
+        "secondary_ip_range_names": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "description": "List of the secondary ranges of the subnetwork that are allowed\nto use NAT. This can be populated only if\n'LIST_OF_SECONDARY_IP_RANGES' is one of the values in\nsourceIpRangesToNat"
+        },
+        "source_ip_ranges_to_nat": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true,
+         "description": "List of options for which source IPs in the subnetwork\nshould have NAT enabled. Supported values include:\n'ALL_IP_RANGES', 'LIST_OF_SECONDARY_IP_RANGES',\n'PRIMARY_IP_RANGE'."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_forwarding_rule": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "all_ports": {
+      "type": "bool",
+      "optional": true,
+      "description": "The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.\nOnly packets addressed to ports in the specified range will be forwarded\nto the backends configured with this forwarding rule.\n\nThe 'allPorts' field has the following limitations:\n* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, SCTP, or\nL3_DEFAULT.\n* It's applicable only to the following products: internal passthrough\nNetwork Load Balancers, backend service-based external passthrough Network\nLoad Balancers, and internal and external protocol forwarding.\n* Set this field to true to allow packets addressed to any port or packets\nlacking destination port information (for example, UDP fragments after the\nfirst fragment) to be forwarded to the backends configured with this\nforwarding rule. The L3_DEFAULT protocol requires 'allPorts' be set to\ntrue."
+     },
+     "allow_global_access": {
+      "type": "bool",
+      "optional": true,
+      "description": "This field is used along with the 'backend_service' field for\ninternal load balancing or with the 'target' field for internal\nTargetInstance.\n\nIf the field is set to 'TRUE', clients can access ILB from all\nregions.\n\nOtherwise only allows access from clients in the same region as the\ninternal load balancer."
+     },
+     "allow_psc_global_access": {
+      "type": "bool",
+      "optional": true,
+      "description": "This is used in PSC consumer ForwardingRule to control whether the PSC endpoint can be accessed from another region."
+     },
+     "backend_service": {
+      "type": "string",
+      "optional": true,
+      "description": "Identifies the backend service to which the forwarding rule sends traffic.\n\nRequired for Internal TCP/UDP Load Balancing and Network Load Balancing;\nmust be omitted for all other load balancer types."
+     },
+     "base_forwarding_rule": {
+      "type": "string",
+      "computed": true,
+      "description": "[Output Only] The URL for the corresponding base Forwarding Rule. By base Forwarding Rule, we mean the Forwarding Rule that has the same IP address, protocol, and port settings with the current Forwarding Rule, but without sourceIPRanges specified. Always empty if the current Forwarding Rule does not have sourceIPRanges specified."
+     },
+     "creation_timestamp": {
+      "type": "string",
+      "computed": true,
+      "description": "Creation timestamp in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource. Provide this property when\nyou create the resource."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "forwarding_rule_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The unique identifier number for the resource. This identifier is defined by the server."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_address": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "IP address for which this forwarding rule accepts traffic. When a client\nsends traffic to this IP address, the forwarding rule directs the traffic\nto the referenced 'target' or 'backendService'.\n\nWhile creating a forwarding rule, specifying an 'IPAddress' is\nrequired under the following circumstances:\n\n* When the 'target' is set to 'targetGrpcProxy' and\n'validateForProxyless' is set to 'true', the\n'IPAddress' should be set to '0.0.0.0'.\n* When the 'target' is a Private Service Connect Google APIs\nbundle, you must specify an 'IPAddress'.\n\nOtherwise, you can optionally specify an IP address that references an\nexisting static (reserved) IP address resource. When omitted, Google Cloud\nassigns an ephemeral IP address.\n\nUse one of the following formats to specify an IP address while creating a\nforwarding rule:\n\n* IP address number, as in '100.1.2.3'\n* IPv6 address range, as in '2600:1234::/96'\n* Full resource URL, as in\n'https://www.googleapis.com/compute/v1/projects/project_id/regions/region/addresses/address-name'\n* Partial URL or by name, as in:\n  * 'projects/project_id/regions/region/addresses/address-name'\n  * 'regions/region/addresses/address-name'\n  * 'global/addresses/address-name'\n  * 'address-name'\n\nThe forwarding rule's 'target' or 'backendService',\nand in most cases, also the 'loadBalancingScheme', determine the\ntype of IP address that you can use. For detailed information, see\n[IP address\nspecifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).\n\nWhen reading an 'IPAddress', the API always returns the IP\naddress number."
+     },
+     "ip_collection": {
+      "type": "string",
+      "optional": true,
+      "description": "Resource reference of a PublicDelegatedPrefix. The PDP must be a sub-PDP\nin EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.\nUse one of the following formats to specify a sub-PDP when creating an\nIPv6 NetLB forwarding rule using BYOIP:\nFull resource URL, as in:\n  * 'https://www.googleapis.com/compute/v1/projects/{{projectId}}/regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'\nPartial URL, as in:\n  * 'projects/{{projectId}}/regions/region/publicDelegatedPrefixes/{{sub-pdp-name}}'\n  * 'regions/{{region}}/publicDelegatedPrefixes/{{sub-pdp-name}}'"
+     },
+     "ip_protocol": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The IP protocol to which this rule applies.\n\nFor protocol forwarding, valid\noptions are 'TCP', 'UDP', 'ESP',\n'AH', 'SCTP', 'ICMP' and\n'L3_DEFAULT'.\n\nThe valid IP protocols are different for different load balancing products\nas described in [Load balancing\nfeatures](https://cloud.google.com/load-balancing/docs/features#protocols_from_the_load_balancer_to_the_backends).\n\nA Forwarding Rule with protocol L3_DEFAULT can attach with target instance or\nbackend service with UNSPECIFIED protocol.\nA forwarding rule with \"L3_DEFAULT\" IPProtocal cannot be attached to a backend service with TCP or UDP. Possible values: [\"TCP\", \"UDP\", \"ESP\", \"AH\", \"SCTP\", \"ICMP\", \"L3_DEFAULT\"]"
+     },
+     "ip_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The IP address version that will be used by this forwarding rule.\nValid options are IPV4 and IPV6.\n\nIf not set, the IPv4 address will be used by default. Possible values: [\"IPV4\", \"IPV6\"]"
+     },
+     "is_mirroring_collector": {
+      "type": "bool",
+      "optional": true,
+      "description": "Indicates whether or not this load balancer can be used as a collector for\npacket mirroring. To prevent mirroring loops, instances behind this\nload balancer will not have their traffic mirrored even if a\n'PacketMirroring' rule applies to them.\n\nThis can only be set to true for load balancers that have their\n'loadBalancingScheme' set to 'INTERNAL'."
+     },
+     "label_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The fingerprint used for optimistic locking of this resource.  Used\ninternally during updates."
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Labels to apply to this forwarding rule.  A list of key->value pairs.\n\n\n**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\nPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "load_balancing_scheme": {
+      "type": "string",
+      "optional": true,
+      "description": "Specifies the forwarding rule type.\n\nNote that an empty string value ('\"\"') is also supported for some use\ncases, for example PSC (private service connection) regional forwarding\nrules.\n\nFor more information about forwarding rules, refer to\n[Forwarding rule concepts](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts). Default value: \"EXTERNAL\" Possible values: [\"EXTERNAL\", \"EXTERNAL_MANAGED\", \"INTERNAL\", \"INTERNAL_MANAGED\"]"
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource; provided by the client when the resource is created.\nThe name must be 1-63 characters long, and comply with\n[RFC1035](https://www.ietf.org/rfc/rfc1035.txt).\n\nSpecifically, the name must be 1-63 characters long and match the regular\nexpression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the first\ncharacter must be a lowercase letter, and all following characters must\nbe a dash, lowercase letter, or digit, except the last character, which\ncannot be a dash.\n\nFor Private Service Connect forwarding rules that forward traffic to Google\nAPIs, the forwarding rule name must be a 1-20 characters string with\nlowercase letters and numbers and must start with a letter."
+     },
+     "network": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This field is not used for global external load balancing.\n\nFor Internal TCP/UDP Load Balancing and Regional External Load Balancing ('EXTERNAL_MANAGED'),\nthis field identifies the network that the load balanced IP should belong to\nfor this Forwarding Rule.\nIf the subnetwork is specified, the network of the subnetwork will be used.\nIf neither subnetwork nor this field is specified, the default network will\nbe used.\n\nFor Private Service Connect forwarding rules that forward traffic to Google\nAPIs, a network must be provided."
+     },
+     "network_tier": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This signifies the networking tier used for configuring\nthis load balancer and can only take the following values:\n'PREMIUM', 'STANDARD'.\n\nFor regional ForwardingRule, the valid values are 'PREMIUM' and\n'STANDARD'. For GlobalForwardingRule, the valid value is\n'PREMIUM'.\n\nIf this field is not specified, it is assumed to be 'PREMIUM'.\nIf 'IPAddress' is specified, this value must be equal to the\nnetworkTier of the Address. Possible values: [\"PREMIUM\", \"STANDARD\"]"
+     },
+     "no_automate_dns_zone": {
+      "type": "bool",
+      "optional": true,
+      "description": "This is used in PSC consumer ForwardingRule to control whether it should try to auto-generate a DNS zone or not. Non-PSC forwarding rules do not use this field."
+     },
+     "port_range": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.\nOnly packets addressed to ports in the specified range will be forwarded\nto the backends configured with this forwarding rule.\n\nThe 'portRange' field has the following limitations:\n* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, or SCTP,\nand\n* It's applicable only to the following products: external passthrough\nNetwork Load Balancers, internal and external proxy Network Load\nBalancers, internal and external Application Load Balancers, external\nprotocol forwarding, and Classic VPN.\n* Some products have restrictions on what ports can be used. See\n[port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#port_specifications)\nfor details.\n\nFor external forwarding rules, two or more forwarding rules cannot use the\nsame '[IPAddress, IPProtocol]' pair, and cannot have overlapping\n'portRange's.\n\nFor internal forwarding rules within the same VPC network, two or more\nforwarding rules cannot use the same '[IPAddress, IPProtocol]' pair, and\ncannot have overlapping 'portRange's.\n\n@pattern: \\d+(?:-\\d+)?"
+     },
+     "ports": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "description": "The 'ports', 'portRange', and 'allPorts' fields are mutually exclusive.\nOnly packets addressed to ports in the specified range will be forwarded\nto the backends configured with this forwarding rule.\n\nThe 'ports' field has the following limitations:\n* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, or SCTP,\nand\n* It's applicable only to the following products: internal passthrough\nNetwork Load Balancers, backend service-based external passthrough Network\nLoad Balancers, and internal protocol forwarding.\n* You can specify a list of up to five ports by number, separated by\ncommas. The ports can be contiguous or discontiguous.\n\nFor external forwarding rules, two or more forwarding rules cannot use the\nsame '[IPAddress, IPProtocol]' pair if they share at least one port\nnumber.\n\nFor internal forwarding rules within the same VPC network, two or more\nforwarding rules cannot use the same '[IPAddress, IPProtocol]' pair if\nthey share at least one port number.\n\n@pattern: \\d+(?:-\\d+)?"
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "psc_connection_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The PSC connection id of the PSC Forwarding Rule."
+     },
+     "psc_connection_status": {
+      "type": "string",
+      "computed": true,
+      "description": "The PSC connection status of the PSC Forwarding Rule. Possible values: 'STATUS_UNSPECIFIED', 'PENDING', 'ACCEPTED', 'REJECTED', 'CLOSED'"
+     },
+     "recreate_closed_psc": {
+      "type": "bool",
+      "optional": true,
+      "description": "This is used in PSC consumer ForwardingRule to make terraform recreate the ForwardingRule when the status is closed"
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "A reference to the region where the regional forwarding rule resides.\n\nThis field is not applicable to global forwarding rules."
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "service_label": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional prefix to the service name for this Forwarding Rule.\nIf specified, will be the first label of the fully qualified service\nname.\n\nThe label must be 1-63 characters long, and comply with RFC1035.\nSpecifically, the label must be 1-63 characters long and match the\nregular expression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the first\ncharacter must be a lowercase letter, and all following characters\nmust be a dash, lowercase letter, or digit, except the last\ncharacter, which cannot be a dash.\n\nThis field is only used for INTERNAL load balancing."
+     },
+     "service_name": {
+      "type": "string",
+      "computed": true,
+      "description": "The internal fully qualified service name for this Forwarding Rule.\n\nThis field is only used for INTERNAL load balancing."
+     },
+     "source_ip_ranges": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "description": "If not empty, this Forwarding Rule will only forward the traffic when the source IP address matches one of the IP addresses or CIDR ranges set here. Note that a Forwarding Rule can only have up to 64 source IP ranges, and this field can only be used with a regional Forwarding Rule whose scheme is EXTERNAL. Each sourceIpRange entry should be either an IP address (for example, 1.2.3.4) or a CIDR range (for example, 1.2.3.0/24)."
+     },
+     "subnetwork": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This field identifies the subnetwork that the load balanced IP should\nbelong to for this Forwarding Rule, used in internal load balancing,\nnetwork load balancing with IPv6, and regional external ('EXTERNAL_MANAGED')\nload balancing with IPv6.\n\nIf the network specified is in auto subnet mode, this field is optional.\nHowever, a subnetwork must be specified if the network is in custom subnet\nmode or when creating external forwarding rule with IPv6."
+     },
+     "target": {
+      "type": "string",
+      "optional": true,
+      "description": "The URL of the target resource to receive the matched traffic.  For\nregional forwarding rules, this target must be in the same region as the\nforwarding rule. For global forwarding rules, this target must be a global\nload balancing resource.\n\nThe forwarded traffic must be of a type appropriate to the target object.\n*  For load balancers, see the \"Target\" column in [Port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).\n\nFor Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment."
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource\n and default labels configured on the provider."
+     }
+    },
+    "block_types": {
+     "service_directory_registrations": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "namespace": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Service Directory namespace to register the forwarding rule under."
+        },
+        "service": {
+         "type": "string",
+         "optional": true,
+         "description": "Service Directory service to register the forwarding rule under."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_compute_global_forwarding_rule": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "backend_service": {
+      "type": "string",
+      "optional": true,
+      "description": "Identifies the backend service to which the forwarding rule sends traffic.\n\nRequired for Global External Passthrough Network Load Balancing;\nmust be omitted for all other load balancer types."
+     },
+     "base_forwarding_rule": {
+      "type": "string",
+      "computed": true,
+      "description": "[Output Only] The URL for the corresponding base Forwarding Rule. By base Forwarding Rule, we mean the Forwarding Rule that has the same IP address, protocol, and port settings with the current Forwarding Rule, but without sourceIPRanges specified. Always empty if the current Forwarding Rule does not have sourceIPRanges specified."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "An optional description of this resource. Provide this property when\nyou create the resource."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "external_managed_backend_bucket_migration_state": {
+      "type": "string",
+      "optional": true,
+      "description": "Specifies the canary migration state for the backend buckets attached to this forwarding rule.\nPossible values are PREPARE, TEST_BY_PERCENTAGE, and TEST_ALL_TRAFFIC.\n\nTo begin the migration from EXTERNAL to EXTERNAL_MANAGED, the state must be changed to\nPREPARE. The state must be changed to TEST_ALL_TRAFFIC before the loadBalancingScheme can be\nchanged to EXTERNAL_MANAGED. Optionally, the TEST_BY_PERCENTAGE state can be used to migrate\ntraffic to backend buckets attached to this forwarding rule by percentage using\nexternalManagedBackendBucketMigrationTestingPercentage.\n\nRolling back a migration requires the states to be set in reverse order. So changing the\nscheme from EXTERNAL_MANAGED to EXTERNAL requires the state to be set to TEST_ALL_TRAFFIC at\nthe same time. Optionally, the TEST_BY_PERCENTAGE state can be used to migrate some traffic\nback to EXTERNAL or PREPARE can be used to migrate all traffic back to EXTERNAL. Possible values: [\"PREPARE\", \"TEST_BY_PERCENTAGE\", \"TEST_ALL_TRAFFIC\"]"
+     },
+     "external_managed_backend_bucket_migration_testing_percentage": {
+      "type": "number",
+      "optional": true,
+      "description": "Determines the fraction of requests to backend buckets that should be processed by the Global\nexternal Application Load Balancer.\n\nThe value of this field must be in the range [0, 100].\n\nThis value can only be set if the loadBalancingScheme in the forwarding rule is set to\nEXTERNAL (when using the Classic ALB) and the migration state is TEST_BY_PERCENTAGE."
+     },
+     "forwarding_rule_id": {
+      "type": "number",
+      "computed": true,
+      "description": "The unique identifier number for the resource. This identifier is defined by the server."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_address": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "IP address for which this forwarding rule accepts traffic. When a client\nsends traffic to this IP address, the forwarding rule directs the traffic\nto the referenced 'target'.\n\nWhile creating a forwarding rule, specifying an 'IPAddress' is\nrequired under the following circumstances:\n\n* When the 'target' is set to 'targetGrpcProxy' and\n'validateForProxyless' is set to 'true', the\n'IPAddress' should be set to '0.0.0.0'.\n* When the 'target' is a Private Service Connect Google APIs\nbundle, you must specify an 'IPAddress'.\n\nOtherwise, you can optionally specify an IP address that references an\nexisting static (reserved) IP address resource. When omitted, Google Cloud\nassigns an ephemeral IP address.\n\nUse one of the following formats to specify an IP address while creating a\nforwarding rule:\n\n* IP address number, as in '100.1.2.3'\n* IPv6 address range, as in '2600:1234::/96'\n* Full resource URL, as in\n'https://www.googleapis.com/compute/v1/projects/project_id/regions/region/addresses/address-name'\n* Partial URL or by name, as in:\n  * 'projects/project_id/regions/region/addresses/address-name'\n  * 'regions/region/addresses/address-name'\n  * 'global/addresses/address-name'\n  * 'address-name'\n\nThe forwarding rule's 'target',\nand in most cases, also the 'loadBalancingScheme', determine the\ntype of IP address that you can use. For detailed information, see\n[IP address\nspecifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).\n\nWhen reading an 'IPAddress', the API always returns the IP\naddress number."
+     },
+     "ip_addresses": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "computed": true,
+      "description": "IP addresses for which this forwarding rule accepts traffic, ordered by\nAvailability Group 0 followed by Availability Group 1. Specify literal\nIP addresses (for example, 'google_compute_global_address.example.address')."
+     },
+     "ip_protocol": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The IP protocol to which this rule applies.\n\nFor protocol forwarding, valid\noptions are 'TCP', 'UDP', 'ESP',\n'AH', 'SCTP', 'ICMP' and\n'L3_DEFAULT'.\n\nThe valid IP protocols are different for different load balancing products\nas described in [Load balancing\nfeatures](https://cloud.google.com/load-balancing/docs/features#protocols_from_the_load_balancer_to_the_backends). Possible values: [\"TCP\", \"UDP\", \"ESP\", \"AH\", \"SCTP\", \"ICMP\"]"
+     },
+     "ip_version": {
+      "type": "string",
+      "optional": true,
+      "description": "The IP Version that will be used by this global forwarding rule. Possible values: [\"IPV4\", \"IPV6\"]"
+     },
+     "label_fingerprint": {
+      "type": "string",
+      "computed": true,
+      "description": "The fingerprint used for optimistic locking of this resource.  Used\ninternally during updates."
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "Labels to apply to this forwarding rule.  A list of key->value pairs.\n\n\n**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\nPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "load_balancing_scheme": {
+      "type": "string",
+      "optional": true,
+      "description": "Specifies the forwarding rule type.\n\nFor more information about forwarding rules, refer to\n[Forwarding rule concepts](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts). Default value: \"EXTERNAL_MANAGED\" Possible values: [\"EXTERNAL\", \"EXTERNAL_MANAGED\", \"INTERNAL_MANAGED\", \"INTERNAL_SELF_MANAGED\", \"EXTERNAL_PASSTHROUGH\"]"
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the resource; provided by the client when the resource is created.\nThe name must be 1-63 characters long, and comply with\n[RFC1035](https://www.ietf.org/rfc/rfc1035.txt).\n\nSpecifically, the name must be 1-63 characters long and match the regular\nexpression '[a-z]([-a-z0-9]*[a-z0-9])?' which means the first\ncharacter must be a lowercase letter, and all following characters must\nbe a dash, lowercase letter, or digit, except the last character, which\ncannot be a dash.\n\nFor Private Service Connect forwarding rules that forward traffic to Google\nAPIs, the forwarding rule name must be a 1-20 characters string with\nlowercase letters and numbers and must start with a letter."
+     },
+     "network": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This field is not used for external load balancing.\n\nFor Internal TCP/UDP Load Balancing, this field identifies the network that\nthe load balanced IP should belong to for this Forwarding Rule.\nIf the subnetwork is specified, the network of the subnetwork will be used.\nIf neither subnetwork nor this field is specified, the default network will\nbe used.\n\nFor Private Service Connect forwarding rules that forward traffic to Google\nAPIs, a network must be provided."
+     },
+     "network_tier": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This signifies the networking tier used for configuring\nthis load balancer and can only take the following values:\n'PREMIUM', 'STANDARD'.\n\nFor regional ForwardingRule, the valid values are 'PREMIUM' and\n'STANDARD'. For GlobalForwardingRule, the valid value is\n'PREMIUM'.\n\nIf this field is not specified, it is assumed to be 'PREMIUM'.\nIf 'IPAddress' is specified, this value must be equal to the\nnetworkTier of the Address. Possible values: [\"PREMIUM\", \"STANDARD\"]"
+     },
+     "no_automate_dns_zone": {
+      "type": "bool",
+      "optional": true,
+      "description": "This is used in PSC consumer ForwardingRule to control whether it should try to auto-generate a DNS zone or not. Non-PSC forwarding rules do not use this field."
+     },
+     "port_range": {
+      "type": "string",
+      "optional": true,
+      "description": "The 'portRange' field has the following limitations:\n* It requires that the forwarding rule 'IPProtocol' be TCP, UDP, or SCTP,\nand\n* It's applicable only to the following products: external passthrough\nNetwork Load Balancers, internal and external proxy Network Load\nBalancers, internal and external Application Load Balancers, external\nprotocol forwarding, and Classic VPN.\n* Some products have restrictions on what ports can be used. See\n[port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#port_specifications)\nfor details.\n\nFor external forwarding rules, two or more forwarding rules cannot use the\nsame '[IPAddress, IPProtocol]' pair, and cannot have overlapping\n'portRange's.\n\nFor internal forwarding rules within the same VPC network, two or more\nforwarding rules cannot use the same '[IPAddress, IPProtocol]' pair, and\ncannot have overlapping 'portRange's.\n\n@pattern: \\d+(?:-\\d+)?"
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "psc_connection_id": {
+      "type": "string",
+      "computed": true,
+      "description": "The PSC connection id of the PSC Forwarding Rule."
+     },
+     "psc_connection_status": {
+      "type": "string",
+      "computed": true,
+      "description": "The PSC connection status of the PSC Forwarding Rule. Possible values: 'STATUS_UNSPECIFIED', 'PENDING', 'ACCEPTED', 'REJECTED', 'CLOSED'"
+     },
+     "self_link": {
+      "type": "string",
+      "computed": true
+     },
+     "source_ip_ranges": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "description": "If not empty, this Forwarding Rule will only forward the traffic when the source IP address matches one of the IP addresses or CIDR ranges set here. Note that a Forwarding Rule can only have up to 64 source IP ranges, and this field can only be used with a regional Forwarding Rule whose scheme is EXTERNAL. Each sourceIpRange entry should be either an IP address (for example, 1.2.3.4) or a CIDR range (for example, 1.2.3.0/24)."
+     },
+     "subnetwork": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "This field identifies the subnetwork that the load balanced IP should\nbelong to for this Forwarding Rule, used in internal load balancing and\nnetwork load balancing with IPv6.\n\nIf the network specified is in auto subnet mode, this field is optional.\nHowever, a subnetwork must be specified if the network is in custom subnet\nmode or when creating external forwarding rule with IPv6."
+     },
+     "target": {
+      "type": "string",
+      "optional": true,
+      "description": "The URL of the target resource to receive the matched traffic.  For\nregional forwarding rules, this target must be in the same region as the\nforwarding rule. For global forwarding rules, this target must be a global\nload balancing resource.\n\nThe forwarded traffic must be of a type appropriate to the target object.\n*  For load balancers, see the \"Target\" column in [Port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).\n*  For Private Service Connect forwarding rules that forward traffic to Google APIs, provide the name of a supported Google API bundle:\n  *  'vpc-sc' - [ APIs that support VPC Service Controls](https://cloud.google.com/vpc-service-controls/docs/supported-products).\n  *  'all-apis' - [All supported Google APIs](https://cloud.google.com/vpc/docs/private-service-connect#supported-apis).\n\nFor Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment."
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource\n and default labels configured on the provider."
+     }
+    },
+    "block_types": {
+     "metadata_filters": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "filter_match_criteria": {
+         "type": "string",
+         "required": true,
+         "description": "Specifies how individual filterLabel matches within the list of\nfilterLabels contribute towards the overall metadataFilter match.\n\nMATCH_ANY - At least one of the filterLabels must have a matching\nlabel in the provided metadata.\nMATCH_ALL - All filterLabels must have matching labels in the\nprovided metadata. Possible values: [\"MATCH_ANY\", \"MATCH_ALL\"]"
+        }
+       },
+       "block_types": {
+        "filter_labels": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 64,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "required": true,
+            "description": "Name of the metadata label. The length must be between\n1 and 1024 characters, inclusive."
+           },
+           "value": {
+            "type": "string",
+            "required": true,
+            "description": "The value that the label must match. The value has a maximum\nlength of 1024 characters."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "service_directory_registrations": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "namespace": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Service Directory namespace to register the forwarding rule under."
+        },
+        "service_directory_region": {
+         "type": "string",
+         "optional": true,
+         "description": "[Optional] Service Directory region to register this global forwarding rule under.\nDefault to \"us-central1\". Only used for PSC for Google APIs. All PSC for\nGoogle APIs Forwarding Rules on the same network should use the same Service\nDirectory region."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_dns_managed_zone": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "creation_time": {
+      "type": "string",
+      "computed": true,
+      "description": "The time that this resource was created on the server.\nThis is in RFC3339 text format."
+     },
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "description": "A textual description field. Defaults to 'Managed by Terraform'."
+     },
+     "dns_name": {
+      "type": "string",
+      "required": true,
+      "description": "The DNS name of this managed zone, for instance \"example.com.\"."
+     },
+     "effective_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "All of labels (key/value pairs) present on the resource in GCP, including the labels configured through Terraform, other clients and services."
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true,
+      "description": "Set this true to delete all records in the zone."
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "description": "A set of key/value label pairs to assign to this ManagedZone.\n\n\n**Note**: This field is non-authoritative, and will only manage the labels present in your configuration.\nPlease refer to the field 'effective_labels' for all of the labels present on the resource."
+     },
+     "managed_zone_id": {
+      "type": "number",
+      "computed": true,
+      "description": "Unique identifier for the resource; defined by the server."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "User assigned name for this resource.\nMust be unique within the project."
+     },
+     "name_servers": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true,
+      "description": "Delegate your managed_zone to these virtual name servers;\ndefined by the server"
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "terraform_labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "computed": true,
+      "description": "The combination of labels configured directly on the resource\n and default labels configured on the provider."
+     },
+     "visibility": {
+      "type": "string",
+      "optional": true,
+      "description": "The zone's visibility: public zones are exposed to the Internet,\nwhile private zones are visible only to Virtual Private Cloud resources. Default value: \"public\" Possible values: [\"private\", \"public\"]"
+     }
+    },
+    "block_types": {
+     "cloud_logging_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_logging": {
+         "type": "bool",
+         "required": true,
+         "description": "If set, enable query logging for this ManagedZone. False by default, making logging opt-in."
+        }
+       }
+      }
+     },
+     "dnssec_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "kind": {
+         "type": "string",
+         "optional": true,
+         "description": "Identifies what kind of resource this is"
+        },
+        "non_existence": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "description": "Specifies the mechanism used to provide authenticated denial-of-existence responses.\nnon_existence can only be updated when the state is 'off'. Possible values: [\"nsec\", \"nsec3\"]"
+        },
+        "state": {
+         "type": "string",
+         "optional": true,
+         "description": "Specifies whether DNSSEC is enabled, and what mode it is in Possible values: [\"off\", \"on\", \"transfer\"]"
+        }
+       },
+       "block_types": {
+        "default_key_specs": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "algorithm": {
+            "type": "string",
+            "optional": true,
+            "description": "String mnemonic specifying the DNSSEC algorithm of this key Possible values: [\"ecdsap256sha256\", \"ecdsap384sha384\", \"rsasha1\", \"rsasha256\", \"rsasha512\"]"
+           },
+           "key_length": {
+            "type": "number",
+            "optional": true,
+            "description": "Length of the keys in bits"
+           },
+           "key_type": {
+            "type": "string",
+            "optional": true,
+            "description": "Specifies whether this is a key signing key (KSK) or a zone\nsigning key (ZSK). Key signing keys have the Secure Entry\nPoint flag set and, when active, will only be used to sign\nresource record sets of type DNSKEY. Zone signing keys do\nnot have the Secure Entry Point flag set and will be used\nto sign all other types of resource record sets. Possible values: [\"keySigning\", \"zoneSigning\"]"
+           },
+           "kind": {
+            "type": "string",
+            "optional": true,
+            "description": "Identifies what kind of resource this is"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "forwarding_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "outbound_endpoints": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "required": true,
+            "description": "Specified as a resource path including project and region.\nThis should be formatted like\n'projects/{project}/locations/{location}/outboundEndpoints/{endpoint}'"
+           }
+          }
+         }
+        },
+        "target_name_servers": {
+         "nesting_mode": "set",
+         "min_items": 1,
+         "block": {
+          "attributes": {
+           "domain_name": {
+            "type": "string",
+            "optional": true,
+            "description": "Fully qualified domain name for the forwarding target."
+           },
+           "forwarding_path": {
+            "type": "string",
+            "optional": true,
+            "description": "Forwarding path for this TargetNameServer. If unset or 'default'\nCloud DNS will make forwarding decision based on address ranges,\ni.e. RFC1918 addresses go to the VPC, Non-RFC1918 addresses go\nto the Internet. When set to 'private', Cloud DNS will always\nsend queries through VPC for this target. Possible values: [\"default\", \"private\"]"
+           },
+           "ipv4_address": {
+            "type": "string",
+            "optional": true,
+            "description": "IPv4 address of a target name server.\nDoes not accept both fields (ipv4 & ipv6) being populated."
+           },
+           "ipv6_address": {
+            "type": "string",
+            "optional": true,
+            "description": "IPv6 address of a target name server.\nDoes not accept both fields (ipv4 & ipv6) being populated."
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "peering_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "target_network": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "network_url": {
+            "type": "string",
+            "required": true,
+            "description": "The id or fully qualified URL of the VPC network to forward queries to.\nThis should be formatted like 'projects/{project}/global/networks/{network}' or\n'https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}'"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "private_visibility_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "gke_clusters": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "gke_cluster_name": {
+            "type": "string",
+            "required": true,
+            "description": "The resource name of the cluster to bind this ManagedZone to.\nThis should be specified in the format like\n'projects/*/locations/*/clusters/*'"
+           }
+          }
+         }
+        },
+        "networks": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "network_url": {
+            "type": "string",
+            "required": true,
+            "description": "The id or fully qualified URL of the VPC network to bind to.\nThis should be formatted like 'projects/{project}/global/networks/{network}' or\n'https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}'"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "google_dns_record_set": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "deletion_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Whether Terraform will be prevented from destroying the instance. Defaults to \"DELETE\".\nWhen a 'terraform destroy' or 'terraform apply' would delete the instance,\nthe command will fail if this field is set to \"PREVENT\" in Terraform state.\nWhen set to \"ABANDON\", the command will remove the resource from Terraform\nmanagement without updating or deleting the resource in the API.\nWhen set to \"DELETE\", deleting the resource is allowed.\n"
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "managed_zone": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the zone in which this record set will reside."
+     },
+     "name": {
+      "type": "string",
+      "required": true,
+      "description": "The DNS name this record set will apply to."
+     },
+     "project": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "The ID of the project in which the resource belongs. If it is not provided, the provider project is used."
+     },
+     "rrdatas": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "description": "The string data for the records in this record set whose meaning depends on the DNS type. For TXT record, if the string data contains spaces, add surrounding \\\" if you don't want your string to get split on spaces. To specify a single record value longer than 255 characters such as a TXT record for DKIM, add \\\"\\\" inside the Terraform configuration string (e.g. \"first255characters\\\"\\\"morecharacters\")."
+     },
+     "ttl": {
+      "type": "number",
+      "optional": true,
+      "description": "The time-to-live of this record set (seconds)."
+     },
+     "type": {
+      "type": "string",
+      "required": true,
+      "description": "The DNS record set type."
+     }
+    },
+    "block_types": {
+     "routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_geo_fencing": {
+         "type": "bool",
+         "optional": true,
+         "description": "Specifies whether to enable fencing for geo queries."
+        },
+        "health_check": {
+         "type": "string",
+         "optional": true,
+         "description": "Specifies the health check."
+        }
+       },
+       "block_types": {
+        "geo": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "location": {
+            "type": "string",
+            "required": true,
+            "description": "The location name defined in Google Cloud."
+           },
+           "rrdatas": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true
+           }
+          },
+          "block_types": {
+           "health_checked_targets": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "external_endpoints": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "optional": true,
+               "description": "The Internet IP addresses to be health checked."
+              }
+             },
+             "block_types": {
+              "internal_load_balancers": {
+               "nesting_mode": "list",
+               "block": {
+                "attributes": {
+                 "ip_address": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The frontend IP address of the load balancer."
+                 },
+                 "ip_protocol": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured IP protocol of the load balancer. This value is case-sensitive. Possible values: [\"tcp\", \"udp\"]"
+                 },
+                 "load_balancer_type": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The type of load balancer. This value is case-sensitive. Possible values: [\"regionalL4ilb\", \"regionalL7ilb\", \"globalL7ilb\"]"
+                 },
+                 "network_url": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The fully qualified url of the network in which the load balancer belongs. This should be formatted like `https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}`."
+                 },
+                 "port": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured port of the load balancer."
+                 },
+                 "project": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The ID of the project in which the load balancer belongs."
+                 },
+                 "region": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The region of the load balancer. Only needed for regional load balancers."
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "primary_backup": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enable_geo_fencing_for_backups": {
+            "type": "bool",
+            "optional": true,
+            "description": "Specifies whether to enable fencing for backup geo queries."
+           },
+           "trickle_ratio": {
+            "type": "number",
+            "optional": true,
+            "description": "Specifies the percentage of traffic to send to the backup targets even when the primary targets are healthy."
+           }
+          },
+          "block_types": {
+           "backup_geo": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "block": {
+             "attributes": {
+              "location": {
+               "type": "string",
+               "required": true,
+               "description": "The location name defined in Google Cloud."
+              },
+              "rrdatas": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "optional": true
+              }
+             },
+             "block_types": {
+              "health_checked_targets": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "external_endpoints": {
+                  "type": [
+                   "list",
+                   "string"
+                  ],
+                  "optional": true,
+                  "description": "The Internet IP addresses to be health checked."
+                 }
+                },
+                "block_types": {
+                 "internal_load_balancers": {
+                  "nesting_mode": "list",
+                  "block": {
+                   "attributes": {
+                    "ip_address": {
+                     "type": "string",
+                     "required": true,
+                     "description": "The frontend IP address of the load balancer."
+                    },
+                    "ip_protocol": {
+                     "type": "string",
+                     "required": true,
+                     "description": "The configured IP protocol of the load balancer. This value is case-sensitive. Possible values: [\"tcp\", \"udp\"]"
+                    },
+                    "load_balancer_type": {
+                     "type": "string",
+                     "optional": true,
+                     "description": "The type of load balancer. This value is case-sensitive. Possible values: [\"regionalL4ilb\", \"regionalL7ilb\", \"globalL7ilb\"]"
+                    },
+                    "network_url": {
+                     "type": "string",
+                     "required": true,
+                     "description": "The fully qualified url of the network in which the load balancer belongs. This should be formatted like `https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}`."
+                    },
+                    "port": {
+                     "type": "string",
+                     "required": true,
+                     "description": "The configured port of the load balancer."
+                    },
+                    "project": {
+                     "type": "string",
+                     "required": true,
+                     "description": "The ID of the project in which the load balancer belongs."
+                    },
+                    "region": {
+                     "type": "string",
+                     "optional": true,
+                     "description": "The region of the load balancer. Only needed for regional load balancers."
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "primary": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "external_endpoints": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "optional": true,
+               "description": "The Internet IP addresses to be health checked."
+              }
+             },
+             "block_types": {
+              "internal_load_balancers": {
+               "nesting_mode": "list",
+               "block": {
+                "attributes": {
+                 "ip_address": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The frontend IP address of the load balancer."
+                 },
+                 "ip_protocol": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured IP protocol of the load balancer. This value is case-sensitive. Possible values: [\"tcp\", \"udp\"]"
+                 },
+                 "load_balancer_type": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The type of load balancer. This value is case-sensitive. Possible values: [\"regionalL4ilb\", \"regionalL7ilb\", \"globalL7ilb\"]"
+                 },
+                 "network_url": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The fully qualified url of the network in which the load balancer belongs. This should be formatted like `https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}`."
+                 },
+                 "port": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured port of the load balancer."
+                 },
+                 "project": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The ID of the project in which the load balancer belongs."
+                 },
+                 "region": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The region of the load balancer. Only needed for regional load balancers."
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "wrr": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "rrdatas": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true
+           },
+           "weight": {
+            "type": "number",
+            "required": true,
+            "description": "The ratio of traffic routed to the target."
+           }
+          },
+          "block_types": {
+           "health_checked_targets": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "external_endpoints": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "optional": true,
+               "description": "The Internet IP addresses to be health checked."
+              }
+             },
+             "block_types": {
+              "internal_load_balancers": {
+               "nesting_mode": "list",
+               "block": {
+                "attributes": {
+                 "ip_address": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The frontend IP address of the load balancer."
+                 },
+                 "ip_protocol": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured IP protocol of the load balancer. This value is case-sensitive. Possible values: [\"tcp\", \"udp\"]"
+                 },
+                 "load_balancer_type": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The type of load balancer. This value is case-sensitive. Possible values: [\"regionalL4ilb\", \"regionalL7ilb\", \"globalL7ilb\"]"
+                 },
+                 "network_url": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The fully qualified url of the network in which the load balancer belongs. This should be formatted like `https://www.googleapis.com/compute/v1/projects/{project}/global/networks/{network}`."
+                 },
+                 "port": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The configured port of the load balancer."
+                 },
+                 "project": {
+                  "type": "string",
+                  "required": true,
+                  "description": "The ID of the project in which the load balancer belongs."
+                 },
+                 "region": {
+                  "type": "string",
+                  "optional": true,
+                  "description": "The region of the load balancer. Only needed for regional load balancers."
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

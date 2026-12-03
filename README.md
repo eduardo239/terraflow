@@ -1,0 +1,65 @@
+# Terranow
+
+Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha recursos, preencha formulários simples, veja o diagrama das conexões e baixe um módulo pronto, fixado na versão exata do provider.
+
+| Provider | Versão fixada | Recursos |
+|---|---|---|
+| Google Cloud (`hashicorp/google`) | **8.12.0** | `google_compute_network` · `google_compute_subnetwork` · `google_compute_firewall` · `google_compute_instance` · `google_compute_address` · `google_compute_global_address` · `google_compute_router` · `google_compute_router_nat` · `google_compute_forwarding_rule` (PSC) · `google_compute_global_forwarding_rule` (PSC APIs do Google) · `google_dns_managed_zone` · `google_dns_record_set` |
+
+## Recursos
+
+- **Diagrama em faixas** (Rede → Sub-redes → Computação; abaixo Firewall, Cloud Router → Cloud NAT, Endereços IP → Private Service Connect e Zonas → Registros DNS), com zoom/pan, minimapa, busca (`/`) e destaque da linhagem ao passar o mouse. Regras de firewall aparecem ligadas às VMs que alcançam (mesma VPC e tags de destino).
+- **Inspetor** com formulário por recurso: campos básicos e avançados, blocos aninhados (`allow`, `boot_disk`, `network_interface`, …), referências entre recursos e variáveis do módulo (`var.region`, `var.zone`). Cada campo mostra o atributo Terraform e a descrição oficial do schema.
+- **Validação na hora**: obrigatórios, nomes RFC 1035, CIDRs inválidos ou sobrepostos na mesma VPC, SSH/RDP abertos para `0.0.0.0/0`, VMs SPOT mal configuradas, referências quebradas, regiões divergentes, IPs fora da sub-rede ou colidindo com ela, NAT manual sem IPs, ASN BGP não privado, endpoint PSC com IP errado, registros DNS fora do domínio da zona ou CNAME em conflito.
+- **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terranow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
+- Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
+- Modelos prontos, salvamento automático no navegador, português e inglês, tema claro/escuro.
+
+## Versão correta, sem quebrar
+
+1. `src/catalog/google/provider.json` fixa a versão do provider.
+2. `npm run sync-schema` baixa esse provider com o Terraform, grava o schema oficial (`schema.json`) e o lock file com hashes.
+3. `tests/catalog.test.ts` falha se algum campo do catálogo não existir no schema, tiver o tipo errado, estiver obsoleto ou se faltar algum atributo/bloco obrigatório.
+4. O CI regenera o schema e exige que não haja diferença, gera os módulos de exemplo e roda `terraform fmt -check`, `init` e `validate` em todos.
+
+### Atualizar o provider
+
+```bash
+# 1. edite "version" em src/catalog/google/provider.json
+npm run sync-schema
+npm test          # mostra campos removidos/renomeados na nova versão
+npm run examples  # gera .examples/ para validar com terraform
+```
+
+Ajuste o catálogo até os testes passarem, registre no `CHANGELOG.md` e suba a versão do app.
+
+## Adicionar recursos ou providers
+
+- **Recurso**: crie `src/catalog/google/<recurso>.ts` (um `ResourceDef` com campos, saídas, resumo e validações), registre em `src/catalog/google/index.ts`, adicione o tipo em `provider.json` e rode `npm run sync-schema`.
+- **Provider**: crie `src/catalog/<provider>/` no mesmo formato e registre em `src/catalog/index.ts`. Projeto, gerador, validação e diagrama são genéricos.
+
+## Versionamento
+
+- App: SemVer em `package.json` (mostrado no rodapé e no cabeçalho do código gerado), histórico em `CHANGELOG.md`.
+- Arquivo de projeto: `format: "terranow.project"`, `formatVersion: 1`. Mudanças incompatíveis sobem o número e ganham uma migração em `src/core/project.ts`. Projetos de outra versão do provider são abertos e atualizados para a versão do catálogo, com aviso.
+
+## Desenvolvimento
+
+```bash
+npm ci
+npm run dev        # servidor local
+npm test           # catálogo × schema, gerador (incl. terraform fmt, se instalado), validação, import, zip, i18n
+npm run build      # build de produção em dist/
+```
+
+## Publicação no GitHub Pages
+
+1. Crie o repositório e faça push da branch `main`.
+2. Em **Settings → Pages**, selecione **Source: GitHub Actions**.
+3. O workflow `Deploy to GitHub Pages` roda os testes, gera o build e publica.
+
+## Segurança
+
+Veja [SECURITY.md](SECURITY.md). Em resumo: tudo local, CSP restritiva sem rede externa, escape de todo valor no HCL gerado, importação validada campo a campo, actions fixadas por SHA, dependências sem scripts de instalação.
+
+Terranow não é afiliado ao Google nem à HashiCorp. Terraform é marca da HashiCorp.
