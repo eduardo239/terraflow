@@ -70,7 +70,7 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
     const data = zip(files.map((f) => ({ path: `${project.name}/${f.path}`, content: f.content })))
     downloadBlob(`${project.name}.zip`, data, 'application/zip')
   }
-  const saveProject = () => downloadBlob(`${project.name}.terranow.json`, serializeProject(project), 'application/json')
+  const saveProject = () => downloadBlob(`${project.name}.terraflow.json`, serializeProject(project), 'application/json')
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode; count?: number; alert?: boolean }[] = [
     { id: 'diagram', label: t('tab.diagram'), icon: <IconGraph />, count: project.resources.length },

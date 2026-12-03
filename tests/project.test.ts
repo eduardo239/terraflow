@@ -16,13 +16,13 @@ describe('project file', () => {
   it('rejects files that are not projects', () => {
     expect(() => parseProject('nope')).toThrow(UserError)
     expect(() => parseProject('{"format":"other"}')).toThrow(UserError)
-    expect(() => parseProject(JSON.stringify({ format: 'terranow.project', formatVersion: 99 }))).toThrow(/newer/)
+    expect(() => parseProject(JSON.stringify({ format: 'terraflow.project', formatVersion: 99 }))).toThrow(/newer/)
     expect(() => parseProject('x'.repeat(2_000_001))).toThrow(UserError)
   })
 
   it('drops unknown attributes, bad types, invalid names and dangling refs', () => {
     const raw = {
-      format: 'terranow.project', formatVersion: 1, name: 'demo',
+      format: 'terraflow.project', formatVersion: 1, name: 'demo',
       provider: { id: 'google', version: '8.0.0' },
       settings: { constraint: 'pessimistic', projectId: 'p1' },
       resources: [
@@ -56,5 +56,15 @@ describe('project file', () => {
     p = removeResource(p, vpc.id)
     expect(p.resources).toHaveLength(1)
     expect(p.resources[0].values.network).toBeUndefined()
+  })
+})
+
+describe('legacy format name', () => {
+  it('still opens projects saved as terranow.project', () => {
+    const { project } = parseProject(JSON.stringify({
+      format: 'terranow.project', formatVersion: 1, name: 'demo',
+      provider: { id: 'google' }, settings: {}, resources: [],
+    }))
+    expect(project.name).toBe('demo')
   })
 })

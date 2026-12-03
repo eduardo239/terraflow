@@ -12,7 +12,7 @@ type Theme = 'light' | 'dark'
 
 function storedTheme(): Theme | null {
   try {
-    const v = localStorage.getItem('terranow-theme')
+    const v = localStorage.getItem('terraflow-theme') ?? localStorage.getItem('terranow-theme')
     return v === 'light' || v === 'dark' ? v : null
   } catch { return null }
 }
@@ -40,7 +40,7 @@ export function App() {
   }, [project])
 
   useEffect(() => {
-    document.title = project ? `${project.name} · Terranow` : 'Terranow'
+    document.title = project ? `${project.name} · Terraflow` : 'Terraflow'
   }, [project])
 
   const systemDark = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
@@ -48,7 +48,7 @@ export function App() {
   const toggleTheme = () => {
     const next: Theme = isDark ? 'light' : 'dark'
     setTheme(next)
-    try { localStorage.setItem('terranow-theme', next) } catch { /* ignore */ }
+    try { localStorage.setItem('terraflow-theme', next) } catch { /* ignore */ }
   }
   const topActions = (
     <div className="top-actions">

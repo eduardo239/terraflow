@@ -1,4 +1,4 @@
-# Terranow
+# Terraflow
 
 Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha recursos, preencha formulários simples, veja o diagrama das conexões e baixe um módulo pronto, fixado na versão exata do provider.
 
@@ -26,7 +26,7 @@ A organização não é um recurso do Terraform: ela entra como a variável `var
 - **Diagrama em faixas** (Rede → Sub-redes → Computação; abaixo Firewall, Cloud Router → Cloud NAT, Endereços IP → Private Service Connect e Zonas → Registros DNS), com zoom/pan, minimapa, busca (`/`) e destaque da linhagem ao passar o mouse. Regras de firewall aparecem ligadas às VMs que alcançam (mesma VPC e tags de destino).
 - **Inspetor** com formulário por recurso: campos básicos e avançados, blocos aninhados (`allow`, `boot_disk`, `network_interface`, …), referências entre recursos e variáveis do módulo (`var.project_id`, `var.region`, `var.zone`, `var.org_id`, `var.billing_account` e `var.vpn_shared_secret` e `var.db_password`, sensíveis e sem valor padrão). O campo `project` de qualquer recurso pode apontar para um projeto criado no próprio módulo; o gerador acrescenta `depends_on` nas APIs ativadas nesse projeto e, para Cloud SQL, AlloyDB, Memorystore e Filestore com acesso privado, na conexão de acesso a serviços privados da VPC. Cada campo mostra o atributo Terraform e a descrição oficial do schema.
 - **Validação na hora**: obrigatórios, nomes RFC 1035, CIDRs inválidos ou sobrepostos na mesma VPC, SSH/RDP abertos para `0.0.0.0/0`, VMs SPOT mal configuradas, referências quebradas, regiões divergentes, IPs fora da sub-rede ou colidindo com ela, NAT manual sem IPs, ASN BGP não privado, endpoint PSC com IP errado, registros DNS fora do domínio da zona ou CNAME em conflito.
-- **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terranow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
+- **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terraflow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
 - Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
@@ -56,7 +56,7 @@ Ajuste o catálogo até os testes passarem, registre no `CHANGELOG.md` e suba a 
 ## Versionamento
 
 - App: SemVer em `package.json` (mostrado no rodapé e no cabeçalho do código gerado), histórico em `CHANGELOG.md`.
-- Arquivo de projeto: `format: "terranow.project"`, `formatVersion: 1`. Mudanças incompatíveis sobem o número e ganham uma migração em `src/core/project.ts`. Projetos de outra versão do provider são abertos e atualizados para a versão do catálogo, com aviso.
+- Arquivo de projeto: `format: "terraflow.project"`, `formatVersion: 1`. Mudanças incompatíveis sobem o número e ganham uma migração em `src/core/project.ts`. Projetos de outra versão do provider são abertos e atualizados para a versão do catálogo, com aviso.
 
 ## Desenvolvimento
 
@@ -77,4 +77,4 @@ npm run build      # build de produção em dist/
 
 Veja [SECURITY.md](SECURITY.md). Em resumo: tudo local, CSP restritiva sem rede externa, escape de todo valor no HCL gerado, importação validada campo a campo, actions fixadas por SHA, dependências sem scripts de instalação.
 
-Terranow não é afiliado ao Google nem à HashiCorp. Terraform é marca da HashiCorp.
+Terraflow não é afiliado ao Google nem à HashiCorp. Terraform é marca da HashiCorp.

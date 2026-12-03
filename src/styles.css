@@ -501,7 +501,7 @@ select { background: var(--bg-elev); }
 .empty { position: absolute; inset: 0; }
 
 
-/* ================================================================ terranow */
+/* ================================================================ terraflow */
 .hide-sm { display: inline; }
 @media (max-width: 720px) { .hide-sm { display: none; } }
 .small { font-size: 12px; }

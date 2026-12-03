@@ -219,7 +219,7 @@ it('every new resource can be created with no error beyond required fields', () 
 
 it.skipIf(!hasTerraform)('new templates and fixtures are terraform fmt formatted', () => {
   for (const p of [...['shared-vpc', 'instance-group', 'events', 'ha-vpn'].map(tpl), hybridProject().p]) {
-    const dir = mkdtempSync(join(tmpdir(), 'terranow-'))
+    const dir = mkdtempSync(join(tmpdir(), 'terraflow-'))
     try {
       for (const f of generate(p)) if (f.path.endsWith('.tf')) writeFileSync(join(dir, f.path), f.content)
       expect(execFileSync('terraform', ['fmt', '-check', '-diff', '-recursive', dir], { encoding: 'utf8' })).toBe('')

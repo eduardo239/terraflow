@@ -22,7 +22,7 @@ export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: P
   return (
     <main className="landing">
       <div className="landing-top">
-        <div className="brand"><span className="brand-mark"><Logo size={16} /></span>Terranow</div>
+        <div className="brand"><span className="brand-mark"><Logo size={16} /></span>Terraflow</div>
         {topActions}
       </div>
       <section className="hero">
@@ -46,7 +46,7 @@ export function Landing({ saved, onNew, onOpen, onImport, error, topActions }: P
         <button className="start-card" onClick={() => input.current?.click()}>
           <span className="start-icon"><IconFolder size={22} /></span>
           <strong>{t('landing.import')}</strong>
-          <small>terranow.json</small>
+          <small>terraflow.json</small>
         </button>
         <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = '' }} />
       </div>

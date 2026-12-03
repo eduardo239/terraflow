@@ -73,7 +73,7 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
             <div className="meta-tile"><small>required_version</small><b className="mono">&gt;= 1.5.0</b></div>
             <div className="meta-tile"><small>{t('module.schema')}</small><b className="mono">Terraform {p.terraformVersion}</b></div>
             <div className="meta-tile"><small>{t('module.app')}</small><b className="mono">{APP_VERSION}</b></div>
-            <div className="meta-tile"><small>{t('module.format')}</small><b className="mono">terranow.project v{FORMAT_VERSION}</b></div>
+            <div className="meta-tile"><small>{t('module.format')}</small><b className="mono">terraflow.project v{FORMAT_VERSION}</b></div>
           </div>
           <h4 className="section-title">{t('module.constraint')}</h4>
           <div className="choice-grid" role="radiogroup" aria-label={t('module.constraint')}>

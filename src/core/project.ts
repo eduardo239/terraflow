@@ -2,8 +2,10 @@ import { PROVIDERS, providerOf, resourceDef } from '../catalog'
 import { isRef, isRefList, isVar, MODULE_VARS, type BlockItem, type FieldDef, type L10n, type ModuleVar, type RefItem, type ResourceDef, type Value, type Values } from '../catalog/types'
 
 /** Project file format. Bump FORMAT_VERSION and add a step to MIGRATIONS on breaking changes. */
-export const FORMAT = 'terranow.project'
+export const FORMAT = 'terraflow.project'
 export const FORMAT_VERSION = 1
+/** Name used before the rename to Terraflow; still accepted on import. */
+const LEGACY_FORMAT = 'terranow.project'
 
 export interface Settings {
   projectId: string
@@ -194,10 +196,10 @@ export function parseProject(text: string): Parsed {
   if (text.length > LIMITS.fileBytes) throw new UserError({ pt: 'Arquivo grande demais (máx. 2 MB).', en: 'File too large (max 2 MB).' })
   let raw: unknown
   try { raw = JSON.parse(text) } catch { throw new UserError({ pt: 'O arquivo não é um JSON válido.', en: 'The file is not valid JSON.' }) }
-  if (!isObj(raw) || raw.format !== FORMAT) throw new UserError({ pt: 'Não é um projeto do Terranow.', en: 'Not a Terranow project.' })
+  if (!isObj(raw) || (raw.format !== FORMAT && raw.format !== LEGACY_FORMAT)) throw new UserError({ pt: 'Não é um projeto do Terraflow.', en: 'Not a Terraflow project.' })
   let ver = raw.formatVersion
   if (typeof ver !== 'number' || !Number.isInteger(ver) || ver < 1) throw new UserError({ pt: 'Versão de formato inválida.', en: 'Invalid format version.' })
-  if (ver > FORMAT_VERSION) throw new UserError({ pt: `Projeto salvo por uma versão mais nova do Terranow (formato ${ver}). Atualize a página.`, en: `Project saved by a newer Terranow (format ${ver}). Reload the page.` })
+  if (ver > FORMAT_VERSION) throw new UserError({ pt: `Projeto salvo por uma versão mais nova do Terraflow (formato ${ver}). Atualize a página.`, en: `Project saved by a newer Terraflow (format ${ver}). Reload the page.` })
   const notes: L10n[] = []
   while (ver < FORMAT_VERSION) {
     raw = MIGRATIONS[ver](raw as Record<string, unknown>)

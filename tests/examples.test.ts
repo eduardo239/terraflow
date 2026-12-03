@@ -6,7 +6,7 @@ import { TEMPLATES } from '../src/core/templates'
 import { dataProject, edgeProject, hybridProject, serverlessProject } from './fixtures'
 
 /** `npm run examples` writes every template to .examples/<id>/ for `terraform validate` in CI. */
-const out = process.env.TERRANOW_EXAMPLES
+const out = process.env.TERRAFLOW_EXAMPLES
 
 it.skipIf(!out)('writes example modules', () => {
   rmSync(out!, { recursive: true, force: true })

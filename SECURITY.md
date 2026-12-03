@@ -2,7 +2,7 @@
 
 ## Modelo
 
-O Terranow é um site estático. Projetos são editados apenas na memória da aba e salvos no `localStorage` do próprio navegador; nada é enviado pela rede. O código Terraform é gerado localmente.
+O Terraflow é um site estático. Projetos são editados apenas na memória da aba e salvos no `localStorage` do próprio navegador; nada é enviado pela rede. O código Terraform é gerado localmente.
 
 ## Medidas
 
