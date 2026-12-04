@@ -481,11 +481,11 @@ const variableValue: StringField = {
   attr: 'value',
   kind: 'string',
   label: { pt: 'Valor', en: 'Value' },
-  help: { pt: 'Texto ou um recurso do módulo: provider de Workload Identity (nome completo), conta de serviço (e-mail), projeto (ID). Não é segredo: fica visível no repositório.', en: 'Text or a module resource: Workload Identity provider (full name), service account (email), project (ID). Not a secret: visible in the repository.' },
+  help: { pt: 'Texto ou um recurso do módulo: provider de Workload Identity (nome completo), conta de serviço (e-mail), projeto (ID), papel da AWS (ARN). Não é segredo: fica visível no repositório.', en: 'Text or a module resource: Workload Identity provider (full name), service account (email), project (ID), AWS role (ARN). Not a secret: visible in the repository.' },
   required: true,
-  vars: ['project_id', 'region'],
+  vars: ['project_id', 'region', 'aws_region'],
   ref: {
-    targets: ['google_iam_workload_identity_pool_provider', 'google_service_account', 'google_project', 'google_artifact_registry_repository', 'github_repository'],
+    targets: ['google_iam_workload_identity_pool_provider', 'google_service_account', 'google_project', 'google_artifact_registry_repository', 'github_repository', 'aws_iam_role'],
     output: 'name',
     byType: {
       google_iam_workload_identity_pool_provider: { output: 'name' },
@@ -493,11 +493,12 @@ const variableValue: StringField = {
       google_project: { output: 'project_id' },
       google_artifact_registry_repository: { output: 'id' },
       github_repository: { output: 'full_name' },
+      aws_iam_role: { output: 'arn' },
     },
   },
 }
 
-const VARIABLE_SUGGESTIONS = ['GCP_WORKLOAD_IDENTITY_PROVIDER', 'GCP_SERVICE_ACCOUNT', 'GCP_PROJECT_ID', 'GCP_REGION']
+const VARIABLE_SUGGESTIONS = ['GCP_WORKLOAD_IDENTITY_PROVIDER', 'GCP_SERVICE_ACCOUNT', 'GCP_PROJECT_ID', 'GCP_REGION', 'AWS_ROLE_ARN', 'AWS_REGION']
 
 export const actionsVariable: ResourceDef = {
   type: 'github_actions_variable',

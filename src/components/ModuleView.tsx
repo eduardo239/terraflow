@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PROVIDER_LIST } from '../catalog'
 import { versionConstraint } from '../core/generate'
-import { APP_VERSION, FORMAT_VERSION, GITHUB_OWNER, MODULE_NAME, usedProviders, type Project, type Settings } from '../core/project'
+import { APP_VERSION, AWS_REGION, FORMAT_VERSION, GITHUB_OWNER, MODULE_NAME, usedProviders, type Project, type Settings } from '../core/project'
 import { l, t, useLocale } from '../i18n'
 import { IconLock } from './Icons'
 import { ResourceIcon } from './ResourceIcon'
@@ -19,6 +19,8 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
   const billingOk = BILLING.test(billing)
   const [owner, setOwner] = useState(s.githubOwner)
   const ownerOk = GITHUB_OWNER.test(owner)
+  const [awsRegion, setAwsRegion] = useState(s.awsRegion)
+  const awsRegionOk = AWS_REGION.test(awsRegion)
 
   return (
     <div className="scroll-pane">
@@ -61,6 +63,12 @@ export function ModuleView({ project, onChange }: { project: Project; onChange: 
               <input id="m-owner" className="input mono" value={owner} maxLength={39} spellCheck={false} placeholder="my-org"
                 onChange={(e) => { const v = e.target.value.trim(); setOwner(v); if (GITHUB_OWNER.test(v)) set('githubOwner', v) }} />
               <p className="f-help">{t('module.githubOwnerHelp')}</p>
+            </div>
+            <div className={`field${awsRegionOk ? '' : ' invalid'}`}>
+              <div className="f-label"><label htmlFor="m-aws-region">{t('module.awsRegion')}</label></div>
+              <input id="m-aws-region" className="input mono" value={awsRegion} maxLength={32} spellCheck={false} placeholder="us-east-1"
+                onChange={(e) => { const v = e.target.value.trim(); setAwsRegion(v); if (AWS_REGION.test(v)) set('awsRegion', v) }} />
+              <p className="f-help">{t('module.awsRegionHelp')}</p>
             </div>
           </div>
           <h4 className="section-title">{t('module.kind')}</h4>

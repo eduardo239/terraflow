@@ -17,8 +17,8 @@ export type BlockItem = Record<string, Value>
 export type Values = Record<string, Value>
 
 /** Module input variables a field may be bound to. */
-export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret' | 'db_password' | 'github_owner'
-export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret', 'db_password', 'github_owner']
+export type ModuleVar = 'project_id' | 'region' | 'zone' | 'org_id' | 'billing_account' | 'vpn_shared_secret' | 'db_password' | 'github_owner' | 'aws_region'
+export const MODULE_VARS: ModuleVar[] = ['project_id', 'region', 'zone', 'org_id', 'billing_account', 'vpn_shared_secret', 'db_password', 'github_owner', 'aws_region']
 
 interface Base {
   /** Attribute / block name in the provider schema. */

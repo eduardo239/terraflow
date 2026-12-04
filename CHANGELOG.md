@@ -2,6 +2,16 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.8.0] — 2026-12-03
+
+### Adicionado
+- Provider da AWS (`hashicorp/aws` 6.74.0), no mesmo módulo que Google Cloud e GitHub (`aws.tf`, variável `aws_region`).
+- Rede: VPC, sub-rede, internet gateway, IP elástico, NAT gateway (público ou privado), tabela de rotas, rota, associação, security group com regras de entrada e saída, endpoint de VPC (Gateway e Interface), peering, Transit Gateway e anexo de VPC, grupo de logs e VPC Flow Logs.
+- Contas e IAM: AWS Organizations, OUs, contas, SCPs e aplicação; provider OIDC, papel, política, anexos, perfil de instância, grupo, usuário, grupos do usuário, política de senhas e alias da conta.
+- O GitHub Actions assume papéis da AWS sem chave: um papel pode confiar num repositório do GitHub (política de confiança gerada para o provider OIDC, limitada ao repositório), e variáveis do Actions recebem o ARN do papel.
+- Validações: sub-rede fora da VPC ou sobreposta, NAT público em sub-rede sem rota para a internet, rota sem alvo ou com alvo de outra VPC, endpoint Gateway para serviço sem suporte, DNS privado sem nomes DNS na VPC, peering com blocos sobrepostos, portas sensíveis abertas para a internet, security group sem regra de saída, JSON de políticas (Principal "*", Action e Resource "*", limites de tamanho), confiança no GitHub sem condição em `sub`, níveis e ciclos de OU, tipos de SCP não ativados.
+- Modelos “AWS: VPC em duas zonas”, “AWS: organização e contas” e “GitHub → AWS (sem chave)”.
+
 ## [1.7.0] — 2026-12-03
 
 ### Adicionado

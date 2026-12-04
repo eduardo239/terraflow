@@ -1,9 +1,10 @@
+import { aws } from './aws'
 import { github } from './github'
 import { google } from './google'
 import type { FieldDef, LaneDef, ProviderDef, ResourceDef, SchemaBlock } from './types'
 
-/** Every provider catalog shipped with the app, in the order of the lock file (by source address). Add new providers here. */
-export const PROVIDERS: Record<string, ProviderDef> = { google, github }
+/** Every provider catalog shipped with the app. Add new providers here. */
+export const PROVIDERS: Record<string, ProviderDef> = { google, github, aws }
 export const PROVIDER_LIST: ProviderDef[] = Object.values(PROVIDERS)
 /** Diagram lanes of every provider. */
 export const LANES: LaneDef[] = PROVIDER_LIST.flatMap((p) => p.lanes)

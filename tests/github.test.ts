@@ -199,3 +199,49 @@ describe('GKE', () => {
     expect(errorsOf(set(p, 'gpu', { autoscaling: [{ total_min_node_count: 3, total_max_node_count: 1 }] }), 'gpu').map((i) => i.path)).toContain('autoscaling.0.total_max_node_count')
   })
 })
+
+describe('AWS', () => {
+  const aws = (id: string) => TEMPLATES.find((t) => t.id === id)!.build()
+
+  it('templates and fixture have no validation errors', async () => {
+    const { awsProject } = await import('./fixtures')
+    for (const p of [aws('aws-vpc'), aws('aws-landing-zone'), aws('github-aws'), awsProject().p]) expect(validate(p).filter((i) => i.severity === 'error'), p.name).toEqual([])
+  })
+
+  it('pins and configures the aws provider in its own file', () => {
+    const p = aws('aws-vpc')
+    expect(usedProviders(p).map((x) => x.id)).toEqual(['aws'])
+    expect(file(p, 'versions.tf')).toContain(`source  = "hashicorp/aws"\n      version = "${PROVIDERS.aws.version}"`)
+    expect(file(p, 'providers.tf')).toContain('provider "aws" {\n  region = var.aws_region\n}')
+    expect(file(p, 'variables.tf')).toContain('default     = "us-east-1"')
+    expect(file(p, 'aws.tf')).toContain('resource "aws_vpc" "main"')
+    expect(generate(p).map((f) => f.path)).not.toContain('main.tf')
+  })
+
+  it('builds the GitHub OIDC trust policy limited to the repository', () => {
+    const a = file(aws('github-aws'), 'aws.tf')
+    expect(a).toContain('\\"Federated\\":\\"${aws_iam_openid_connect_provider.github.arn}\\"')
+    expect(a).toContain('\\"token.actions.githubusercontent.com:sub\\":\\"repo:${github_repository.app.full_name}:*\\"')
+    expect(file(aws('github-aws'), 'github.tf')).toContain('value         = aws_iam_role.deploy.arn')
+    const noOidc = aws('github-aws')
+    const q = { ...noOidc, resources: noOidc.resources.filter((r) => r.type !== 'aws_iam_openid_connect_provider') }
+    expect(errorsOf(q, 'deploy').map((i) => i.path)).toContain('assume_role_policy')
+  })
+
+  it('writes OU and account parents from the organization root', () => {
+    const a = file(aws('aws-landing-zone'), 'aws.tf')
+    expect(a).toContain('parent_id = aws_organizations_organization.org.roots[0].id')
+    expect(a).toContain('target_id = aws_organizations_organizational_unit.workloads.id')
+  })
+
+  it('catches network mistakes', () => {
+    const p = aws('aws-vpc')
+    expect(errorsOf(set(p, 'public_b', { cidr_block: '10.1.0.0/24' }), 'public_b').map((i) => i.path)).toContain('cidr_block')
+    expect(errorsOf(set(p, 'private_b', { cidr_block: '10.0.10.0/24' }), 'private_b').map((i) => i.path)).toContain('cidr_block')
+    const sub = p.resources.find((r) => r.name === 'private_a')!
+    expect(errorsOf(set(p, 'nat', { subnet_id: { $ref: sub.id } }), 'nat').map((i) => i.path)).toContain('subnet_id')
+    expect(errorsOf(set(p, 'private_egress', { gateway_id: { $ref: p.resources.find((r) => r.name === 'igw')!.id } }), 'private_egress').map((i) => i.path)).toContain('gateway_id')
+    expect(errorsOf(set(p, 's3', { service_name: 'com.amazonaws.us-east-1.ssm' }), 's3').map((i) => i.path)).toContain('vpc_endpoint_type')
+    expect(validate(set(p, 'web_https', { from_port: 22, to_port: 22 })).some((i) => i.path === 'cidr_ipv4' && /SSH/.test(i.msg.en))).toBe(true)
+  })
+})

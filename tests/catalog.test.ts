@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PROVIDERS } from '../src/catalog'
+import awsMeta from '../src/catalog/aws/provider.json'
+import awsSchema from '../src/catalog/aws/schema.json'
 import githubMeta from '../src/catalog/github/provider.json'
 import githubSchema from '../src/catalog/github/schema.json'
 import googleMeta from '../src/catalog/google/provider.json'
@@ -10,6 +12,7 @@ import type { FieldDef } from '../src/catalog/types'
 const CATALOGS = [
   { id: 'google', meta: googleMeta, schema: googleSchema },
   { id: 'github', meta: githubMeta, schema: githubSchema },
+  { id: 'aws', meta: awsMeta, schema: awsSchema },
 ]
 
 interface SAttr { type: unknown; required?: boolean; optional?: boolean; computed?: boolean; deprecated?: boolean }
