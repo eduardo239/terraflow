@@ -40,6 +40,42 @@ function network(name: string): { p: Project; ids: Record<string, string> } {
   return { p, ids }
 }
 
+/** Two-zone AWS VPC: public subnets behind an internet gateway, private subnets behind one NAT. */
+function awsVpc(name: string): { p: Project; ids: Record<string, string> } {
+  const ids: Record<string, string> = {}
+  let p = emptyProject(name)
+  p = add(p, 'aws_vpc', 'main', () => ({ cidr_block: '10.0.0.0/16', enable_dns_hostnames: true, enable_dns_support: true }), ids)
+  p = add(p, 'aws_internet_gateway', 'igw', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+  p = add(p, 'aws_route_table', 'public', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+  p = add(p, 'aws_route', 'public_internet', (i) => ({ route_table_id: { $ref: i.public }, destination_cidr_block: '0.0.0.0/0', gateway_id: { $ref: i.igw } }), ids)
+  const zones = [['a', 'us-east-1a', 0], ['b', 'us-east-1b', 1]] as const
+  for (const [z, az, n] of zones) {
+    p = add(p, 'aws_subnet', `public_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${n}.0/24`, availability_zone: az, map_public_ip_on_launch: true }), ids)
+    p = add(p, 'aws_subnet', `private_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${10 + n}.0/24`, availability_zone: az }), ids)
+    p = add(p, 'aws_route_table_association', `public_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`public_${z}`] }, route_table_id: { $ref: i.public } }), ids)
+  }
+  // One NAT keeps cost down; add one per zone for zone-independent egress.
+  p = add(p, 'aws_eip', 'nat_ip', () => ({ domain: 'vpc' }), ids)
+  p = add(p, 'aws_nat_gateway', 'nat', (i) => ({ subnet_id: { $ref: i.public_a }, allocation_id: { $ref: i.nat_ip }, connectivity_type: 'public' }), ids)
+  p = add(p, 'aws_route_table', 'private', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+  p = add(p, 'aws_route', 'private_egress', (i) => ({ route_table_id: { $ref: i.private }, destination_cidr_block: '0.0.0.0/0', nat_gateway_id: { $ref: i.nat } }), ids)
+  for (const [z] of zones) p = add(p, 'aws_route_table_association', `private_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`private_${z}`] }, route_table_id: { $ref: i.private } }), ids)
+  return { p, ids }
+}
+
+const trust = (service: string) => JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: service }, Action: 'sts:AssumeRole' }] }, null, 2)
+const managed = (name: string) => `arn:aws:iam::aws:policy/${name}`
+/** Security group with one ingress rule (from a CIDR or another group) and open egress. */
+function awsSg(p: Project, ids: Record<string, string>, name: string, port: number, from: { cidr?: string; sg?: string }, desc: string): Project {
+  p = add(p, 'aws_security_group', name, (i) => ({ name: `${p.name}-${name}`.replace(/_/g, '-'), description: desc, vpc_id: { $ref: i.main } }), ids)
+  p = add(p, 'aws_vpc_security_group_ingress_rule', `${name}_in`, (i) => ({ security_group_id: { $ref: i[name] }, ip_protocol: 'tcp', from_port: port, to_port: port, ...(from.cidr ? { cidr_ipv4: from.cidr } : { referenced_security_group_id: { $ref: i[from.sg!] } }), description: desc }), ids)
+  return add(p, 'aws_vpc_security_group_egress_rule', `${name}_out`, (i) => ({ security_group_id: { $ref: i[name] }, ip_protocol: '-1', cidr_ipv4: '0.0.0.0/0' }), ids)
+}
+const PRIVATE = (i: Record<string, string>) => [{ $ref: i.private_a }, { $ref: i.private_b }]
+const PUBLIC = (i: Record<string, string>) => [{ $ref: i.public_a }, { $ref: i.public_b }]
+/** Placeholder certificate: replace with your ACM certificate before applying. */
+const ACM_PLACEHOLDER = 'arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000'
+
 const PSC_IP = '10.255.0.2'
 
 export const TEMPLATES: Template[] = [
@@ -577,24 +613,7 @@ export const TEMPLATES: Template[] = [
       en: 'VPC with public and private subnets in two zones, internet gateway, NAT, route tables, an S3 endpoint, security groups and VPC Flow Logs',
     },
     build: () => {
-      const ids: Record<string, string> = {}
-      let p = emptyProject('aws-vpc')
-      p = add(p, 'aws_vpc', 'main', () => ({ cidr_block: '10.0.0.0/16', enable_dns_hostnames: true, enable_dns_support: true }), ids)
-      p = add(p, 'aws_internet_gateway', 'igw', (i) => ({ vpc_id: { $ref: i.main } }), ids)
-      p = add(p, 'aws_route_table', 'public', (i) => ({ vpc_id: { $ref: i.main } }), ids)
-      p = add(p, 'aws_route', 'public_internet', (i) => ({ route_table_id: { $ref: i.public }, destination_cidr_block: '0.0.0.0/0', gateway_id: { $ref: i.igw } }), ids)
-      const zones = [['a', 'us-east-1a', 0], ['b', 'us-east-1b', 1]] as const
-      for (const [z, az, n] of zones) {
-        p = add(p, 'aws_subnet', `public_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${n}.0/24`, availability_zone: az, map_public_ip_on_launch: true }), ids)
-        p = add(p, 'aws_subnet', `private_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${10 + n}.0/24`, availability_zone: az }), ids)
-        p = add(p, 'aws_route_table_association', `public_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`public_${z}`] }, route_table_id: { $ref: i.public } }), ids)
-      }
-      // One NAT keeps cost down; add one per zone for zone-independent egress.
-      p = add(p, 'aws_eip', 'nat_ip', () => ({ domain: 'vpc' }), ids)
-      p = add(p, 'aws_nat_gateway', 'nat', (i) => ({ subnet_id: { $ref: i.public_a }, allocation_id: { $ref: i.nat_ip }, connectivity_type: 'public' }), ids)
-      p = add(p, 'aws_route_table', 'private', (i) => ({ vpc_id: { $ref: i.main } }), ids)
-      p = add(p, 'aws_route', 'private_egress', (i) => ({ route_table_id: { $ref: i.private }, destination_cidr_block: '0.0.0.0/0', nat_gateway_id: { $ref: i.nat } }), ids)
-      for (const [z] of zones) p = add(p, 'aws_route_table_association', `private_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`private_${z}`] }, route_table_id: { $ref: i.private } }), ids)
+      let { p, ids } = awsVpc('aws-vpc')
       p = add(p, 'aws_vpc_endpoint', 's3', (i) => ({ vpc_id: { $ref: i.main }, service_name: 'com.amazonaws.us-east-1.s3', vpc_endpoint_type: 'Gateway', route_table_ids: [{ $ref: i.private }, { $ref: i.public }] }), ids)
       // Security groups: web behind a load balancer, app reachable only from web.
       p = add(p, 'aws_security_group', 'web', (i) => ({ name: 'aws-vpc-web', description: 'HTTPS from the internet', vpc_id: { $ref: i.main } }), ids)
@@ -663,6 +682,117 @@ export const TEMPLATES: Template[] = [
       p = add(p, 'aws_iam_role_policy_attachment', 'deploy_s3_attach', (i) => ({ role: { $ref: i.deploy }, policy_arn: { $ref: i.deploy_s3 } }), ids)
       p = add(p, 'github_actions_variable', 'role_arn', (i) => ({ repository: { $ref: i.app }, variable_name: 'AWS_ROLE_ARN', value: { $ref: i.deploy } }), ids)
       p = add(p, 'github_actions_variable', 'region', (i) => ({ repository: { $ref: i.app }, variable_name: 'AWS_REGION', value: { $var: 'aws_region' } }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-web',
+    icon: 'vm',
+    title: { pt: 'AWS: web com Auto Scaling e RDS', en: 'AWS: web with Auto Scaling and RDS' },
+    description: {
+      pt: 'ALB público (HTTP → HTTPS) na frente de um Auto Scaling group em sub-redes privadas, acesso por Session Manager e PostgreSQL Multi-AZ com senha no Secrets Manager',
+      en: 'Public ALB (HTTP → HTTPS) in front of an Auto Scaling group in private subnets, Session Manager access and Multi-AZ PostgreSQL with its password in Secrets Manager',
+    },
+    build: () => {
+      let { p, ids } = awsVpc('aws-web')
+      p = awsSg(p, ids, 'alb_sg', 443, { cidr: '0.0.0.0/0' }, 'HTTPS from the internet')
+      p = add(p, 'aws_vpc_security_group_ingress_rule', 'alb_http', (i) => ({ security_group_id: { $ref: i.alb_sg }, ip_protocol: 'tcp', from_port: 80, to_port: 80, cidr_ipv4: '0.0.0.0/0', description: 'HTTP, redirected to HTTPS' }), ids)
+      p = awsSg(p, ids, 'app_sg', 80, { sg: 'alb_sg' }, 'HTTP from the load balancer')
+      p = awsSg(p, ids, 'db_sg', 5432, { sg: 'app_sg' }, 'PostgreSQL from the app')
+      p = add(p, 'aws_iam_role', 'app_role', () => ({ name: 'aws-web-app', assume_role_policy: trust('ec2.amazonaws.com') }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'app_ssm', (i) => ({ role: { $ref: i.app_role }, policy_arn: managed('AmazonSSMManagedInstanceCore') }), ids)
+      p = add(p, 'aws_iam_instance_profile', 'app_profile', (i) => ({ name: 'aws-web-app', role: { $ref: i.app_role } }), ids)
+      p = add(p, 'aws_launch_template', 'app_lt', (i) => ({
+        name: 'aws-web-app', instance_type: 't3.small', vpc_security_group_ids: [{ $ref: i.app_sg }],
+        iam_instance_profile: [{ name: { $ref: i.app_profile } }],
+        user_data: '#!/bin/bash\ndnf install -y nginx\nsystemctl enable --now nginx\n',
+        metadata_options: [{ http_tokens: 'required', http_endpoint: 'enabled', http_put_response_hop_limit: 2 }],
+        block_device_mappings: [{ device_name: '/dev/xvda', ebs: [{ volume_type: 'gp3', volume_size: 20, encrypted: 'true', delete_on_termination: 'true' }] }],
+      }), ids)
+      p = add(p, 'aws_lb_target_group', 'app_tg', (i) => ({ name: 'aws-web-app', port: 80, protocol: 'HTTP', target_type: 'instance', vpc_id: { $ref: i.main }, health_check: [{ path: '/', matcher: '200-399', interval: 15, healthy_threshold: 3, unhealthy_threshold: 3 }] }), ids)
+      p = add(p, 'aws_lb', 'alb', (i) => ({ name: 'aws-web', load_balancer_type: 'application', internal: false, subnets: PUBLIC(i), security_groups: [{ $ref: i.alb_sg }], drop_invalid_header_fields: true }), ids)
+      p = add(p, 'aws_lb_listener', 'https', (i) => ({ load_balancer_arn: { $ref: i.alb }, port: 443, protocol: 'HTTPS', certificate_arn: ACM_PLACEHOLDER, ssl_policy: 'ELBSecurityPolicy-TLS13-1-2-2021-06', default_action: [{ type: 'forward', target_group_arn: { $ref: i.app_tg } }] }), ids)
+      p = add(p, 'aws_lb_listener', 'http', (i) => ({ load_balancer_arn: { $ref: i.alb }, port: 80, protocol: 'HTTP', default_action: [{ type: 'redirect', redirect: [{ status_code: 'HTTP_301', protocol: 'HTTPS', port: '443' }] }] }), ids)
+      p = add(p, 'aws_autoscaling_group', 'app', (i) => ({ name: 'aws-web-app', min_size: 2, max_size: 6, vpc_zone_identifier: PRIVATE(i), launch_template: [{ name: { $ref: i.app_lt }, version: '$Latest' }], target_group_arns: [{ $ref: i.app_tg }], health_check_type: 'ELB', health_check_grace_period: 120, instance_refresh: [{ strategy: 'Rolling' }] }), ids)
+      p = add(p, 'aws_db_subnet_group', 'db_subnets', (i) => ({ name: 'aws-web-db', subnet_ids: PRIVATE(i) }), ids)
+      p = add(p, 'aws_db_instance', 'db', (i) => ({
+        identifier: 'aws-web-db', engine: 'postgres', engine_version: '17', instance_class: 'db.t4g.medium', allocated_storage: 20, max_allocated_storage: 100,
+        db_name: 'app', username: 'dbadmin', manage_master_user_password: true, db_subnet_group_name: { $ref: i.db_subnets }, vpc_security_group_ids: [{ $ref: i.db_sg }],
+        multi_az: true, deletion_protection: true, skip_final_snapshot: false, final_snapshot_identifier: 'aws-web-db-final', backup_retention_period: 7, performance_insights_enabled: true,
+      }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-containers',
+    icon: 'job',
+    title: { pt: 'AWS: contêineres (ECS Fargate) e Lambda', en: 'AWS: containers (ECS Fargate) and Lambda' },
+    description: {
+      pt: 'ECR, serviço ECS Fargate em sub-redes privadas atrás de um ALB, rollback automático, tabela DynamoDB, cache Valkey e uma função Lambda',
+      en: 'ECR, an ECS Fargate service in private subnets behind an ALB, automatic rollback, a DynamoDB table, a Valkey cache and a Lambda function',
+    },
+    build: () => {
+      let { p, ids } = awsVpc('aws-containers')
+      p = awsSg(p, ids, 'alb_sg', 443, { cidr: '0.0.0.0/0' }, 'HTTPS from the internet')
+      p = awsSg(p, ids, 'svc_sg', 8080, { sg: 'alb_sg' }, 'App port from the load balancer')
+      p = awsSg(p, ids, 'cache_sg', 6379, { sg: 'svc_sg' }, 'Valkey from the service')
+      p = add(p, 'aws_ecr_repository', 'api_repo', () => ({ name: 'aws-containers/api', image_tag_mutability: 'IMMUTABLE', image_scanning_configuration: [{ scan_on_push: true }] }), ids)
+      p = add(p, 'aws_iam_role', 'task_exec', () => ({ name: 'aws-containers-task-exec', assume_role_policy: trust('ecs-tasks.amazonaws.com') }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'task_exec_policy', (i) => ({ role: { $ref: i.task_exec }, policy_arn: managed('service-role/AmazonECSTaskExecutionRolePolicy') }), ids)
+      p = add(p, 'aws_iam_role', 'task', () => ({ name: 'aws-containers-task', assume_role_policy: trust('ecs-tasks.amazonaws.com') }), ids)
+      p = add(p, 'aws_dynamodb_table', 'orders', () => ({ name: 'aws-containers-orders', hash_key: 'pk', range_key: 'sk', attribute: [{ name: 'pk', type: 'S' }, { name: 'sk', type: 'S' }, { name: 'status', type: 'S' }], global_secondary_index: [{ name: 'by-status', projection_type: 'ALL', key_schema: [{ attribute_name: 'status', key_type: 'HASH' }, { attribute_name: 'sk', key_type: 'RANGE' }] }], point_in_time_recovery: [{ enabled: true }], ttl: [{ attribute_name: 'expires_at', enabled: true }] }), ids)
+      p = add(p, 'aws_iam_policy', 'orders_rw', () => ({ name: 'AwsContainersOrdersRw', policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem', 'dynamodb:Query'], Resource: ['arn:aws:dynamodb:*:*:table/aws-containers-orders', 'arn:aws:dynamodb:*:*:table/aws-containers-orders/index/*'] }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'task_orders', (i) => ({ role: { $ref: i.task }, policy_arn: { $ref: i.orders_rw } }), ids)
+      p = add(p, 'aws_ecs_cluster', 'ecs', () => ({ name: 'aws-containers', setting: [{ name: 'containerInsights', value: 'enhanced' }] }), ids)
+      p = add(p, 'aws_ecs_task_definition', 'api_task', (i) => ({
+        family: 'aws-containers-api', requires_compatibilities: ['FARGATE'], network_mode: 'awsvpc', cpu: '512', memory: '1024',
+        execution_role_arn: { $ref: i.task_exec }, task_role_arn: { $ref: i.task },
+        container_definitions: JSON.stringify([{ name: 'api', image: 'public.ecr.aws/nginx/nginx:stable', essential: true, portMappings: [{ containerPort: 8080, protocol: 'tcp' }], environment: [{ name: 'TABLE', value: 'aws-containers-orders' }] }], null, 2),
+        runtime_platform: [{ operating_system_family: 'LINUX', cpu_architecture: 'ARM64' }],
+      }), ids)
+      p = add(p, 'aws_lb_target_group', 'api_tg', (i) => ({ name: 'aws-containers-api', port: 8080, protocol: 'HTTP', target_type: 'ip', vpc_id: { $ref: i.main }, health_check: [{ path: '/health', matcher: '200', interval: 15, healthy_threshold: 3, unhealthy_threshold: 3 }], deregistration_delay: '30' }), ids)
+      p = add(p, 'aws_lb', 'alb', (i) => ({ name: 'aws-containers', load_balancer_type: 'application', internal: false, subnets: PUBLIC(i), security_groups: [{ $ref: i.alb_sg }], drop_invalid_header_fields: true }), ids)
+      p = add(p, 'aws_lb_listener', 'https', (i) => ({ load_balancer_arn: { $ref: i.alb }, port: 443, protocol: 'HTTPS', certificate_arn: ACM_PLACEHOLDER, ssl_policy: 'ELBSecurityPolicy-TLS13-1-2-2021-06', default_action: [{ type: 'forward', target_group_arn: { $ref: i.api_tg } }] }), ids)
+      p = add(p, 'aws_ecs_service', 'api', (i) => ({
+        name: 'api', cluster: { $ref: i.ecs }, task_definition: { $ref: i.api_task }, desired_count: 2, launch_type: 'FARGATE',
+        network_configuration: [{ subnets: PRIVATE(i), security_groups: [{ $ref: i.svc_sg }], assign_public_ip: false }],
+        load_balancer: [{ target_group_arn: { $ref: i.api_tg }, container_name: 'api', container_port: 8080 }],
+        deployment_circuit_breaker: [{ enable: true, rollback: true }], health_check_grace_period_seconds: 60, propagate_tags: 'SERVICE',
+      }), ids)
+      p = add(p, 'aws_elasticache_subnet_group', 'cache_subnets', (i) => ({ name: 'aws-containers-cache', subnet_ids: PRIVATE(i) }), ids)
+      p = add(p, 'aws_elasticache_replication_group', 'cache', (i) => ({ replication_group_id: 'aws-containers', description: 'Session and response cache', engine: 'valkey', node_type: 'cache.t4g.small', num_cache_clusters: 2, automatic_failover_enabled: true, multi_az_enabled: true, subnet_group_name: { $ref: i.cache_subnets }, security_group_ids: [{ $ref: i.cache_sg }], at_rest_encryption_enabled: 'true', transit_encryption_enabled: true }), ids)
+      p = add(p, 'aws_iam_role', 'fn_role', () => ({ name: 'aws-containers-worker', assume_role_policy: trust('lambda.amazonaws.com') }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'fn_logs', (i) => ({ role: { $ref: i.fn_role }, policy_arn: managed('service-role/AWSLambdaBasicExecutionRole') }), ids)
+      p = add(p, 'aws_cloudwatch_log_group', 'fn_logs_group', () => ({ name: '/aws/lambda/aws-containers-worker', retention_in_days: 30 }), ids)
+      p = add(p, 'aws_lambda_function', 'worker', (i) => ({ function_name: 'aws-containers-worker', role: { $ref: i.fn_role }, package_type: 'Zip', runtime: 'python3.13', handler: 'app.handler', s3_bucket: 'aws-containers-artifacts', s3_key: 'worker/app.zip', architectures: ['arm64'], memory_size: 512, timeout: 30, environment: [{ variables: { TABLE: 'aws-containers-orders' } }], logging_config: [{ log_format: 'JSON', log_group: { $ref: i.fn_logs_group } }] }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-eks',
+    icon: 'gke',
+    title: { pt: 'AWS: EKS', en: 'AWS: EKS' },
+    description: {
+      pt: 'Cluster EKS com API só pela VPC, acesso por entradas de acesso (API), logs do control plane e node group gerenciado nas sub-redes privadas',
+      en: 'EKS cluster with a VPC-only API, access entries (API) authentication, control plane logs and a managed node group in private subnets',
+    },
+    build: () => {
+      let { p, ids } = awsVpc('aws-eks')
+      p = add(p, 'aws_iam_role', 'cluster_role', () => ({ name: 'aws-eks-cluster', assume_role_policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'eks.amazonaws.com' }, Action: ['sts:AssumeRole', 'sts:TagSession'] }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'cluster_policy', (i) => ({ role: { $ref: i.cluster_role }, policy_arn: managed('AmazonEKSClusterPolicy') }), ids)
+      p = add(p, 'aws_iam_role', 'nodes_role', () => ({ name: 'aws-eks-nodes', assume_role_policy: trust('ec2.amazonaws.com') }), ids)
+      for (const [n, pol] of [['worker', 'AmazonEKSWorkerNodePolicy'], ['cni', 'AmazonEKS_CNI_Policy'], ['ecr', 'AmazonEC2ContainerRegistryReadOnly'], ['ssm', 'AmazonSSMManagedInstanceCore']] as const) {
+        p = add(p, 'aws_iam_role_policy_attachment', `nodes_${n}`, (i) => ({ role: { $ref: i.nodes_role }, policy_arn: managed(pol) }), ids)
+      }
+      p = add(p, 'aws_eks_cluster', 'eks', (i) => ({
+        name: 'aws-eks', role_arn: { $ref: i.cluster_role }, version: '1.34',
+        vpc_config: [{ subnet_ids: PRIVATE(i), endpoint_private_access: true, endpoint_public_access: false }],
+        access_config: [{ authentication_mode: 'API', bootstrap_cluster_creator_admin_permissions: true }],
+        enabled_cluster_log_types: ['api', 'audit', 'authenticator'],
+        upgrade_policy: [{ support_type: 'STANDARD' }],
+      }), ids)
+      p = add(p, 'aws_eks_node_group', 'general', (i) => ({ cluster_name: { $ref: i.eks }, node_group_name: 'general', node_role_arn: { $ref: i.nodes_role }, subnet_ids: PRIVATE(i), scaling_config: [{ min_size: 2, max_size: 6, desired_size: 2 }], instance_types: ['m7i.large'], capacity_type: 'ON_DEMAND', ami_type: 'AL2023_x86_64_STANDARD' }), ids)
+      p = add(p, 'aws_eks_node_group', 'spot', (i) => ({ cluster_name: { $ref: i.eks }, node_group_name: 'spot', node_role_arn: { $ref: i.nodes_role }, subnet_ids: PRIVATE(i), scaling_config: [{ min_size: 0, max_size: 10, desired_size: 1 }], instance_types: ['m7i.large', 'm6i.large', 'm7a.large'], capacity_type: 'SPOT', labels: { capacity: 'spot' } }), ids)
       return p
     },
   },

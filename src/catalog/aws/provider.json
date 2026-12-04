@@ -34,6 +34,26 @@
     "aws_iam_user",
     "aws_iam_user_group_membership",
     "aws_iam_account_password_policy",
-    "aws_iam_account_alias"
+    "aws_iam_account_alias",
+    "aws_instance",
+    "aws_launch_template",
+    "aws_lb_target_group",
+    "aws_lb",
+    "aws_lb_listener",
+    "aws_autoscaling_group",
+    "aws_ecr_repository",
+    "aws_lambda_function",
+    "aws_ecs_cluster",
+    "aws_ecs_task_definition",
+    "aws_ecs_service",
+    "aws_eks_cluster",
+    "aws_eks_node_group",
+    "aws_db_subnet_group",
+    "aws_db_instance",
+    "aws_rds_cluster",
+    "aws_rds_cluster_instance",
+    "aws_dynamodb_table",
+    "aws_elasticache_subnet_group",
+    "aws_elasticache_replication_group"
   ]
 }

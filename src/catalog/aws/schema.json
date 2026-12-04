@@ -2567,6 +2567,8218 @@
      }
     }
    }
+  },
+  "aws_instance": {
+   "version": 2,
+   "block": {
+    "attributes": {
+     "ami": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "associate_public_ip_address": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "availability_zone": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "disable_api_stop": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "disable_api_termination": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "ebs_optimized": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "enable_primary_ipv6": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "get_password_data": {
+      "type": "bool",
+      "optional": true
+     },
+     "hibernation": {
+      "type": "bool",
+      "optional": true
+     },
+     "host_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "host_resource_group_arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "iam_instance_profile": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_initiated_shutdown_behavior": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_lifecycle": {
+      "type": "string",
+      "computed": true
+     },
+     "instance_state": {
+      "type": "string",
+      "computed": true
+     },
+     "instance_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ipv6_address_count": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "ipv6_addresses": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "key_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "monitoring": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "outpost_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "password_data": {
+      "type": "string",
+      "computed": true
+     },
+     "placement_group": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "placement_group_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "placement_partition_number": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "primary_network_interface_id": {
+      "type": "string",
+      "computed": true
+     },
+     "private_dns": {
+      "type": "string",
+      "computed": true
+     },
+     "private_ip": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "public_dns": {
+      "type": "string",
+      "computed": true
+     },
+     "public_ip": {
+      "type": "string",
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "secondary_private_ips": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "security_groups": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "source_dest_check": {
+      "type": "bool",
+      "optional": true
+     },
+     "spot_instance_request_id": {
+      "type": "string",
+      "computed": true
+     },
+     "subnet_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tenancy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "user_data": {
+      "type": "string",
+      "optional": true
+     },
+     "user_data_base64": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "user_data_replace_on_change": {
+      "type": "bool",
+      "optional": true
+     },
+     "volume_tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "vpc_security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "capacity_reservation_specification": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "capacity_reservation_preference": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "capacity_reservation_target": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "capacity_reservation_id": {
+            "type": "string",
+            "optional": true
+           },
+           "capacity_reservation_resource_group_arn": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "cpu_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "amd_sev_snp": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "core_count": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "nested_virtualization": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "threads_per_core": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "credit_specification": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "cpu_credits": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "ebs_block_device": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "optional": true
+        },
+        "device_name": {
+         "type": "string",
+         "required": true
+        },
+        "encrypted": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "iops": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "kms_key_id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "snapshot_id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "tags_all": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "throughput": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "volume_id": {
+         "type": "string",
+         "computed": true
+        },
+        "volume_size": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "volume_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "enclave_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "ephemeral_block_device": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "device_name": {
+         "type": "string",
+         "required": true
+        },
+        "no_device": {
+         "type": "bool",
+         "optional": true
+        },
+        "virtual_name": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "instance_market_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "market_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "spot_options": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "instance_interruption_behavior": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "max_price": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "spot_instance_type": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "valid_until": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "launch_template": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "version": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "maintenance_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "auto_recovery": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "metadata_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "http_endpoint": {
+         "type": "string",
+         "optional": true
+        },
+        "http_protocol_ipv6": {
+         "type": "string",
+         "optional": true
+        },
+        "http_put_response_hop_limit": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "http_tokens": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "instance_metadata_tags": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "network_interface": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "optional": true
+        },
+        "device_index": {
+         "type": "number",
+         "required": true
+        },
+        "network_card_index": {
+         "type": "number",
+         "optional": true
+        },
+        "network_interface_id": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "primary_network_interface": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "computed": true
+        },
+        "network_interface_id": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "private_dns_name_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_resource_name_dns_a_record": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "enable_resource_name_dns_aaaa_record": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "hostname_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "root_block_device": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "optional": true
+        },
+        "device_name": {
+         "type": "string",
+         "computed": true
+        },
+        "encrypted": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "iops": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "kms_key_id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "tags_all": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "throughput": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "volume_id": {
+         "type": "string",
+         "computed": true
+        },
+        "volume_size": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "volume_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "secondary_network_interface": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "optional": true
+        },
+        "device_index": {
+         "type": "number",
+         "optional": true
+        },
+        "interface_type": {
+         "type": "string",
+         "optional": true
+        },
+        "mac_address": {
+         "type": "string",
+         "computed": true
+        },
+        "network_card_index": {
+         "type": "number",
+         "required": true
+        },
+        "private_ip_address_count": {
+         "type": "number",
+         "optional": true
+        },
+        "private_ip_addresses": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "computed": true
+        },
+        "secondary_interface_id": {
+         "type": "string",
+         "computed": true
+        },
+        "secondary_network_id": {
+         "type": "string",
+         "computed": true
+        },
+        "secondary_subnet_id": {
+         "type": "string",
+         "required": true
+        },
+        "source_dest_check": {
+         "type": "bool",
+         "computed": true
+        },
+        "status": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_launch_template": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "default_version": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "disable_api_stop": {
+      "type": "bool",
+      "optional": true
+     },
+     "disable_api_termination": {
+      "type": "bool",
+      "optional": true
+     },
+     "ebs_optimized": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "image_id": {
+      "type": "string",
+      "optional": true
+     },
+     "instance_initiated_shutdown_behavior": {
+      "type": "string",
+      "optional": true
+     },
+     "instance_type": {
+      "type": "string",
+      "optional": true
+     },
+     "kernel_id": {
+      "type": "string",
+      "optional": true
+     },
+     "key_name": {
+      "type": "string",
+      "optional": true
+     },
+     "latest_version": {
+      "type": "number",
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ram_disk_id": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "security_group_names": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "update_default_version": {
+      "type": "bool",
+      "optional": true
+     },
+     "user_data": {
+      "type": "string",
+      "optional": true
+     },
+     "vpc_security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     }
+    },
+    "block_types": {
+     "block_device_mappings": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "device_name": {
+         "type": "string",
+         "optional": true
+        },
+        "no_device": {
+         "type": "string",
+         "optional": true
+        },
+        "virtual_name": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "ebs": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "delete_on_termination": {
+            "type": "string",
+            "optional": true
+           },
+           "encrypted": {
+            "type": "string",
+            "optional": true
+           },
+           "iops": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "kms_key_id": {
+            "type": "string",
+            "optional": true
+           },
+           "snapshot_id": {
+            "type": "string",
+            "optional": true
+           },
+           "throughput": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "volume_initialization_rate": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "volume_size": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "volume_type": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "capacity_reservation_specification": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "capacity_reservation_preference": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "capacity_reservation_target": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "capacity_reservation_id": {
+            "type": "string",
+            "optional": true
+           },
+           "capacity_reservation_resource_group_arn": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "cpu_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "amd_sev_snp": {
+         "type": "string",
+         "optional": true
+        },
+        "core_count": {
+         "type": "number",
+         "optional": true
+        },
+        "nested_virtualization": {
+         "type": "string",
+         "optional": true
+        },
+        "threads_per_core": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "credit_specification": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "cpu_credits": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "enclave_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "hibernation_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "configured": {
+         "type": "bool",
+         "required": true
+        }
+       }
+      }
+     },
+     "iam_instance_profile": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "arn": {
+         "type": "string",
+         "optional": true
+        },
+        "name": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "instance_market_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "market_type": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "spot_options": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "block_duration_minutes": {
+            "type": "number",
+            "optional": true
+           },
+           "instance_interruption_behavior": {
+            "type": "string",
+            "optional": true
+           },
+           "max_price": {
+            "type": "string",
+            "optional": true
+           },
+           "spot_instance_type": {
+            "type": "string",
+            "optional": true
+           },
+           "valid_until": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "instance_requirements": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "accelerator_manufacturers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "accelerator_names": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "accelerator_types": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "allowed_instance_types": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "bare_metal": {
+         "type": "string",
+         "optional": true
+        },
+        "burstable_performance": {
+         "type": "string",
+         "optional": true
+        },
+        "cpu_manufacturers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "excluded_instance_types": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "instance_generations": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "local_storage": {
+         "type": "string",
+         "optional": true
+        },
+        "local_storage_types": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "max_spot_price_as_percentage_of_optimal_on_demand_price": {
+         "type": "number",
+         "optional": true
+        },
+        "on_demand_max_price_percentage_over_lowest_price": {
+         "type": "number",
+         "optional": true
+        },
+        "require_hibernate_support": {
+         "type": "bool",
+         "optional": true
+        },
+        "spot_max_price_percentage_over_lowest_price": {
+         "type": "number",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "accelerator_count": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "accelerator_total_memory_mib": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "baseline_ebs_bandwidth_mbps": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "memory_gib_per_vcpu": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "memory_mib": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "required": true
+           }
+          }
+         }
+        },
+        "network_bandwidth_gbps": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "network_interface_count": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "total_local_storage_gb": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "vcpu_count": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max": {
+            "type": "number",
+            "optional": true
+           },
+           "min": {
+            "type": "number",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "license_specification": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "license_configuration_arn": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "maintenance_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "auto_recovery": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "metadata_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "http_endpoint": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "http_protocol_ipv6": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "http_put_response_hop_limit": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "http_tokens": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "instance_metadata_tags": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "monitoring": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "network_interfaces": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "associate_carrier_ip_address": {
+         "type": "string",
+         "optional": true
+        },
+        "associate_public_ip_address": {
+         "type": "string",
+         "optional": true
+        },
+        "delete_on_termination": {
+         "type": "string",
+         "optional": true
+        },
+        "description": {
+         "type": "string",
+         "optional": true
+        },
+        "device_index": {
+         "type": "number",
+         "optional": true
+        },
+        "ena_queue_count": {
+         "type": "number",
+         "optional": true
+        },
+        "interface_type": {
+         "type": "string",
+         "optional": true
+        },
+        "ipv4_address_count": {
+         "type": "number",
+         "optional": true
+        },
+        "ipv4_addresses": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "ipv4_prefix_count": {
+         "type": "number",
+         "optional": true
+        },
+        "ipv4_prefixes": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "ipv6_address_count": {
+         "type": "number",
+         "optional": true
+        },
+        "ipv6_addresses": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "ipv6_prefix_count": {
+         "type": "number",
+         "optional": true
+        },
+        "ipv6_prefixes": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "network_card_index": {
+         "type": "number",
+         "optional": true
+        },
+        "network_interface_id": {
+         "type": "string",
+         "optional": true
+        },
+        "primary_ipv6": {
+         "type": "string",
+         "optional": true
+        },
+        "private_ip_address": {
+         "type": "string",
+         "optional": true
+        },
+        "security_groups": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "subnet_id": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "connection_tracking_specification": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "tcp_established_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "udp_stream_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "udp_timeout": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "ena_srd_specification": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "ena_srd_enabled": {
+            "type": "bool",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "ena_srd_udp_specification": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "ena_srd_udp_enabled": {
+               "type": "bool",
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "network_performance_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bandwidth_weighting": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "placement": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "affinity": {
+         "type": "string",
+         "optional": true
+        },
+        "availability_zone": {
+         "type": "string",
+         "optional": true
+        },
+        "group_id": {
+         "type": "string",
+         "optional": true
+        },
+        "group_name": {
+         "type": "string",
+         "optional": true
+        },
+        "host_id": {
+         "type": "string",
+         "optional": true
+        },
+        "host_resource_group_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "partition_number": {
+         "type": "number",
+         "optional": true
+        },
+        "spread_domain": {
+         "type": "string",
+         "optional": true
+        },
+        "tenancy": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "private_dns_name_options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_resource_name_dns_a_record": {
+         "type": "bool",
+         "optional": true
+        },
+        "enable_resource_name_dns_aaaa_record": {
+         "type": "bool",
+         "optional": true
+        },
+        "hostname_type": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "secondary_interfaces": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "delete_on_termination": {
+         "type": "bool",
+         "optional": true
+        },
+        "device_index": {
+         "type": "number",
+         "optional": true
+        },
+        "interface_type": {
+         "type": "string",
+         "optional": true
+        },
+        "network_card_index": {
+         "type": "number",
+         "optional": true
+        },
+        "private_ip_address_count": {
+         "type": "number",
+         "optional": true
+        },
+        "private_ip_addresses": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "secondary_subnet_id": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "tag_specifications": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "resource_type": {
+         "type": "string",
+         "optional": true
+        },
+        "tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_lb_target_group": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "arn_suffix": {
+      "type": "string",
+      "computed": true
+     },
+     "connection_termination": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "deregistration_delay": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_address_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "lambda_multi_value_headers_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "load_balancer_arns": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "computed": true
+     },
+     "load_balancing_algorithm_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "load_balancing_anomaly_mitigation": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "load_balancing_cross_zone_enabled": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "port": {
+      "type": "number",
+      "optional": true
+     },
+     "preserve_client_ip": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "protocol": {
+      "type": "string",
+      "optional": true
+     },
+     "protocol_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "proxy_protocol_v2": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "slow_start": {
+      "type": "number",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "target_control_port": {
+      "type": "number",
+      "optional": true
+     },
+     "target_type": {
+      "type": "string",
+      "optional": true
+     },
+     "vpc_id": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "health_check": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "healthy_threshold": {
+         "type": "number",
+         "optional": true
+        },
+        "interval": {
+         "type": "number",
+         "optional": true
+        },
+        "matcher": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "path": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "port": {
+         "type": "string",
+         "optional": true
+        },
+        "protocol": {
+         "type": "string",
+         "optional": true
+        },
+        "timeout": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "unhealthy_threshold": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "stickiness": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "cookie_duration": {
+         "type": "number",
+         "optional": true
+        },
+        "cookie_name": {
+         "type": "string",
+         "optional": true
+        },
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "target_failover": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "on_deregistration": {
+         "type": "string",
+         "required": true
+        },
+        "on_unhealthy": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "target_group_health": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "dns_failover": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "minimum_healthy_targets_count": {
+            "type": "string",
+            "optional": true
+           },
+           "minimum_healthy_targets_percentage": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        },
+        "unhealthy_state_routing": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "minimum_healthy_targets_count": {
+            "type": "number",
+            "optional": true
+           },
+           "minimum_healthy_targets_percentage": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "target_health_state": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "enable_unhealthy_connection_termination": {
+         "type": "bool",
+         "required": true
+        },
+        "unhealthy_draining_interval": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_lb": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "arn_suffix": {
+      "type": "string",
+      "computed": true
+     },
+     "client_keep_alive": {
+      "type": "number",
+      "optional": true
+     },
+     "customer_owned_ipv4_pool": {
+      "type": "string",
+      "optional": true
+     },
+     "desync_mitigation_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "dns_name": {
+      "type": "string",
+      "computed": true
+     },
+     "dns_record_client_routing_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "drop_invalid_header_fields": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_cross_zone_load_balancing": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_deletion_protection": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_http2": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_prefix_for_ipv6_source_nat": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "enable_tls_version_and_cipher_suite_headers": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_waf_fail_open": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_xff_client_port": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_zonal_shift": {
+      "type": "bool",
+      "optional": true
+     },
+     "enforce_security_group_inbound_rules_on_private_link_traffic": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "idle_timeout": {
+      "type": "number",
+      "optional": true
+     },
+     "internal": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "ip_address_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "load_balancer_type": {
+      "type": "string",
+      "optional": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "preserve_host_header": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "secondary_ips_auto_assigned_per_subnet": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "security_groups": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "subnets": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "vpc_id": {
+      "type": "string",
+      "computed": true
+     },
+     "xff_header_processing_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "zone_id": {
+      "type": "string",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "access_logs": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket": {
+         "type": "string",
+         "required": true
+        },
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "connection_logs": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket": {
+         "type": "string",
+         "required": true
+        },
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "health_check_logs": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket": {
+         "type": "string",
+         "required": true
+        },
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "ipam_pools": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "ipv4_ipam_pool_id": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "minimum_load_balancer_capacity": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "capacity_units": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     },
+     "subnet_mapping": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "allocation_id": {
+         "type": "string",
+         "optional": true
+        },
+        "ipv6_address": {
+         "type": "string",
+         "optional": true
+        },
+        "outpost_id": {
+         "type": "string",
+         "computed": true
+        },
+        "private_ipv4_address": {
+         "type": "string",
+         "optional": true
+        },
+        "subnet_id": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_lb_listener": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "alpn_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "certificate_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "load_balancer_arn": {
+      "type": "string",
+      "required": true
+     },
+     "port": {
+      "type": "number",
+      "optional": true
+     },
+     "protocol": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_issuer_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_leaf_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_subject_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_mtls_clientcert_validity_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_tls_cipher_suite_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_request_x_amzn_tls_version_header_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_allow_credentials_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_allow_headers_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_allow_methods_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_allow_origin_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_expose_headers_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_access_control_max_age_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_content_security_policy_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_server_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_strict_transport_security_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_x_content_type_options_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "routing_http_response_x_frame_options_header_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ssl_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tcp_idle_timeout_seconds": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "default_action": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "block": {
+       "attributes": {
+        "order": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "target_group_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "authenticate_cognito": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "authentication_request_extra_params": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true
+           },
+           "on_unauthenticated_request": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "scope": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "session_cookie_name": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "session_timeout": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "user_pool_arn": {
+            "type": "string",
+            "required": true
+           },
+           "user_pool_client_id": {
+            "type": "string",
+            "required": true
+           },
+           "user_pool_domain": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "authenticate_oidc": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "authentication_request_extra_params": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true
+           },
+           "authorization_endpoint": {
+            "type": "string",
+            "required": true
+           },
+           "client_id": {
+            "type": "string",
+            "required": true
+           },
+           "client_secret": {
+            "type": "string",
+            "required": true,
+            "sensitive": true
+           },
+           "issuer": {
+            "type": "string",
+            "required": true
+           },
+           "on_unauthenticated_request": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "scope": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "session_cookie_name": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "session_timeout": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "token_endpoint": {
+            "type": "string",
+            "required": true
+           },
+           "user_info_endpoint": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "fixed_response": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "content_type": {
+            "type": "string",
+            "required": true
+           },
+           "message_body": {
+            "type": "string",
+            "optional": true
+           },
+           "status_code": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "forward": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "stickiness": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "duration": {
+               "type": "number",
+               "required": true
+              },
+              "enabled": {
+               "type": "bool",
+               "optional": true
+              }
+             }
+            }
+           },
+           "target_group": {
+            "nesting_mode": "set",
+            "min_items": 1,
+            "max_items": 5,
+            "block": {
+             "attributes": {
+              "arn": {
+               "type": "string",
+               "required": true
+              },
+              "weight": {
+               "type": "number",
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "jwt_validation": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "issuer": {
+            "type": "string",
+            "required": true
+           },
+           "jwks_endpoint": {
+            "type": "string",
+            "required": true
+           }
+          },
+          "block_types": {
+           "additional_claim": {
+            "nesting_mode": "set",
+            "max_items": 10,
+            "block": {
+             "attributes": {
+              "format": {
+               "type": "string",
+               "required": true
+              },
+              "name": {
+               "type": "string",
+               "required": true
+              },
+              "values": {
+               "type": [
+                "set",
+                "string"
+               ],
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "redirect": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "host": {
+            "type": "string",
+            "optional": true
+           },
+           "path": {
+            "type": "string",
+            "optional": true
+           },
+           "port": {
+            "type": "string",
+            "optional": true
+           },
+           "protocol": {
+            "type": "string",
+            "optional": true
+           },
+           "query": {
+            "type": "string",
+            "optional": true
+           },
+           "status_code": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "mutual_authentication": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "advertise_trust_store_ca_names": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "ignore_client_certificate_expiry": {
+         "type": "bool",
+         "optional": true
+        },
+        "mode": {
+         "type": "string",
+         "required": true
+        },
+        "trust_store_arn": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_autoscaling_group": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "availability_zones": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "capacity_rebalance": {
+      "type": "bool",
+      "optional": true
+     },
+     "context": {
+      "type": "string",
+      "optional": true
+     },
+     "default_cooldown": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "default_instance_warmup": {
+      "type": "number",
+      "optional": true
+     },
+     "desired_capacity": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "desired_capacity_type": {
+      "type": "string",
+      "optional": true
+     },
+     "enabled_metrics": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "force_delete": {
+      "type": "bool",
+      "optional": true
+     },
+     "force_delete_warm_pool": {
+      "type": "bool",
+      "optional": true
+     },
+     "health_check_grace_period": {
+      "type": "number",
+      "optional": true
+     },
+     "health_check_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ignore_failed_scaling_activities": {
+      "type": "bool",
+      "optional": true
+     },
+     "launch_configuration": {
+      "type": "string",
+      "optional": true
+     },
+     "load_balancers": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "max_instance_lifetime": {
+      "type": "number",
+      "optional": true
+     },
+     "max_size": {
+      "type": "number",
+      "required": true
+     },
+     "metrics_granularity": {
+      "type": "string",
+      "optional": true
+     },
+     "min_elb_capacity": {
+      "type": "number",
+      "optional": true
+     },
+     "min_size": {
+      "type": "number",
+      "required": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "placement_group": {
+      "type": "string",
+      "optional": true
+     },
+     "predicted_capacity": {
+      "type": "number",
+      "computed": true
+     },
+     "protect_from_scale_in": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "service_linked_role_arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "suspended_processes": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "target_group_arns": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "termination_policies": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true
+     },
+     "vpc_zone_identifier": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "wait_for_capacity_timeout": {
+      "type": "string",
+      "optional": true
+     },
+     "wait_for_elb_capacity": {
+      "type": "number",
+      "optional": true
+     },
+     "warm_pool_size": {
+      "type": "number",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "availability_zone_distribution": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "capacity_distribution_strategy": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "capacity_reservation_specification": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "capacity_reservation_preference": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "capacity_reservation_target": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "capacity_reservation_ids": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true
+           },
+           "capacity_reservation_resource_group_arns": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "initial_lifecycle_hook": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "default_result": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "heartbeat_timeout": {
+         "type": "number",
+         "optional": true
+        },
+        "lifecycle_transition": {
+         "type": "string",
+         "required": true
+        },
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "notification_metadata": {
+         "type": "string",
+         "optional": true
+        },
+        "notification_target_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "role_arn": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "instance_lifecycle_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "retention_triggers": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "terminate_hook_abandon": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "instance_maintenance_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_healthy_percentage": {
+         "type": "number",
+         "required": true
+        },
+        "min_healthy_percentage": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     },
+     "instance_refresh": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "strategy": {
+         "type": "string",
+         "required": true
+        },
+        "triggers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        }
+       },
+       "block_types": {
+        "preferences": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "auto_rollback": {
+            "type": "bool",
+            "optional": true
+           },
+           "checkpoint_delay": {
+            "type": "string",
+            "optional": true
+           },
+           "checkpoint_percentages": {
+            "type": [
+             "list",
+             "number"
+            ],
+            "optional": true
+           },
+           "instance_warmup": {
+            "type": "string",
+            "optional": true
+           },
+           "max_healthy_percentage": {
+            "type": "number",
+            "optional": true
+           },
+           "min_healthy_percentage": {
+            "type": "number",
+            "optional": true
+           },
+           "scale_in_protected_instances": {
+            "type": "string",
+            "optional": true
+           },
+           "skip_matching": {
+            "type": "bool",
+            "optional": true
+           },
+           "standby_instances": {
+            "type": "string",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "alarm_specification": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "alarms": {
+               "type": [
+                "list",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "launch_template": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "version": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "mixed_instances_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "instances_distribution": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "on_demand_allocation_strategy": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "on_demand_base_capacity": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "on_demand_percentage_above_base_capacity": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "spot_allocation_strategy": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "spot_instance_pools": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "spot_max_price": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        },
+        "launch_template": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "launch_template_specification": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "launch_template_id": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              },
+              "launch_template_name": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              },
+              "version": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              }
+             }
+            }
+           },
+           "override": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "instance_type": {
+               "type": "string",
+               "optional": true
+              },
+              "weighted_capacity": {
+               "type": "string",
+               "optional": true
+              }
+             },
+             "block_types": {
+              "instance_requirements": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "accelerator_manufacturers": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "accelerator_names": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "accelerator_types": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "allowed_instance_types": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "bare_metal": {
+                  "type": "string",
+                  "optional": true
+                 },
+                 "burstable_performance": {
+                  "type": "string",
+                  "optional": true
+                 },
+                 "cpu_manufacturers": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "excluded_instance_types": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "instance_generations": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "local_storage": {
+                  "type": "string",
+                  "optional": true
+                 },
+                 "local_storage_types": {
+                  "type": [
+                   "set",
+                   "string"
+                  ],
+                  "optional": true
+                 },
+                 "max_spot_price_as_percentage_of_optimal_on_demand_price": {
+                  "type": "number",
+                  "optional": true
+                 },
+                 "on_demand_max_price_percentage_over_lowest_price": {
+                  "type": "number",
+                  "optional": true
+                 },
+                 "require_hibernate_support": {
+                  "type": "bool",
+                  "optional": true
+                 },
+                 "spot_max_price_percentage_over_lowest_price": {
+                  "type": "number",
+                  "optional": true
+                 }
+                },
+                "block_types": {
+                 "accelerator_count": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "accelerator_total_memory_mib": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "baseline_ebs_bandwidth_mbps": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "memory_gib_per_vcpu": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "memory_mib": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "network_bandwidth_gbps": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "network_interface_count": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "total_local_storage_gb": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 },
+                 "vcpu_count": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "max": {
+                     "type": "number",
+                     "optional": true
+                    },
+                    "min": {
+                     "type": "number",
+                     "optional": true
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "launch_template_specification": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "launch_template_id": {
+                  "type": "string",
+                  "optional": true,
+                  "computed": true
+                 },
+                 "launch_template_name": {
+                  "type": "string",
+                  "optional": true,
+                  "computed": true
+                 },
+                 "version": {
+                  "type": "string",
+                  "optional": true,
+                  "computed": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "tag": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "key": {
+         "type": "string",
+         "required": true
+        },
+        "propagate_at_launch": {
+         "type": "bool",
+         "required": true
+        },
+        "value": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "traffic_source": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "identifier": {
+         "type": "string",
+         "required": true
+        },
+        "type": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "warm_pool": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_group_prepared_capacity": {
+         "type": "number",
+         "optional": true
+        },
+        "min_size": {
+         "type": "number",
+         "optional": true
+        },
+        "pool_state": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "instance_reuse_policy": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "reuse_on_scale_in": {
+            "type": "bool",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_ecr_repository": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "force_delete": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "image_tag_mutability": {
+      "type": "string",
+      "optional": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "registry_id": {
+      "type": "string",
+      "computed": true
+     },
+     "repository_url": {
+      "type": "string",
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "encryption_configuration": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "encryption_type": {
+         "type": "string",
+         "optional": true
+        },
+        "kms_key": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "image_scanning_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "scan_on_push": {
+         "type": "bool",
+         "required": true
+        }
+       }
+      }
+     },
+     "image_tag_mutability_exclusion_filter": {
+      "nesting_mode": "list",
+      "max_items": 5,
+      "block": {
+       "attributes": {
+        "filter": {
+         "type": "string",
+         "required": true
+        },
+        "filter_type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_lambda_function": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "architectures": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "code_sha256": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "code_signing_config_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "filename": {
+      "type": "string",
+      "optional": true
+     },
+     "function_name": {
+      "type": "string",
+      "required": true
+     },
+     "handler": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "image_uri": {
+      "type": "string",
+      "optional": true
+     },
+     "invoke_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "kms_key_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "last_modified": {
+      "type": "string",
+      "computed": true
+     },
+     "layers": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true
+     },
+     "memory_size": {
+      "type": "number",
+      "optional": true
+     },
+     "package_type": {
+      "type": "string",
+      "optional": true
+     },
+     "publish": {
+      "type": "bool",
+      "optional": true
+     },
+     "publish_to": {
+      "type": "string",
+      "optional": true
+     },
+     "qualified_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "qualified_invoke_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "replace_security_groups_on_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "replacement_security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "reserved_concurrent_executions": {
+      "type": "number",
+      "optional": true
+     },
+     "response_streaming_invoke_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "role": {
+      "type": "string",
+      "required": true
+     },
+     "runtime": {
+      "type": "string",
+      "optional": true
+     },
+     "s3_bucket": {
+      "type": "string",
+      "optional": true
+     },
+     "s3_key": {
+      "type": "string",
+      "optional": true
+     },
+     "s3_object_version": {
+      "type": "string",
+      "optional": true
+     },
+     "signing_job_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "signing_profile_version_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "skip_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "source_code_hash": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "source_code_size": {
+      "type": "number",
+      "computed": true
+     },
+     "source_kms_key_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "timeout": {
+      "type": "number",
+      "optional": true
+     },
+     "use_resource_timeout_for_propagation": {
+      "type": "bool",
+      "optional": true
+     },
+     "version": {
+      "type": "string",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "accelerator_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "accelerator_memory_size": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     },
+     "capacity_provider_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "lambda_managed_instances_capacity_provider_config": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "capacity_provider_arn": {
+            "type": "string",
+            "required": true
+           },
+           "execution_environment_memory_gib_per_vcpu": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "per_execution_environment_max_concurrency": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "dead_letter_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "target_arn": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "durable_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "execution_timeout": {
+         "type": "number",
+         "required": true
+        },
+        "kms_key_arn": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "retention_period": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "environment": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "variables": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        }
+       }
+      }
+     },
+     "ephemeral_storage": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "size": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "file_system_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "arn": {
+         "type": "string",
+         "required": true
+        },
+        "local_mount_path": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "image_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "command": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "entry_point": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "working_directory": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "logging_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "application_log_level": {
+         "type": "string",
+         "optional": true
+        },
+        "log_format": {
+         "type": "string",
+         "required": true
+        },
+        "log_group": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "system_log_level": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "snap_start": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "apply_on": {
+         "type": "string",
+         "required": true
+        },
+        "optimization_status": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     },
+     "tenancy_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "tenant_isolation_mode": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "tracing_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "mode": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "vpc_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "ipv6_allowed_for_dual_stack": {
+         "type": "bool",
+         "optional": true
+        },
+        "security_group_ids": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "subnet_ids": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "vpc_id": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_ecs_cluster": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "execute_command_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "kms_key_id": {
+            "type": "string",
+            "optional": true
+           },
+           "logging": {
+            "type": "string",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "log_configuration": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "cloud_watch_encryption_enabled": {
+               "type": "bool",
+               "optional": true
+              },
+              "cloud_watch_log_group_name": {
+               "type": "string",
+               "optional": true
+              },
+              "s3_bucket_encryption_enabled": {
+               "type": "bool",
+               "optional": true
+              },
+              "s3_bucket_name": {
+               "type": "string",
+               "optional": true
+              },
+              "s3_key_prefix": {
+               "type": "string",
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "managed_storage_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "fargate_ephemeral_storage_kms_key_id": {
+            "type": "string",
+            "optional": true
+           },
+           "kms_key_id": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "service_connect_defaults": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "namespace": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "setting": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "value": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_ecs_task_definition": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "arn_without_revision": {
+      "type": "string",
+      "computed": true
+     },
+     "container_definitions": {
+      "type": "string",
+      "required": true
+     },
+     "cpu": {
+      "type": "string",
+      "optional": true
+     },
+     "enable_fault_injection": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "execution_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "family": {
+      "type": "string",
+      "required": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ipc_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "memory": {
+      "type": "string",
+      "optional": true
+     },
+     "network_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "pid_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "requires_compatibilities": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "revision": {
+      "type": "number",
+      "computed": true
+     },
+     "skip_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "task_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "track_latest": {
+      "type": "bool",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "ephemeral_storage": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "size_in_gib": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     },
+     "placement_constraints": {
+      "nesting_mode": "set",
+      "max_items": 10,
+      "block": {
+       "attributes": {
+        "expression": {
+         "type": "string",
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "proxy_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "container_name": {
+         "type": "string",
+         "required": true
+        },
+        "properties": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "runtime_platform": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "cpu_architecture": {
+         "type": "string",
+         "optional": true
+        },
+        "operating_system_family": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "volume": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "configure_at_launch": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "host_path": {
+         "type": "string",
+         "optional": true
+        },
+        "name": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "docker_volume_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "autoprovision": {
+            "type": "bool",
+            "optional": true
+           },
+           "driver": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "driver_opts": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true
+           },
+           "labels": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true
+           },
+           "scope": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "efs_volume_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "file_system_id": {
+            "type": "string",
+            "required": true
+           },
+           "root_directory": {
+            "type": "string",
+            "optional": true
+           },
+           "transit_encryption": {
+            "type": "string",
+            "optional": true
+           },
+           "transit_encryption_port": {
+            "type": "number",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "authorization_config": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "access_point_id": {
+               "type": "string",
+               "optional": true
+              },
+              "iam": {
+               "type": "string",
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "fsx_windows_file_server_volume_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "file_system_id": {
+            "type": "string",
+            "required": true
+           },
+           "root_directory": {
+            "type": "string",
+            "required": true
+           }
+          },
+          "block_types": {
+           "authorization_config": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "credentials_parameter": {
+               "type": "string",
+               "required": true
+              },
+              "domain": {
+               "type": "string",
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "s3files_volume_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "access_point_arn": {
+            "type": "string",
+            "optional": true
+           },
+           "file_system_arn": {
+            "type": "string",
+            "required": true
+           },
+           "root_directory": {
+            "type": "string",
+            "optional": true
+           },
+           "transit_encryption_port": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_ecs_service": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "availability_zone_rebalancing": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "cluster": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "deployment_maximum_percent": {
+      "type": "number",
+      "optional": true
+     },
+     "deployment_minimum_healthy_percent": {
+      "type": "number",
+      "optional": true
+     },
+     "desired_count": {
+      "type": "number",
+      "optional": true
+     },
+     "enable_ecs_managed_tags": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_execute_command": {
+      "type": "bool",
+      "optional": true
+     },
+     "force_delete": {
+      "type": "bool",
+      "optional": true
+     },
+     "force_new_deployment": {
+      "type": "bool",
+      "optional": true
+     },
+     "health_check_grace_period_seconds": {
+      "type": "number",
+      "optional": true
+     },
+     "iam_role": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "launch_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "platform_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "propagate_tags": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "scheduling_strategy": {
+      "type": "string",
+      "optional": true
+     },
+     "sigint_rollback": {
+      "type": "bool",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "task_definition": {
+      "type": "string",
+      "optional": true
+     },
+     "triggers": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "wait_for_steady_state": {
+      "type": "bool",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "alarms": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "alarm_names": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "enable": {
+         "type": "bool",
+         "required": true
+        },
+        "rollback": {
+         "type": "bool",
+         "required": true
+        }
+       }
+      }
+     },
+     "capacity_provider_strategy": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "base": {
+         "type": "number",
+         "optional": true
+        },
+        "capacity_provider": {
+         "type": "string",
+         "required": true
+        },
+        "weight": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "deployment_circuit_breaker": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable": {
+         "type": "bool",
+         "required": true
+        },
+        "rollback": {
+         "type": "bool",
+         "required": true
+        }
+       }
+      }
+     },
+     "deployment_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bake_time_in_minutes": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "strategy": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "canary_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "canary_bake_time_in_minutes": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "canary_percent": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "lifecycle_hook": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "hook_details": {
+            "type": "string",
+            "optional": true
+           },
+           "hook_target_arn": {
+            "type": "string",
+            "optional": true
+           },
+           "lifecycle_stages": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "required": true
+           },
+           "role_arn": {
+            "type": "string",
+            "optional": true
+           },
+           "target_type": {
+            "type": "string",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "timeout_configuration": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "action": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              },
+              "timeout_in_minutes": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "linear_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "step_bake_time_in_minutes": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "step_percent": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "deployment_controller": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "type": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "load_balancer": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "container_name": {
+         "type": "string",
+         "required": true
+        },
+        "container_port": {
+         "type": "number",
+         "required": true
+        },
+        "elb_name": {
+         "type": "string",
+         "optional": true
+        },
+        "target_group_arn": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "advanced_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "alternate_target_group_arn": {
+            "type": "string",
+            "required": true
+           },
+           "production_listener_rule": {
+            "type": "string",
+            "required": true
+           },
+           "role_arn": {
+            "type": "string",
+            "required": true
+           },
+           "test_listener_rule": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "network_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "assign_public_ip": {
+         "type": "bool",
+         "optional": true
+        },
+        "security_groups": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "subnets": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        }
+       }
+      }
+     },
+     "ordered_placement_strategy": {
+      "nesting_mode": "list",
+      "max_items": 5,
+      "block": {
+       "attributes": {
+        "field": {
+         "type": "string",
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "placement_constraints": {
+      "nesting_mode": "set",
+      "max_items": 10,
+      "block": {
+       "attributes": {
+        "expression": {
+         "type": "string",
+         "optional": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "service_connect_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "required": true
+        },
+        "namespace": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "access_log_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "format": {
+            "type": "string",
+            "required": true
+           },
+           "include_query_parameters": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "log_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "log_driver": {
+            "type": "string",
+            "required": true
+           },
+           "options": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           }
+          },
+          "block_types": {
+           "secret_option": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "name": {
+               "type": "string",
+               "required": true
+              },
+              "value_from": {
+               "type": "string",
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "service": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "discovery_name": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "ingress_port_override": {
+            "type": "number",
+            "optional": true
+           },
+           "port_name": {
+            "type": "string",
+            "required": true
+           }
+          },
+          "block_types": {
+           "client_alias": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "dns_name": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              },
+              "port": {
+               "type": "number",
+               "required": true
+              }
+             },
+             "block_types": {
+              "test_traffic_rules": {
+               "nesting_mode": "list",
+               "block": {
+                "block_types": {
+                 "header": {
+                  "nesting_mode": "list",
+                  "max_items": 1,
+                  "block": {
+                   "attributes": {
+                    "name": {
+                     "type": "string",
+                     "required": true
+                    }
+                   },
+                   "block_types": {
+                    "value": {
+                     "nesting_mode": "list",
+                     "min_items": 1,
+                     "max_items": 1,
+                     "block": {
+                      "attributes": {
+                       "exact": {
+                        "type": "string",
+                        "required": true
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "timeout": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "idle_timeout_seconds": {
+               "type": "number",
+               "optional": true
+              },
+              "per_request_timeout_seconds": {
+               "type": "number",
+               "optional": true
+              }
+             }
+            }
+           },
+           "tls": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "kms_key": {
+               "type": "string",
+               "optional": true
+              },
+              "role_arn": {
+               "type": "string",
+               "optional": true
+              }
+             },
+             "block_types": {
+              "issuer_cert_authority": {
+               "nesting_mode": "list",
+               "min_items": 1,
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "aws_pca_authority_arn": {
+                  "type": "string",
+                  "required": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "service_registries": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "container_name": {
+         "type": "string",
+         "optional": true
+        },
+        "container_port": {
+         "type": "number",
+         "optional": true
+        },
+        "port": {
+         "type": "number",
+         "optional": true
+        },
+        "registry_arn": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "volume_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "managed_ebs_volume": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "encrypted": {
+            "type": "bool",
+            "optional": true
+           },
+           "file_system_type": {
+            "type": "string",
+            "optional": true
+           },
+           "iops": {
+            "type": "number",
+            "optional": true
+           },
+           "kms_key_id": {
+            "type": "string",
+            "optional": true
+           },
+           "role_arn": {
+            "type": "string",
+            "required": true
+           },
+           "size_in_gb": {
+            "type": "number",
+            "optional": true
+           },
+           "snapshot_id": {
+            "type": "string",
+            "optional": true
+           },
+           "throughput": {
+            "type": "number",
+            "optional": true
+           },
+           "volume_initialization_rate": {
+            "type": "number",
+            "optional": true
+           },
+           "volume_type": {
+            "type": "string",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "tag_specifications": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "propagate_tags": {
+               "type": "string",
+               "optional": true
+              },
+              "resource_type": {
+               "type": "string",
+               "required": true
+              },
+              "tags": {
+               "type": [
+                "map",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "vpc_lattice_configurations": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "port_name": {
+         "type": "string",
+         "required": true
+        },
+        "role_arn": {
+         "type": "string",
+         "required": true
+        },
+        "target_group_arn": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_eks_cluster": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "bootstrap_self_managed_addons": {
+      "type": "bool",
+      "optional": true
+     },
+     "certificate_authority": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "data": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "cluster_id": {
+      "type": "string",
+      "computed": true
+     },
+     "created_at": {
+      "type": "string",
+      "computed": true
+     },
+     "deletion_protection": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "enabled_cluster_log_types": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "force_update_version": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "identity": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "oidc": [
+          "list",
+          [
+           "object",
+           {
+            "issuer": "string"
+           }
+          ]
+         ]
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "platform_version": {
+      "type": "string",
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "role_arn": {
+      "type": "string",
+      "required": true
+     },
+     "status": {
+      "type": "string",
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "access_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "authentication_mode": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "bootstrap_cluster_creator_admin_permissions": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "compute_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "node_pools": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "node_role_arn": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "control_plane_scaling_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "tier": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "encryption_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "resources": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        }
+       },
+       "block_types": {
+        "provider": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "key_arn": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "kube_api_server_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "event_ttl": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "service_node_port_range": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max_port": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "min_port": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "kube_controller_manager_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "horizontal_pod_autoscaler_controller_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "horizontal_pod_autoscaler_sync_period": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "pod_gc_controller_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "terminated_pod_gc_threshold": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "kube_scheduler_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "node_resources_fit": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "scoring_strategy": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "type": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              }
+             },
+             "block_types": {
+              "resource": {
+               "nesting_mode": "list",
+               "block": {
+                "attributes": {
+                 "name": {
+                  "type": "string",
+                  "optional": true,
+                  "computed": true
+                 },
+                 "weight": {
+                  "type": "number",
+                  "optional": true,
+                  "computed": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "kubernetes_network_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "ip_family": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "service_ipv4_cidr": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "service_ipv6_cidr": {
+         "type": "string",
+         "computed": true
+        }
+       },
+       "block_types": {
+        "elastic_load_balancing": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enabled": {
+            "type": "bool",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "outpost_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "control_plane_instance_type": {
+         "type": "string",
+         "required": true
+        },
+        "etcd_instance_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "outpost_arns": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        }
+       },
+       "block_types": {
+        "control_plane_placement": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "group_name": {
+            "type": "string",
+            "optional": true
+           },
+           "spread_level": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "etcd_placement": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "spread_level": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "remote_network_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "remote_node_networks": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "cidrs": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true
+           }
+          }
+         }
+        },
+        "remote_pod_networks": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "cidrs": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "storage_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "block_storage": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enabled": {
+            "type": "bool",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "upgrade_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "support_type": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "vpc_config": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "cluster_security_group_id": {
+         "type": "string",
+         "computed": true
+        },
+        "control_plane_egress_mode": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "endpoint_private_access": {
+         "type": "bool",
+         "optional": true
+        },
+        "endpoint_public_access": {
+         "type": "bool",
+         "optional": true
+        },
+        "public_access_cidrs": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "security_group_ids": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "subnet_ids": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "vpc_id": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     },
+     "zonal_shift_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_eks_node_group": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "ami_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "capacity_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "cluster_name": {
+      "type": "string",
+      "required": true
+     },
+     "disk_size": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "force_update_version": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_types": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "labels": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "node_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "node_group_name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "node_role_arn": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "release_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "resources": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "autoscaling_groups": [
+          "list",
+          [
+           "object",
+           {
+            "name": "string"
+           }
+          ]
+         ],
+         "remote_access_security_group_id": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "status": {
+      "type": "string",
+      "computed": true
+     },
+     "subnet_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "required": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "launch_template": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "name": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "version": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "node_repair_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "max_parallel_nodes_repaired_count": {
+         "type": "number",
+         "optional": true
+        },
+        "max_parallel_nodes_repaired_percentage": {
+         "type": "number",
+         "optional": true
+        },
+        "max_unhealthy_node_threshold_count": {
+         "type": "number",
+         "optional": true
+        },
+        "max_unhealthy_node_threshold_percentage": {
+         "type": "number",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "node_repair_config_overrides": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "min_repair_wait_time_mins": {
+            "type": "number",
+            "required": true
+           },
+           "node_monitoring_condition": {
+            "type": "string",
+            "required": true
+           },
+           "node_unhealthy_reason": {
+            "type": "string",
+            "required": true
+           },
+           "repair_action": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "remote_access": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "ec2_ssh_key": {
+         "type": "string",
+         "optional": true
+        },
+        "source_security_group_ids": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        }
+       }
+      }
+     },
+     "scaling_config": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "desired_size": {
+         "type": "number",
+         "required": true
+        },
+        "max_size": {
+         "type": "number",
+         "required": true
+        },
+        "min_size": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     },
+     "taint": {
+      "nesting_mode": "set",
+      "max_items": 50,
+      "block": {
+       "attributes": {
+        "effect": {
+         "type": "string",
+         "required": true
+        },
+        "key": {
+         "type": "string",
+         "required": true
+        },
+        "value": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "update_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_unavailable": {
+         "type": "number",
+         "optional": true
+        },
+        "max_unavailable_percentage": {
+         "type": "number",
+         "optional": true
+        },
+        "update_strategy": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "warm_pool_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_group_prepared_capacity": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "min_size": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "pool_state": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "reuse_on_scale_in": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_db_subnet_group": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "subnet_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "required": true
+     },
+     "supported_network_types": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "vpc_id": {
+      "type": "string",
+      "computed": true
+     }
+    }
+   }
+  },
+  "aws_db_instance": {
+   "version": 2,
+   "block": {
+    "attributes": {
+     "address": {
+      "type": "string",
+      "computed": true
+     },
+     "allocated_storage": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "allow_major_version_upgrade": {
+      "type": "bool",
+      "optional": true
+     },
+     "apply_immediately": {
+      "type": "bool",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "auto_minor_version_upgrade": {
+      "type": "bool",
+      "optional": true
+     },
+     "availability_zone": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "backup_retention_period": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "backup_target": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "backup_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ca_cert_identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "character_set_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "copy_tags_to_snapshot": {
+      "type": "bool",
+      "optional": true
+     },
+     "custom_iam_instance_profile": {
+      "type": "string",
+      "optional": true
+     },
+     "customer_owned_ip_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "database_insights_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_subnet_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "dedicated_log_volume": {
+      "type": "bool",
+      "optional": true
+     },
+     "delete_automated_backups": {
+      "type": "bool",
+      "optional": true
+     },
+     "deletion_protection": {
+      "type": "bool",
+      "optional": true
+     },
+     "domain": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_auth_secret_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_dns_ips": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true
+     },
+     "domain_fqdn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "domain_iam_role_name": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_ou": {
+      "type": "string",
+      "optional": true
+     },
+     "enabled_cloudwatch_logs_exports": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "engine": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_lifecycle_support": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version_actual": {
+      "type": "string",
+      "computed": true
+     },
+     "final_snapshot_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "hosted_zone_id": {
+      "type": "string",
+      "computed": true
+     },
+     "iam_database_authentication_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "identifier_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_class": {
+      "type": "string",
+      "required": true
+     },
+     "iops": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "latest_restorable_time": {
+      "type": "string",
+      "computed": true
+     },
+     "license_model": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "listener_endpoint": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "address": "string",
+         "hosted_zone_id": "string",
+         "port": "number"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "maintenance_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "manage_master_user_password": {
+      "type": "bool",
+      "optional": true
+     },
+     "master_user_secret": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "kms_key_id": "string",
+         "secret_arn": "string",
+         "secret_status": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "master_user_secret_kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "max_allocated_storage": {
+      "type": "number",
+      "optional": true
+     },
+     "monitoring_interval": {
+      "type": "number",
+      "optional": true
+     },
+     "monitoring_role_arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "multi_az": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "multi_tenant": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "nchar_character_set_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "network_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "option_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "parameter_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "password": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "password_wo": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "password_wo_version": {
+      "type": "number",
+      "optional": true
+     },
+     "performance_insights_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "performance_insights_kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "performance_insights_retention_period": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "port": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "publicly_accessible": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "replica_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "replicas": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true
+     },
+     "replicate_source_db": {
+      "type": "string",
+      "optional": true
+     },
+     "replicate_source_db_cluster": {
+      "type": "string",
+      "optional": true
+     },
+     "resource_id": {
+      "type": "string",
+      "computed": true
+     },
+     "skip_final_snapshot": {
+      "type": "bool",
+      "optional": true
+     },
+     "snapshot_identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "status": {
+      "type": "string",
+      "computed": true
+     },
+     "storage_encrypted": {
+      "type": "bool",
+      "optional": true
+     },
+     "storage_throughput": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "storage_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "timezone": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "upgrade_rollout_order": {
+      "type": "string",
+      "computed": true
+     },
+     "upgrade_storage_config": {
+      "type": "bool",
+      "optional": true
+     },
+     "username": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "vpc_security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "warning_event_categories": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     }
+    },
+    "block_types": {
+     "blue_green_update": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "restore_to_point_in_time": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "restore_time": {
+         "type": "string",
+         "optional": true
+        },
+        "source_db_instance_automated_backups_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "source_db_instance_identifier": {
+         "type": "string",
+         "optional": true
+        },
+        "source_dbi_resource_id": {
+         "type": "string",
+         "optional": true
+        },
+        "use_latest_restorable_time": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "s3_import": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket_name": {
+         "type": "string",
+         "required": true
+        },
+        "bucket_prefix": {
+         "type": "string",
+         "optional": true
+        },
+        "ingestion_role": {
+         "type": "string",
+         "required": true
+        },
+        "source_engine": {
+         "type": "string",
+         "required": true
+        },
+        "source_engine_version": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_rds_cluster": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "allocated_storage": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "allow_major_version_upgrade": {
+      "type": "bool",
+      "optional": true
+     },
+     "apply_immediately": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "auto_minor_version_upgrade": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "availability_zones": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "backtrack_window": {
+      "type": "number",
+      "optional": true
+     },
+     "backup_retention_period": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "ca_certificate_identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ca_certificate_valid_till": {
+      "type": "string",
+      "computed": true
+     },
+     "cluster_identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "cluster_identifier_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "cluster_members": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "cluster_resource_id": {
+      "type": "string",
+      "computed": true
+     },
+     "cluster_scalability_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "copy_tags_to_snapshot": {
+      "type": "bool",
+      "optional": true
+     },
+     "database_insights_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "database_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_cluster_instance_class": {
+      "type": "string",
+      "optional": true
+     },
+     "db_cluster_parameter_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_instance_parameter_group_name": {
+      "type": "string",
+      "optional": true
+     },
+     "db_subnet_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_system_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "delete_automated_backups": {
+      "type": "bool",
+      "optional": true
+     },
+     "deletion_protection": {
+      "type": "bool",
+      "optional": true
+     },
+     "domain": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_iam_role_name": {
+      "type": "string",
+      "optional": true
+     },
+     "enable_global_write_forwarding": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_http_endpoint": {
+      "type": "bool",
+      "optional": true
+     },
+     "enable_local_write_forwarding": {
+      "type": "bool",
+      "optional": true
+     },
+     "enabled_cloudwatch_logs_exports": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "engine": {
+      "type": "string",
+      "required": true
+     },
+     "engine_lifecycle_support": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "engine_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version_actual": {
+      "type": "string",
+      "computed": true
+     },
+     "final_snapshot_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "global_cluster_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "hosted_zone_id": {
+      "type": "string",
+      "computed": true
+     },
+     "iam_database_authentication_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "iam_roles": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "iops": {
+      "type": "number",
+      "optional": true
+     },
+     "kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "manage_master_user_password": {
+      "type": "bool",
+      "optional": true
+     },
+     "master_password": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "master_password_wo": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "master_password_wo_version": {
+      "type": "number",
+      "optional": true
+     },
+     "master_user_secret": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "kms_key_id": "string",
+         "secret_arn": "string",
+         "secret_status": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "master_user_secret_kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "master_username": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "monitoring_interval": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "monitoring_role_arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "network_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "performance_insights_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "performance_insights_kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "performance_insights_retention_period": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "port": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "preferred_backup_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "preferred_maintenance_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "publicly_accessible": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "reader_endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "replication_source_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "skip_final_snapshot": {
+      "type": "bool",
+      "optional": true
+     },
+     "snapshot_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "source_region": {
+      "type": "string",
+      "optional": true
+     },
+     "storage_encrypted": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "storage_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "upgrade_rollout_order": {
+      "type": "string",
+      "computed": true
+     },
+     "vpc_security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "warning_event_categories": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     }
+    },
+    "block_types": {
+     "restore_to_point_in_time": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "restore_to_time": {
+         "type": "string",
+         "optional": true
+        },
+        "restore_type": {
+         "type": "string",
+         "optional": true
+        },
+        "source_cluster_identifier": {
+         "type": "string",
+         "optional": true
+        },
+        "source_cluster_resource_id": {
+         "type": "string",
+         "optional": true
+        },
+        "use_latest_restorable_time": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "s3_import": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket_name": {
+         "type": "string",
+         "required": true
+        },
+        "bucket_prefix": {
+         "type": "string",
+         "optional": true
+        },
+        "ingestion_role": {
+         "type": "string",
+         "required": true
+        },
+        "source_engine": {
+         "type": "string",
+         "required": true
+        },
+        "source_engine_version": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "scaling_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "auto_pause": {
+         "type": "bool",
+         "optional": true
+        },
+        "max_capacity": {
+         "type": "number",
+         "optional": true
+        },
+        "min_capacity": {
+         "type": "number",
+         "optional": true
+        },
+        "seconds_before_timeout": {
+         "type": "number",
+         "optional": true
+        },
+        "seconds_until_auto_pause": {
+         "type": "number",
+         "optional": true
+        },
+        "timeout_action": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "serverlessv2_scaling_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_capacity": {
+         "type": "number",
+         "required": true
+        },
+        "min_capacity": {
+         "type": "number",
+         "required": true
+        },
+        "seconds_until_auto_pause": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_rds_cluster_instance": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "apply_immediately": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "auto_minor_version_upgrade": {
+      "type": "bool",
+      "optional": true
+     },
+     "availability_zone": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ca_cert_identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "cluster_identifier": {
+      "type": "string",
+      "required": true
+     },
+     "copy_tags_to_snapshot": {
+      "type": "bool",
+      "optional": true
+     },
+     "custom_iam_instance_profile": {
+      "type": "string",
+      "optional": true
+     },
+     "db_parameter_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "db_subnet_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "dbi_resource_id": {
+      "type": "string",
+      "computed": true
+     },
+     "endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "engine": {
+      "type": "string",
+      "required": true
+     },
+     "engine_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version_actual": {
+      "type": "string",
+      "computed": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "identifier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "identifier_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "instance_class": {
+      "type": "string",
+      "required": true
+     },
+     "kms_key_id": {
+      "type": "string",
+      "computed": true
+     },
+     "monitoring_interval": {
+      "type": "number",
+      "optional": true
+     },
+     "monitoring_role_arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "network_type": {
+      "type": "string",
+      "computed": true
+     },
+     "performance_insights_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "performance_insights_kms_key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "performance_insights_retention_period": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "port": {
+      "type": "number",
+      "computed": true
+     },
+     "preferred_backup_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "preferred_maintenance_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "promotion_tier": {
+      "type": "number",
+      "optional": true
+     },
+     "publicly_accessible": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "storage_encrypted": {
+      "type": "bool",
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "warning_event_categories": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "writer": {
+      "type": "bool",
+      "computed": true
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "aws_dynamodb_table": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "billing_mode": {
+      "type": "string",
+      "optional": true
+     },
+     "deletion_protection_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "hash_key": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "range_key": {
+      "type": "string",
+      "optional": true
+     },
+     "read_capacity": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "restore_backup_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "restore_date_time": {
+      "type": "string",
+      "optional": true
+     },
+     "restore_source_name": {
+      "type": "string",
+      "optional": true
+     },
+     "restore_source_table_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "restore_to_latest_time": {
+      "type": "bool",
+      "optional": true
+     },
+     "stream_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "stream_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "stream_label": {
+      "type": "string",
+      "computed": true
+     },
+     "stream_view_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "table_class": {
+      "type": "string",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "write_capacity": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "attribute": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "global_secondary_index": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "hash_key": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "deprecated": true
+        },
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "non_key_attributes": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "projection_type": {
+         "type": "string",
+         "required": true
+        },
+        "range_key": {
+         "type": "string",
+         "optional": true,
+         "deprecated": true
+        },
+        "read_capacity": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "write_capacity": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "key_schema": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "attribute_name": {
+            "type": "string",
+            "required": true
+           },
+           "key_type": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "on_demand_throughput": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "max_read_request_units": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "max_write_request_units": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "warm_throughput": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "read_units_per_second": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "write_units_per_second": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "global_table_witness": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "region_name": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "import_table": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "input_compression_type": {
+         "type": "string",
+         "optional": true
+        },
+        "input_format": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "input_format_options": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "csv": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "delimiter": {
+               "type": "string",
+               "optional": true
+              },
+              "header_list": {
+               "type": [
+                "set",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "s3_bucket_source": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "bucket": {
+            "type": "string",
+            "required": true
+           },
+           "bucket_owner": {
+            "type": "string",
+            "optional": true
+           },
+           "key_prefix": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "local_secondary_index": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "non_key_attributes": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "projection_type": {
+         "type": "string",
+         "required": true
+        },
+        "range_key": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "on_demand_throughput": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "max_read_request_units": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "max_write_request_units": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "point_in_time_recovery": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "required": true
+        },
+        "recovery_period_in_days": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "replica": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "arn": {
+         "type": "string",
+         "computed": true
+        },
+        "consistency_mode": {
+         "type": "string",
+         "optional": true
+        },
+        "deletion_protection_enabled": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        },
+        "kms_key_arn": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "point_in_time_recovery": {
+         "type": "bool",
+         "optional": true
+        },
+        "propagate_tags": {
+         "type": "bool",
+         "optional": true
+        },
+        "region_name": {
+         "type": "string",
+         "required": true
+        },
+        "stream_arn": {
+         "type": "string",
+         "computed": true
+        },
+        "stream_label": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     },
+     "server_side_encryption": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "required": true
+        },
+        "kms_key_arn": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "ttl": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "attribute_name": {
+         "type": "string",
+         "optional": true
+        },
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "warm_throughput": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "read_units_per_second": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "write_units_per_second": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_elasticache_subnet_group": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "subnet_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "required": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "vpc_id": {
+      "type": "string",
+      "computed": true
+     }
+    }
+   }
+  },
+  "aws_elasticache_replication_group": {
+   "version": 3,
+   "block": {
+    "attributes": {
+     "apply_immediately": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "at_rest_encryption_enabled": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "auth_token": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "auth_token_update_strategy": {
+      "type": "string",
+      "optional": true
+     },
+     "auth_token_wo": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "auth_token_wo_version": {
+      "type": "number",
+      "optional": true
+     },
+     "auto_minor_version_upgrade": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "automatic_failover_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "cluster_enabled": {
+      "type": "bool",
+      "computed": true
+     },
+     "cluster_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "configuration_endpoint_address": {
+      "type": "string",
+      "computed": true
+     },
+     "data_tiering_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "required": true
+     },
+     "durability": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "engine_version_actual": {
+      "type": "string",
+      "computed": true
+     },
+     "final_snapshot_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "global_replication_group_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_discovery": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "kms_key_id": {
+      "type": "string",
+      "optional": true
+     },
+     "maintenance_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "member_clusters": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "computed": true
+     },
+     "multi_az_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "network_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "node_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "notification_topic_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "num_cache_clusters": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "num_node_groups": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "parameter_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "port": {
+      "type": "number",
+      "optional": true
+     },
+     "preferred_cache_cluster_azs": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "optional": true
+     },
+     "primary_endpoint_address": {
+      "type": "string",
+      "computed": true
+     },
+     "reader_endpoint_address": {
+      "type": "string",
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "replicas_per_node_group": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "replication_group_id": {
+      "type": "string",
+      "required": true
+     },
+     "security_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "security_group_names": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "snapshot_arns": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "snapshot_name": {
+      "type": "string",
+      "optional": true
+     },
+     "snapshot_retention_limit": {
+      "type": "number",
+      "optional": true
+     },
+     "snapshot_window": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "subnet_group_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "transit_encryption_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "transit_encryption_mode": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "user_group_ids": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     }
+    },
+    "block_types": {
+     "log_delivery_configuration": {
+      "nesting_mode": "set",
+      "max_items": 2,
+      "block": {
+       "attributes": {
+        "destination": {
+         "type": "string",
+         "required": true
+        },
+        "destination_type": {
+         "type": "string",
+         "required": true
+        },
+        "log_format": {
+         "type": "string",
+         "required": true
+        },
+        "log_type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "node_group_configuration": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "node_group_id": {
+         "type": "string",
+         "optional": true
+        },
+        "primary_availability_zone": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "primary_outpost_arn": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "replica_availability_zones": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "replica_count": {
+         "type": "number",
+         "optional": true
+        },
+        "replica_outpost_arns": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "slots": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
   }
  }
 }
