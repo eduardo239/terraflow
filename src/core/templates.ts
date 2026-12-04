@@ -13,7 +13,7 @@ function add(p: Project, type: string, name: string, values: (ids: Record<string
   const base = `${p.name}-${name}`
   const auto = def.autoName ? def.autoName(base) : base.replace(/_/g, '-')
   const named = auto ? Object.fromEntries((def.nameAttrs ?? ['name']).map((a) => [a, auto])) : {}
-  r.values = { ...r.values, ...named, ...values(ids) }
+  r.values = { ...r.values, ...named, ...def.initValues?.(base), ...values(ids) }
   ids[name] = r.id
   return { ...p, resources: [...p.resources, r] }
 }
@@ -565,6 +565,104 @@ export const TEMPLATES: Template[] = [
         }],
         management: [{ auto_repair: true, auto_upgrade: true }],
       }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-vpc',
+    icon: 'network',
+    title: { pt: 'AWS: VPC em duas zonas', en: 'AWS: two-zone VPC' },
+    description: {
+      pt: 'VPC com sub-redes públicas e privadas em duas zonas, internet gateway, NAT, tabelas de rotas, endpoint do S3, security groups e VPC Flow Logs',
+      en: 'VPC with public and private subnets in two zones, internet gateway, NAT, route tables, an S3 endpoint, security groups and VPC Flow Logs',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('aws-vpc')
+      p = add(p, 'aws_vpc', 'main', () => ({ cidr_block: '10.0.0.0/16', enable_dns_hostnames: true, enable_dns_support: true }), ids)
+      p = add(p, 'aws_internet_gateway', 'igw', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+      p = add(p, 'aws_route_table', 'public', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+      p = add(p, 'aws_route', 'public_internet', (i) => ({ route_table_id: { $ref: i.public }, destination_cidr_block: '0.0.0.0/0', gateway_id: { $ref: i.igw } }), ids)
+      const zones = [['a', 'us-east-1a', 0], ['b', 'us-east-1b', 1]] as const
+      for (const [z, az, n] of zones) {
+        p = add(p, 'aws_subnet', `public_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${n}.0/24`, availability_zone: az, map_public_ip_on_launch: true }), ids)
+        p = add(p, 'aws_subnet', `private_${z}`, (i) => ({ vpc_id: { $ref: i.main }, cidr_block: `10.0.${10 + n}.0/24`, availability_zone: az }), ids)
+        p = add(p, 'aws_route_table_association', `public_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`public_${z}`] }, route_table_id: { $ref: i.public } }), ids)
+      }
+      // One NAT keeps cost down; add one per zone for zone-independent egress.
+      p = add(p, 'aws_eip', 'nat_ip', () => ({ domain: 'vpc' }), ids)
+      p = add(p, 'aws_nat_gateway', 'nat', (i) => ({ subnet_id: { $ref: i.public_a }, allocation_id: { $ref: i.nat_ip }, connectivity_type: 'public' }), ids)
+      p = add(p, 'aws_route_table', 'private', (i) => ({ vpc_id: { $ref: i.main } }), ids)
+      p = add(p, 'aws_route', 'private_egress', (i) => ({ route_table_id: { $ref: i.private }, destination_cidr_block: '0.0.0.0/0', nat_gateway_id: { $ref: i.nat } }), ids)
+      for (const [z] of zones) p = add(p, 'aws_route_table_association', `private_${z}_rt`, (i) => ({ subnet_id: { $ref: i[`private_${z}`] }, route_table_id: { $ref: i.private } }), ids)
+      p = add(p, 'aws_vpc_endpoint', 's3', (i) => ({ vpc_id: { $ref: i.main }, service_name: 'com.amazonaws.us-east-1.s3', vpc_endpoint_type: 'Gateway', route_table_ids: [{ $ref: i.private }, { $ref: i.public }] }), ids)
+      // Security groups: web behind a load balancer, app reachable only from web.
+      p = add(p, 'aws_security_group', 'web', (i) => ({ name: 'aws-vpc-web', description: 'HTTPS from the internet', vpc_id: { $ref: i.main } }), ids)
+      p = add(p, 'aws_vpc_security_group_ingress_rule', 'web_https', (i) => ({ security_group_id: { $ref: i.web }, ip_protocol: 'tcp', from_port: 443, to_port: 443, cidr_ipv4: '0.0.0.0/0', description: 'HTTPS' }), ids)
+      p = add(p, 'aws_vpc_security_group_egress_rule', 'web_out', (i) => ({ security_group_id: { $ref: i.web }, ip_protocol: '-1', cidr_ipv4: '0.0.0.0/0' }), ids)
+      p = add(p, 'aws_security_group', 'app', (i) => ({ name: 'aws-vpc-app', description: 'App traffic from the web tier', vpc_id: { $ref: i.main } }), ids)
+      p = add(p, 'aws_vpc_security_group_ingress_rule', 'app_from_web', (i) => ({ security_group_id: { $ref: i.app }, ip_protocol: 'tcp', from_port: 8080, to_port: 8080, referenced_security_group_id: { $ref: i.web }, description: 'From web' }), ids)
+      p = add(p, 'aws_vpc_security_group_egress_rule', 'app_out', (i) => ({ security_group_id: { $ref: i.app }, ip_protocol: '-1', cidr_ipv4: '0.0.0.0/0' }), ids)
+      // Flow logs to CloudWatch with a role scoped to the log group service.
+      p = add(p, 'aws_cloudwatch_log_group', 'flow', () => ({ name: '/vpc/aws-vpc/flow-logs', retention_in_days: 90 }), ids)
+      p = add(p, 'aws_iam_role', 'flow_logs', () => ({ name: 'aws-vpc-flow-logs', assume_role_policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'vpc-flow-logs.amazonaws.com' }, Action: 'sts:AssumeRole' }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_policy', 'flow_logs_write', () => ({ name: 'AwsVpcFlowLogsWrite', policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['logs:CreateLogStream', 'logs:PutLogEvents', 'logs:DescribeLogStreams'], Resource: 'arn:aws:logs:*:*:log-group:/vpc/aws-vpc/flow-logs:*' }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'flow_logs_attach', (i) => ({ role: { $ref: i.flow_logs }, policy_arn: { $ref: i.flow_logs_write } }), ids)
+      p = add(p, 'aws_flow_log', 'vpc', (i) => ({ vpc_id: { $ref: i.main }, traffic_type: 'ALL', log_destination_type: 'cloud-watch-logs', log_destination: { $ref: i.flow }, iam_role_arn: { $ref: i.flow_logs } }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-landing-zone',
+    icon: 'folder',
+    title: { pt: 'AWS: organização e contas', en: 'AWS: organization and accounts' },
+    description: {
+      pt: 'AWS Organizations com OUs Security e Workloads (Prod/Dev), contas por ambiente, SCPs que impedem sair da organização e usar o root, política de senhas e alias',
+      en: 'AWS Organizations with Security and Workloads (Prod/Dev) OUs, per-environment accounts, SCPs blocking leaving the organization and root use, password policy and alias',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('landing-zone')
+      p = add(p, 'aws_organizations_organization', 'org', () => ({ feature_set: 'ALL', enabled_policy_types: ['SERVICE_CONTROL_POLICY'], aws_service_access_principals: ['sso.amazonaws.com', 'cloudtrail.amazonaws.com', 'config.amazonaws.com'] }), ids)
+      p = add(p, 'aws_organizations_organizational_unit', 'security', (i) => ({ name: 'Security', parent_id: { $ref: i.org } }), ids)
+      p = add(p, 'aws_organizations_organizational_unit', 'workloads', (i) => ({ name: 'Workloads', parent_id: { $ref: i.org } }), ids)
+      p = add(p, 'aws_organizations_organizational_unit', 'prod', (i) => ({ name: 'Prod', parent_id: { $ref: i.workloads } }), ids)
+      p = add(p, 'aws_organizations_organizational_unit', 'dev', (i) => ({ name: 'Dev', parent_id: { $ref: i.workloads } }), ids)
+      p = add(p, 'aws_organizations_account', 'log_archive', (i) => ({ name: 'log-archive', email: 'aws+log-archive@example.com', parent_id: { $ref: i.security } }), ids)
+      p = add(p, 'aws_organizations_account', 'audit', (i) => ({ name: 'audit', email: 'aws+audit@example.com', parent_id: { $ref: i.security } }), ids)
+      p = add(p, 'aws_organizations_account', 'app_prod', (i) => ({ name: 'app-prod', email: 'aws+app-prod@example.com', parent_id: { $ref: i.prod } }), ids)
+      p = add(p, 'aws_organizations_account', 'app_dev', (i) => ({ name: 'app-dev', email: 'aws+app-dev@example.com', parent_id: { $ref: i.dev } }), ids)
+      p = add(p, 'aws_organizations_policy', 'guardrails', () => ({ name: 'BaselineGuardrails', description: 'Deny leaving the organization and using the root user.' }), ids)
+      p = add(p, 'aws_organizations_policy_attachment', 'guardrails_workloads', (i) => ({ policy_id: { $ref: i.guardrails }, target_id: { $ref: i.workloads } }), ids)
+      p = add(p, 'aws_organizations_policy_attachment', 'guardrails_security', (i) => ({ policy_id: { $ref: i.guardrails }, target_id: { $ref: i.security } }), ids)
+      p = add(p, 'aws_organizations_policy', 'regions', () => ({
+        name: 'AllowedRegions', description: 'Only us-east-1 and sa-east-1, except global services.',
+        content: JSON.stringify({ Version: '2012-10-17', Statement: [{ Sid: 'DenyOtherRegions', Effect: 'Deny', NotAction: ['iam:*', 'organizations:*', 'sts:*', 'support:*', 'cloudfront:*', 'route53:*', 'budgets:*'], Resource: '*', Condition: { StringNotEquals: { 'aws:RequestedRegion': ['us-east-1', 'sa-east-1'] } } }] }, null, 2),
+      }), ids)
+      p = add(p, 'aws_organizations_policy_attachment', 'regions_prod', (i) => ({ policy_id: { $ref: i.regions }, target_id: { $ref: i.prod } }), ids)
+      p = add(p, 'aws_iam_account_password_policy', 'passwords', () => ({}), ids)
+      p = add(p, 'aws_iam_account_alias', 'alias', () => ({ account_alias: 'example-management' }), ids)
+      return p
+    },
+  },
+  {
+    id: 'github-aws',
+    icon: 'oidc',
+    title: { pt: 'GitHub → AWS (sem chave)', en: 'GitHub → AWS (keyless)' },
+    description: {
+      pt: 'Provider OIDC do GitHub no IAM, papel que só o repositório assume, política mínima e variáveis do Actions com o ARN do papel',
+      en: 'GitHub OIDC provider in IAM, a role only the repository can assume, a least-privilege policy and Actions variables with the role ARN',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('github-aws')
+      p = add(p, 'github_repository', 'app', () => ({ description: 'Deploys to AWS from GitHub Actions.', visibility: 'private', auto_init: true }), ids)
+      p = add(p, 'aws_iam_openid_connect_provider', 'github', () => ({ url: 'https://token.actions.githubusercontent.com', client_id_list: ['sts.amazonaws.com'] }), ids)
+      p = add(p, 'aws_iam_role', 'deploy', (i) => ({ name: 'github-aws-deploy', description: 'Assumed by GitHub Actions through OIDC.', assume_role_policy: { $ref: i.app }, max_session_duration: 3600 }), ids)
+      p = add(p, 'aws_iam_policy', 'deploy_s3', () => ({ name: 'GithubAwsDeployS3', policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['s3:PutObject', 's3:DeleteObject', 's3:ListBucket'], Resource: ['arn:aws:s3:::example-site', 'arn:aws:s3:::example-site/*'] }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'deploy_s3_attach', (i) => ({ role: { $ref: i.deploy }, policy_arn: { $ref: i.deploy_s3 } }), ids)
+      p = add(p, 'github_actions_variable', 'role_arn', (i) => ({ repository: { $ref: i.app }, variable_name: 'AWS_ROLE_ARN', value: { $ref: i.deploy } }), ids)
+      p = add(p, 'github_actions_variable', 'region', (i) => ({ repository: { $ref: i.app }, variable_name: 'AWS_REGION', value: { $var: 'aws_region' } }), ids)
       return p
     },
   },

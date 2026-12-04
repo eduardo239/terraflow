@@ -6,8 +6,9 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 |---|---|---|
 | Google Cloud (`hashicorp/google`) | **8.12.0** | 94 recursos, listados abaixo |
 | GitHub (`integrations/github`) | **6.13.0** | 13 recursos, listados abaixo |
+| AWS (`hashicorp/aws`) | **6.74.0** | 33 recursos, listados abaixo |
 
-Um mesmo módulo pode misturar os dois: o código do Google Cloud vai para `main.tf`, o do GitHub para `github.tf`, e `versions.tf`, `providers.tf` e o lock file trazem os dois providers.
+Um mesmo módulo pode misturar os três: o código do Google Cloud vai para `main.tf`, o da AWS para `aws.tf`, o do GitHub para `github.tf`, e `versions.tf`, `providers.tf` e o lock file trazem só os providers usados.
 
 ### Catálogo
 
@@ -25,6 +26,9 @@ Um mesmo módulo pode misturar os dois: o código do Google Cloud vai para `main
 
 | Gemini Platform (Vertex AI) | Model Garden: `google_vertex_ai_endpoint_with_model_garden_deployment` · endpoints: `google_vertex_ai_endpoint` · `google_vertex_ai_deployment_resource_pool` · datasets: `google_vertex_ai_dataset` · Feature Store: `google_vertex_ai_feature_group` · `google_vertex_ai_feature_group_feature` · `google_vertex_ai_feature_online_store` · `google_vertex_ai_feature_online_store_featureview` · treino e ajuste fino: `google_vertex_ai_custom_job` · `google_vertex_ai_persistent_resource` · Model Registry: `google_vertex_ai_training_pipeline` · pipelines: `google_vertex_ai_pipeline_job` · experimentos: `google_vertex_ai_tensorboard` · `google_vertex_ai_tensorboard_experiment` · `google_vertex_ai_tensorboard_run` · avaliação: `google_vertex_ai_evaluation_metric` · `google_vertex_ai_evaluation_item` · monitoramento: `google_vertex_ai_online_evaluator` (e log de requisições do endpoint no BigQuery) |
 | Colab Enterprise e Workbench | `google_colab_runtime_template` · `google_colab_runtime` · `google_colab_notebook_execution` · `google_colab_schedule` · `google_workbench_instance` · `google_colab_runtime_template_iam_member` · `google_workbench_instance_iam_member` |
+| **AWS**: rede | `aws_vpc` · `aws_subnet` · `aws_internet_gateway` · `aws_eip` · `aws_nat_gateway` · `aws_route_table` · `aws_route` · `aws_route_table_association` · `aws_security_group` · `aws_vpc_security_group_ingress_rule` · `aws_vpc_security_group_egress_rule` · `aws_vpc_endpoint` · `aws_vpc_peering_connection` · `aws_ec2_transit_gateway` · `aws_ec2_transit_gateway_vpc_attachment` · `aws_cloudwatch_log_group` · `aws_flow_log` |
+| **AWS**: Organizations e contas | `aws_organizations_organization` · `aws_organizations_organizational_unit` · `aws_organizations_account` · `aws_organizations_policy` (SCP) · `aws_organizations_policy_attachment` |
+| **AWS**: IAM | `aws_iam_openid_connect_provider` · `aws_iam_role` · `aws_iam_policy` · `aws_iam_role_policy_attachment` · `aws_iam_instance_profile` · `aws_iam_group` · `aws_iam_group_policy_attachment` · `aws_iam_user` · `aws_iam_user_group_membership` · `aws_iam_account_password_policy` · `aws_iam_account_alias` |
 | **GitHub**: repositório e branches | `github_repository` · `github_branch` · `github_branch_default` |
 | **GitHub**: pull requests e regras | `github_repository_pull_request` · `github_branch_protection` · `github_repository_ruleset` |
 | **GitHub**: Actions e deploy | `github_repository_file` (ex.: workflow) · `github_repository_environment` · `github_actions_variable` · `github_actions_environment_variable` |
@@ -42,7 +46,7 @@ A organização não é um recurso do Terraform: ela entra como a variável `var
 - **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terraflow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
 - **GitHub → Google Cloud sem chave**: o membro de qualquer permissão IAM pode ser um repositório do GitHub (vira `principalSet://…/attribute.repository/dono/repo` pelo pool de Workload Identity), a condição do provider de WIF pode apontar para o repositório, e variáveis do Actions podem receber o nome do provider e o e-mail da conta de serviço. O diagrama mostra o caminho repositório → branch → PR → regras → WIF → conta de serviço → papéis, e o `README.md` gerado repete esse fluxo em passos e num diagrama Mermaid (que o GitHub desenha).
-- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless, GKE privado, GitHub → Google Cloud, Gemini Platform MLOps, Colab Enterprise e Workbench), salvamento automático no navegador, português e inglês, tema claro/escuro.
+- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless, GKE privado, AWS: VPC em duas zonas, AWS: organização e contas, GitHub → AWS, GitHub → Google Cloud, Gemini Platform MLOps, Colab Enterprise e Workbench), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
 ## Versão correta, sem quebrar
 

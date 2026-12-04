@@ -1,10 +1,11 @@
+import { resourceDef } from '../src/catalog'
 import type { Values } from '../src/catalog/types'
 import { createResource, emptyProject, type Project, type Resource } from '../src/core/project'
 
 function add(p: Project, type: string, name: string, values: Values): [Project, Resource] {
   const r = createResource(p, type)
   r.name = name
-  r.values = { ...r.values, ...(r.values.name ? { name: `${p.name}-${name}`.replace(/_/g, '-') } : {}), ...values }
+  r.values = { ...r.values, ...(r.values.name ? { name: `${p.name}-${name}`.replace(/_/g, '-') } : {}), ...resourceDef(type)!.initValues?.(`${p.name}-${name}`), ...values }
   return [{ ...p, resources: [...p.resources, r] }, r]
 }
 
@@ -216,5 +217,39 @@ export function gkeProject(): { p: Project; ids: Record<string, string> } {
     maintenance_policy: [{ daily_maintenance_window: [{ start_time: '03:00' }] }],
     database_encryption: [{ state: 'DECRYPTED' }],
   })
+  return { p, ids }
+}
+
+/** AWS pieces the templates do not cover: Transit Gateway, peering, interface endpoint, users and groups. */
+export function awsProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('awsx')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('aws_vpc', 'hub', { cidr_block: '10.10.0.0/16', enable_dns_hostnames: true })
+  put('aws_vpc', 'spoke', { cidr_block: '10.20.0.0/16', enable_dns_hostnames: true })
+  put('aws_subnet', 'hub_a', { vpc_id: { $ref: ids.hub }, cidr_block: '10.10.1.0/24', availability_zone: 'us-east-1a' })
+  put('aws_subnet', 'spoke_a', { vpc_id: { $ref: ids.spoke }, cidr_block: '10.20.1.0/24', availability_zone: 'us-east-1a' })
+  put('aws_route_table', 'hub_rt', { vpc_id: { $ref: ids.hub } })
+  put('aws_route_table', 'spoke_rt', { vpc_id: { $ref: ids.spoke } })
+  put('aws_route_table_association', 'hub_a_rt', { subnet_id: { $ref: ids.hub_a }, route_table_id: { $ref: ids.hub_rt } })
+  put('aws_route_table_association', 'spoke_a_rt', { subnet_id: { $ref: ids.spoke_a }, route_table_id: { $ref: ids.spoke_rt } })
+  put('aws_ec2_transit_gateway', 'tgw', { description: 'hub', amazon_side_asn: 64600, dns_support: 'enable', default_route_table_association: 'enable', default_route_table_propagation: 'enable' })
+  put('aws_ec2_transit_gateway_vpc_attachment', 'hub_attach', { transit_gateway_id: { $ref: ids.tgw }, vpc_id: { $ref: ids.hub }, subnet_ids: [{ $ref: ids.hub_a }] })
+  put('aws_route', 'hub_to_spoke', { route_table_id: { $ref: ids.hub_rt }, destination_cidr_block: '10.20.0.0/16', transit_gateway_id: { $ref: ids.tgw } })
+  put('aws_vpc_peering_connection', 'peer', { vpc_id: { $ref: ids.hub }, peer_vpc_id: { $ref: ids.spoke }, auto_accept: true })
+  put('aws_route', 'spoke_to_hub', { route_table_id: { $ref: ids.spoke_rt }, destination_cidr_block: '10.10.0.0/16', vpc_peering_connection_id: { $ref: ids.peer } })
+  put('aws_nat_gateway', 'private_nat', { subnet_id: { $ref: ids.hub_a }, connectivity_type: 'private' })
+  put('aws_security_group', 'endpoints', { name: 'awsx-endpoints', description: 'Interface endpoints', vpc_id: { $ref: ids.hub } })
+  put('aws_vpc_security_group_ingress_rule', 'endpoints_https', { security_group_id: { $ref: ids.endpoints }, ip_protocol: 'tcp', from_port: 443, to_port: 443, cidr_ipv4: { $ref: ids.hub } })
+  put('aws_vpc_security_group_egress_rule', 'endpoints_out', { security_group_id: { $ref: ids.endpoints }, ip_protocol: '-1', cidr_ipv4: '0.0.0.0/0' })
+  put('aws_vpc_endpoint', 'ssm', { vpc_id: { $ref: ids.hub }, service_name: 'com.amazonaws.us-east-1.ssm', vpc_endpoint_type: 'Interface', subnet_ids: [{ $ref: ids.hub_a }], security_group_ids: [{ $ref: ids.endpoints }], private_dns_enabled: true })
+  put('aws_flow_log', 'spoke_s3', { vpc_id: { $ref: ids.spoke }, traffic_type: 'REJECT', log_destination_type: 's3', log_destination: 'arn:aws:s3:::awsx-flow-logs', max_aggregation_interval: 60 })
+  put('aws_iam_role', 'ec2', { name: 'awsx-ec2' })
+  put('aws_iam_role_policy_attachment', 'ec2_ssm', { role: { $ref: ids.ec2 }, policy_arn: 'arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore' })
+  put('aws_iam_instance_profile', 'ec2_profile', { name: 'awsx-ec2', role: { $ref: ids.ec2 } })
+  put('aws_iam_group', 'readers', { name: 'Readers' })
+  put('aws_iam_group_policy_attachment', 'readers_ro', { group: { $ref: ids.readers }, policy_arn: 'arn:aws:iam::aws:policy/ReadOnlyAccess' })
+  put('aws_iam_user', 'auditor', { name: 'auditor', force_destroy: true })
+  put('aws_iam_user_group_membership', 'auditor_groups', { user: { $ref: ids.auditor }, groups: [{ $ref: ids.readers }] })
   return { p, ids }
 }

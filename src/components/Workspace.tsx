@@ -53,7 +53,9 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
     const copy = createResource(project, r.type)
     const name = uniqueName(project, r.name.replace(/_\d+$/, ''))
     const gcp = typeof r.values.name === 'string' ? `${r.values.name}-copy`.slice(0, 63) : undefined
-    const dup = { ...copy, name, values: { ...structuredClone(r.values), ...(gcp ? { name: gcp } : {}) } }
+    const tags = r.values.tags as Record<string, string> | undefined
+    const tag = tags?.Name ? { tags: { ...tags, Name: `${tags.Name}-copy` } } : {}
+    const dup = { ...copy, name, values: { ...structuredClone(r.values), ...(gcp ? { name: gcp } : {}), ...tag } }
     onChange({ ...project, resources: [...project.resources, dup] })
     setSelected(dup.id)
   }

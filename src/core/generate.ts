@@ -6,7 +6,7 @@ import { attr, blank, block, comment, file, heredoc, list, object, quote, render
 
 export interface GeneratedFile { path: string; content: string; lang: 'hcl' | 'md' | 'json' }
 
-const VAR_META: Record<ModuleVar, { description: string; setting?: 'projectId' | 'region' | 'zone' | 'orgId' | 'billingAccount' | 'githubOwner'; sensitive?: boolean }> = {
+const VAR_META: Record<ModuleVar, { description: string; setting?: 'projectId' | 'region' | 'zone' | 'orgId' | 'billingAccount' | 'githubOwner' | 'awsRegion'; sensitive?: boolean }> = {
   project_id: { description: 'Google Cloud project ID.', setting: 'projectId' },
   region: { description: 'Default region for regional resources.', setting: 'region' },
   zone: { description: 'Default zone for zonal resources.', setting: 'zone' },
@@ -15,6 +15,7 @@ const VAR_META: Record<ModuleVar, { description: string; setting?: 'projectId' |
   vpn_shared_secret: { description: 'IKE pre-shared key for the VPN tunnels. Pass it with TF_VAR_vpn_shared_secret; never commit it.', sensitive: true },
   db_password: { description: 'Initial database password (Cloud SQL users, AlloyDB). Pass it with TF_VAR_db_password; never commit it.', sensitive: true },
   github_owner: { description: 'GitHub organization or user that owns the repositories.', setting: 'githubOwner' },
+  aws_region: { description: 'Default AWS region.', setting: 'awsRegion' },
 }
 
 export function versionConstraint(p: ProviderDef, mode: Project['settings']['constraint']): string {
@@ -275,6 +276,7 @@ function readme(project: Project, providers: ProviderDef[], required: ModuleVar[
     '',
     '```bash',
     ...(providers.some((p) => p.id === 'github') ? ['export GITHUB_TOKEN=\'<token with repo and workflow scopes>\''] : []),
+    ...(providers.some((p) => p.id === 'aws') ? ['export AWS_PROFILE=<profile>  # or SSO / environment credentials'] : []),
     'terraform init',
     ...required.filter((v) => VAR_META[v].sensitive).map((v) => `export TF_VAR_${v}='<secret>'`),
     ['terraform plan', ...required.filter((v) => !VAR_META[v].sensitive).map((v) => `-var="${v}=<${v.replace(/_/g, '-')}>"`)].join(' '),

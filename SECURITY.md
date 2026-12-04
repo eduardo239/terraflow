@@ -2,7 +2,7 @@
 
 ## Modelo
 
-O Terraflow é um site estático. Projetos são editados apenas na memória da aba e salvos no `localStorage` do próprio navegador; nada é enviado pela rede. O código Terraform é gerado localmente. O app nunca pede token do GitHub nem credencial do Google: o módulo gerado lê `GITHUB_TOKEN` e as credenciais do Google só quando você roda o Terraform, e o modelo GitHub → Google Cloud usa Workload Identity Federation, sem chave de conta de serviço.
+O Terraflow é um site estático. Projetos são editados apenas na memória da aba e salvos no `localStorage` do próprio navegador; nada é enviado pela rede. O código Terraform é gerado localmente. O app nunca pede token do GitHub nem credencial do Google ou da AWS: o módulo gerado lê `GITHUB_TOKEN` e as credenciais do Google e da AWS só quando você roda o Terraform, e os modelos GitHub → Google Cloud e GitHub → AWS usam OIDC (Workload Identity Federation e provider OIDC do IAM), sem chaves.
 
 ## Medidas
 

@@ -15,6 +15,8 @@ export interface Settings {
   billingAccount: string
   /** GitHub organization or user that owns the repositories (`owner` of the github provider). */
   githubOwner: string
+  /** Default region of the aws provider. */
+  awsRegion: string
   /** Emit a provider block (root module). Off = reusable child module. */
   includeProvider: boolean
   /** `exact` pins `= x.y.z`; `pessimistic` allows patch/minor updates (`~> x.y`). */
@@ -45,7 +47,7 @@ export const LIMITS = { fileBytes: 2_000_000, resources: 300, string: 65_536, li
 export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev'
 
 export function defaultSettings(): Settings {
-  return { projectId: '', region: 'us-central1', zone: 'us-central1-a', orgId: '', billingAccount: '', githubOwner: '', includeProvider: true, constraint: 'exact', includeLock: true }
+  return { projectId: '', region: 'us-central1', zone: 'us-central1-a', orgId: '', billingAccount: '', githubOwner: '', awsRegion: 'us-east-1', includeProvider: true, constraint: 'exact', includeLock: true }
 }
 
 export function emptyProject(name = 'my-network'): Project {
@@ -59,6 +61,7 @@ export function usedProviders(project: Pick<Project, 'resources'>): ProviderDef[
   return list.length ? list : [PROVIDERS.google]
 }
 
+export const AWS_REGION = /^[a-z]{2}(-[a-z]+)+-\d$/
 export const GITHUB_OWNER = /^([A-Za-z0-9](-?[A-Za-z0-9]){0,38})?$/
 
 export function newId(): string {
@@ -242,6 +245,7 @@ export function parseProject(text: string): Parsed {
     orgId: str(s.orgId, 32) && /^\d*$/.test(s.orgId) ? s.orgId : '',
     billingAccount: str(s.billingAccount, 32) && /^([0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6})?$/.test(s.billingAccount) ? s.billingAccount : '',
     githubOwner: str(s.githubOwner, 39) && GITHUB_OWNER.test(s.githubOwner) ? s.githubOwner : '',
+    awsRegion: str(s.awsRegion, 32) && AWS_REGION.test(s.awsRegion) ? s.awsRegion : base.settings.awsRegion,
     includeProvider: typeof s.includeProvider === 'boolean' ? s.includeProvider : true,
     constraint: s.constraint === 'pessimistic' ? 'pessimistic' : 'exact',
     includeLock: typeof s.includeLock === 'boolean' ? s.includeLock : true,
