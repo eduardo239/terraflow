@@ -1,5 +1,6 @@
 import type { L10n, Values } from '../catalog/types'
 import { HEALTH_CHECK_RANGES } from '../catalog/google/compute'
+import { NODE_ROLES } from '../catalog/google/gke'
 import { resourceDef } from '../catalog'
 import { createResource, emptyProject, type Project } from './project'
 
@@ -507,6 +508,63 @@ export const TEMPLATES: Template[] = [
         instance_owners: ['ana@example.com'],
       }), ids)
       p = add(p, 'google_workbench_instance_iam_member', 'lab_owner', (i) => ({ name: { $ref: i.lab }, location: { $ref: i.lab }, role: 'roles/notebooks.runner', member: 'user:ana@example.com' }), ids)
+      return p
+    },
+  },
+  {
+    id: 'gke',
+    icon: 'gke',
+    title: { pt: 'GKE privado', en: 'Private GKE' },
+    description: {
+      pt: 'Cluster Standard regional com nós privados, Cloud NAT, acesso ao control plane só por DNS, Workload Identity e dois node pools: geral com escala e GPU L4 spot que escala a zero',
+      en: 'Regional Standard cluster with private nodes, Cloud NAT, DNS-only control plane access, Workload Identity and two node pools: autoscaled general and L4 spot GPUs scaling to zero',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('gke')
+      p = add(p, 'google_project_service', 'container_api', () => ({ service: 'container.googleapis.com', disable_on_destroy: false }), ids)
+      p = add(p, 'google_compute_network', 'vpc', () => ({}), ids)
+      p = add(p, 'google_compute_subnetwork', 'nodes', (i) => ({
+        network: { $ref: i.vpc }, ip_cidr_range: '10.10.0.0/20', private_ip_google_access: true,
+        secondary_ip_range: [{ range_name: 'pods', ip_cidr_range: '10.20.0.0/14' }, { range_name: 'services', ip_cidr_range: '10.30.0.0/20' }],
+      }), ids)
+      p = add(p, 'google_compute_router', 'router', (i) => ({ network: { $ref: i.vpc } }), ids)
+      p = add(p, 'google_compute_router_nat', 'nat', (i) => ({ router: { $ref: i.router } }), ids)
+      p = add(p, 'google_service_account', 'nodes_sa', () => ({ account_id: 'gke-nodes', display_name: 'GKE nodes' }), ids)
+      NODE_ROLES.forEach((role, n) => { p = add(p, 'google_project_iam_member', `nodes_role_${n + 1}`, (i) => ({ project: { $var: 'project_id' }, role, member: { $ref: i.nodes_sa } }), ids) })
+      p = add(p, 'google_container_cluster', 'cluster', (i) => ({
+        enable_autopilot: false,
+        network: { $ref: i.vpc }, subnetwork: { $ref: i.nodes },
+        ip_allocation_policy: [{ cluster_secondary_range_name: 'pods', services_secondary_range_name: 'services' }],
+        private_cluster_config: [{ enable_private_nodes: true }],
+        control_plane_endpoints_config: [{ dns_endpoint_config: [{ allow_external_traffic: true }], ip_endpoints_config: [{ enabled: false }] }],
+        workload_identity_config: [{ workload_pool: { $var: 'project_id' } }],
+        release_channel: [{ channel: 'REGULAR' }],
+        maintenance_policy: [{ recurring_window: [{ start_time: '2026-01-01T06:00:00Z', end_time: '2026-01-01T10:00:00Z', recurrence: 'FREQ=WEEKLY;BYDAY=SA,SU' }] }],
+        datapath_provider: 'ADVANCED_DATAPATH',
+        gateway_api_config: [{ channel: 'CHANNEL_STANDARD' }],
+        secret_manager_config: [{ enabled: true }],
+        monitoring_config: [{ managed_prometheus: [{ enabled: true }] }],
+        cost_management_config: [{ enabled: true }],
+      }), ids)
+      p = add(p, 'google_container_node_pool', 'general', (i) => ({
+        cluster: { $ref: i.cluster },
+        autoscaling: [{ total_min_node_count: 1, total_max_node_count: 6, location_policy: 'BALANCED' }],
+        node_config: [{ machine_type: 'e2-standard-4', service_account: { $ref: i.nodes_sa }, workload_metadata_config: [{ mode: 'GKE_METADATA' }], shielded_instance_config: [{ enable_secure_boot: true, enable_integrity_monitoring: true }] }],
+        management: [{ auto_repair: true, auto_upgrade: true }],
+      }), ids)
+      p = add(p, 'google_container_node_pool', 'gpu', (i) => ({
+        cluster: { $ref: i.cluster },
+        autoscaling: [{ total_min_node_count: 0, total_max_node_count: 2, location_policy: 'ANY' }],
+        node_config: [{
+          machine_type: 'g2-standard-8', spot: true, service_account: { $ref: i.nodes_sa },
+          guest_accelerator: [{ type: 'nvidia-l4', count: 1, gpu_driver_installation_config: [{ gpu_driver_version: 'LATEST' }] }],
+          taint: [{ key: 'nvidia.com/gpu', value: 'present', effect: 'NO_SCHEDULE' }],
+          labels: { workload: 'gpu' },
+          workload_metadata_config: [{ mode: 'GKE_METADATA' }],
+        }],
+        management: [{ auto_repair: true, auto_upgrade: true }],
+      }), ids)
       return p
     },
   },

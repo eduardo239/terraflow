@@ -2,6 +2,13 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.7.0] — 2026-12-03
+
+### Adicionado
+- GKE: cluster Autopilot ou Standard (VPC nativa com faixas secundárias, nós privados, acesso ao control plane por DNS ou redes autorizadas, Workload Identity, canal de versões, janela de manutenção, complementos, Gateway API, Secret Manager, postura de segurança, Binary Authorization, provisionamento automático de nós, fleet) e node pool (escala automática, spot, GPU com driver, taints, Workload Identity nos pods, manutenção e estratégia de atualização).
+- Validações do GKE: node pool em cluster Autopilot, faixas secundárias que não existem na sub-rede, sub-rede em outra região ou VPC, control plane aberto (inclusive 0.0.0.0/0), nós privados sem Cloud NAT ou Private Google Access, GPU em máquina que não aceita, pool com GPU sem taint, nós com a conta padrão do Compute Engine.
+- Modelo “GKE privado”: cluster Standard regional com dois node pools (geral e GPU L4 spot que escala a zero) e conta de serviço de nós com papéis mínimos.
+
 ## [1.6.0] — 2026-12-03
 
 ### Adicionado

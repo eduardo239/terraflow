@@ -93,6 +93,8 @@
     "google_colab_schedule",
     "google_workbench_instance",
     "google_colab_runtime_template_iam_member",
-    "google_workbench_instance_iam_member"
+    "google_workbench_instance_iam_member",
+    "google_container_cluster",
+    "google_container_node_pool"
   ]
 }
