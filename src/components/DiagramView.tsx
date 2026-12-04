@@ -135,7 +135,7 @@ export function DiagramView({ project, graph, issues, selected, onSelect, onAdd,
   const hotEdge = (e: GEdge) => !!lit && lit.has(e.from) && lit.has(e.to) && (e.rel === 'ref' || e.from === focusId || e.to === focusId)
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('.gnode, .map-controls, .minimap, .map-legend')) return
+    if ((e.target as HTMLElement).closest('.gnode, .map-controls, .minimap, .map-legend, .empty-card')) return
     drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }

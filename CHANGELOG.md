@@ -2,6 +2,19 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.10.0] — 2026-12-04
+
+### Adicionado
+- AWS, armazenamento: bucket S3 com versionamento, criptografia padrão (SSE-S3 ou KMS), bloqueio de acesso público, ciclo de vida e política. A política pode apontar para uma distribuição CloudFront e gerar a leitura via Origin Access Control.
+- AWS, chaves e segredos: chave KMS e alias, segredo do Secrets Manager, parâmetro do Parameter Store.
+- AWS, DNS, certificados e CDN: zona e registro do Route 53 (inclusive alias para ALB e CloudFront, e registro de validação gerado a partir do certificado), certificado ACM e validação, Origin Access Control e distribuição CloudFront.
+- AWS, filas, eventos, alarmes e APIs: fila SQS (DLQ apontando para outra fila) e política da fila (gerada a partir de uma assinatura SNS → SQS), tópico e assinatura SNS, regra e alvo do EventBridge, alarme do CloudWatch, API HTTP do API Gateway com integração, rota e estágio, permissão de invocação da Lambda.
+- Validações: bucket sem bloqueio de acesso público, política pública recusada pelo bloqueio, Object Lock sem versionamento, transições do ciclo de vida, rotação de chaves KMS, janela de recuperação de segredos, SecureString escrita no código, alias com TTL ou valores, CNAME no topo da zona, nome fora da zona, certificado que não cobre os domínios da distribuição, certificado não validado, origem S3 sem OAC ou com a chave aws/s3, métodos do CloudFront, FIFO e DLQ, assinatura ou alvo sem permissão de invocação ou sem política na fila, agendamentos inválidos, períodos de alarme, rotas mal formadas.
+- Modelos “AWS: site estático (S3 + CloudFront)” e “AWS: API serverless (API Gateway + Lambda)”.
+
+### Corrigido
+- Num ambiente vazio, os botões “+ Pasta”, “+ Repositório GitHub” e “+ Organização AWS” não faziam nada: o mapa capturava o ponteiro para arrastar e engolia o clique.
+
 ## [1.9.0] — 2026-12-04
 
 ### Adicionado

@@ -59,6 +59,10 @@ const G: Record<string, ReactNode> = {
   federation: <><circle cx="12" cy="12" r="3" /><circle cx="4.5" cy="6" r="1.8" /><circle cx="19.5" cy="6" r="1.8" /><circle cx="12" cy="20.5" r="1.8" /><path d="m6 7 3.6 3M18 7l-3.6 3M12 15v3.7" /></>,
   oidc: <><circle cx="9" cy="12" r="5.5" /><path d="M14.5 12h6M18 12v3M20.5 12v2" /><path d="M9 9.5v5" opacity=".7" /></>,
   gke: <><path d="M12 3.2 19.6 7.6v8.8L12 20.8 4.4 16.4V7.6z" /><circle cx="12" cy="12" r="2.2" /><path d="M12 6.5v3.3M12 14.2v3.3M7.2 9.2l2.9 1.7M13.9 13.1l2.9 1.7M16.8 9.2l-2.9 1.7M10.1 13.1l-2.9 1.7" opacity=".8" /></>,
+  cdn: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5" opacity=".6" /><circle cx="5" cy="6" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="18" r="1.6" fill="currentColor" stroke="none" /></>,
+  queue: <><rect x="3" y="8" width="4" height="8" rx="1" /><rect x="8.5" y="8" width="4" height="8" rx="1" /><rect x="14" y="8" width="4" height="8" rx="1" opacity=".6" /><path d="M19 12h2.5M20.5 10.5 22 12l-1.5 1.5" /></>,
+  cert: <><rect x="3.5" y="4" width="17" height="12" rx="2" /><path d="M7 8h6M7 11h4" opacity=".75" /><circle cx="16" cy="15" r="2.6" /><path d="m14.5 17.3-.8 3.7 2.3-1.2 2.3 1.2-.8-3.7" /></>,
+  alarm: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /><path d="M3.5 7.5 5.5 5M20.5 7.5 18.5 5" opacity=".7" /></>,
   vm: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /><path d="M7 8h4M7 11h7" opacity=".7" /></>,
 }
 

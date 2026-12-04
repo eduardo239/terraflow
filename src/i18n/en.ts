@@ -42,7 +42,7 @@ export const en: Dict = {
   'map.add': 'Add',
   'map.search': 'Search resources...',
   'map.count': '{n} resources · {e} links',
-  'map.empty': 'No resources yet. Add a VPC network to get started.',
+  'map.empty': 'No resources yet. Add a resource to get started, or use the Add menu.',
   'map.zoomIn': 'Zoom in',
   'map.zoomOut': 'Zoom out',
   'map.fit': 'Fit to screen',
