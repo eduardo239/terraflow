@@ -10779,6 +10779,4473 @@
      }
     }
    }
+  },
+  "aws_s3_bucket": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "acceleration_status": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "acl": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "bucket": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "bucket_domain_name": {
+      "type": "string",
+      "computed": true
+     },
+     "bucket_namespace": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "bucket_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "bucket_region": {
+      "type": "string",
+      "computed": true
+     },
+     "bucket_regional_domain_name": {
+      "type": "string",
+      "computed": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "hosted_zone_id": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "object_lock_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "request_payer": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "website_domain": {
+      "type": "string",
+      "computed": true,
+      "deprecated": true
+     },
+     "website_endpoint": {
+      "type": "string",
+      "computed": true,
+      "deprecated": true
+     }
+    },
+    "block_types": {
+     "cors_rule": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "allowed_headers": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "allowed_methods": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "required": true
+        },
+        "allowed_origins": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "required": true
+        },
+        "expose_headers": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "max_age_seconds": {
+         "type": "number",
+         "optional": true
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "grant": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "optional": true
+        },
+        "permissions": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "type": {
+         "type": "string",
+         "required": true
+        },
+        "uri": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "lifecycle_rule": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "abort_incomplete_multipart_upload_days": {
+         "type": "number",
+         "optional": true
+        },
+        "enabled": {
+         "type": "bool",
+         "required": true
+        },
+        "id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true
+        },
+        "tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        }
+       },
+       "block_types": {
+        "expiration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "date": {
+            "type": "string",
+            "optional": true
+           },
+           "days": {
+            "type": "number",
+            "optional": true
+           },
+           "expired_object_delete_marker": {
+            "type": "bool",
+            "optional": true
+           }
+          }
+         }
+        },
+        "noncurrent_version_expiration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "days": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "noncurrent_version_transition": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "days": {
+            "type": "number",
+            "optional": true
+           },
+           "storage_class": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "transition": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "date": {
+            "type": "string",
+            "optional": true
+           },
+           "days": {
+            "type": "number",
+            "optional": true
+           },
+           "storage_class": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "logging": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "target_bucket": {
+         "type": "string",
+         "required": true
+        },
+        "target_prefix": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "object_lock_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "object_lock_enabled": {
+         "type": "string",
+         "optional": true,
+         "deprecated": true
+        }
+       },
+       "block_types": {
+        "rule": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "block_types": {
+           "default_retention": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "days": {
+               "type": "number",
+               "optional": true
+              },
+              "mode": {
+               "type": "string",
+               "required": true
+              },
+              "years": {
+               "type": "number",
+               "optional": true
+              }
+             }
+            }
+           }
+          },
+          "deprecated": true
+         }
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "replication_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "role": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "rules": {
+         "nesting_mode": "set",
+         "min_items": 1,
+         "block": {
+          "attributes": {
+           "delete_marker_replication_status": {
+            "type": "string",
+            "optional": true
+           },
+           "id": {
+            "type": "string",
+            "optional": true
+           },
+           "prefix": {
+            "type": "string",
+            "optional": true
+           },
+           "priority": {
+            "type": "number",
+            "optional": true
+           },
+           "status": {
+            "type": "string",
+            "required": true
+           }
+          },
+          "block_types": {
+           "destination": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "account_id": {
+               "type": "string",
+               "optional": true
+              },
+              "bucket": {
+               "type": "string",
+               "required": true
+              },
+              "replica_kms_key_id": {
+               "type": "string",
+               "optional": true
+              },
+              "storage_class": {
+               "type": "string",
+               "optional": true
+              }
+             },
+             "block_types": {
+              "access_control_translation": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "owner": {
+                  "type": "string",
+                  "required": true
+                 }
+                }
+               }
+              },
+              "metrics": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "minutes": {
+                  "type": "number",
+                  "optional": true
+                 },
+                 "status": {
+                  "type": "string",
+                  "optional": true
+                 }
+                }
+               }
+              },
+              "replication_time": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "minutes": {
+                  "type": "number",
+                  "optional": true
+                 },
+                 "status": {
+                  "type": "string",
+                  "optional": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "filter": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "prefix": {
+               "type": "string",
+               "optional": true
+              },
+              "tags": {
+               "type": [
+                "map",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           },
+           "source_selection_criteria": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "block_types": {
+              "sse_kms_encrypted_objects": {
+               "nesting_mode": "list",
+               "max_items": 1,
+               "block": {
+                "attributes": {
+                 "enabled": {
+                  "type": "bool",
+                  "required": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "server_side_encryption_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "rule": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "bucket_key_enabled": {
+            "type": "bool",
+            "optional": true
+           }
+          },
+          "block_types": {
+           "apply_server_side_encryption_by_default": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "kms_master_key_id": {
+               "type": "string",
+               "optional": true
+              },
+              "sse_algorithm": {
+               "type": "string",
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "versioning": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "mfa_delete": {
+         "type": "bool",
+         "optional": true
+        }
+       },
+       "deprecated": true
+      }
+     },
+     "website": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "error_document": {
+         "type": "string",
+         "optional": true
+        },
+        "index_document": {
+         "type": "string",
+         "optional": true
+        },
+        "redirect_all_requests_to": {
+         "type": "string",
+         "optional": true
+        },
+        "routing_rules": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "deprecated": true
+      }
+     }
+    }
+   }
+  },
+  "aws_s3_bucket_versioning": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "expected_bucket_owner": {
+      "type": "string",
+      "optional": true,
+      "deprecated": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "mfa": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     }
+    },
+    "block_types": {
+     "versioning_configuration": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "mfa_delete": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "status": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_s3_bucket_server_side_encryption_configuration": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "expected_bucket_owner": {
+      "type": "string",
+      "optional": true,
+      "deprecated": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     }
+    },
+    "block_types": {
+     "rule": {
+      "nesting_mode": "set",
+      "min_items": 1,
+      "block": {
+       "attributes": {
+        "blocked_encryption_types": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "bucket_key_enabled": {
+         "type": "bool",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "apply_server_side_encryption_by_default": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "kms_master_key_id": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           },
+           "sse_algorithm": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_s3_bucket_public_access_block": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "block_public_acls": {
+      "type": "bool",
+      "optional": true
+     },
+     "block_public_policy": {
+      "type": "bool",
+      "optional": true
+     },
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ignore_public_acls": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "restrict_public_buckets": {
+      "type": "bool",
+      "optional": true
+     },
+     "skip_destroy": {
+      "type": "bool",
+      "optional": true
+     }
+    }
+   }
+  },
+  "aws_s3_bucket_lifecycle_configuration": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "expected_bucket_owner": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "deprecated": true
+     },
+     "id": {
+      "type": "string",
+      "computed": true,
+      "deprecated": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "transition_default_minimum_object_size": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "rule": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "required": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true,
+         "computed": true,
+         "deprecated": true
+        },
+        "status": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "abort_incomplete_multipart_upload": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "days_after_initiation": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "expiration": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "date": {
+            "type": "string",
+            "optional": true
+           },
+           "days": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "expired_object_delete_marker": {
+            "type": "bool",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "filter": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "object_size_greater_than": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "object_size_less_than": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "prefix": {
+            "type": "string",
+            "optional": true,
+            "computed": true
+           }
+          },
+          "block_types": {
+           "and": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "object_size_greater_than": {
+               "type": "number",
+               "optional": true,
+               "computed": true
+              },
+              "object_size_less_than": {
+               "type": "number",
+               "optional": true,
+               "computed": true
+              },
+              "prefix": {
+               "type": "string",
+               "optional": true,
+               "computed": true
+              },
+              "tags": {
+               "type": [
+                "map",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           },
+           "tag": {
+            "nesting_mode": "list",
+            "block": {
+             "attributes": {
+              "key": {
+               "type": "string",
+               "required": true
+              },
+              "value": {
+               "type": "string",
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "noncurrent_version_expiration": {
+         "nesting_mode": "list",
+         "block": {
+          "attributes": {
+           "newer_noncurrent_versions": {
+            "type": "number",
+            "optional": true
+           },
+           "noncurrent_days": {
+            "type": "number",
+            "required": true
+           }
+          }
+         }
+        },
+        "noncurrent_version_transition": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "newer_noncurrent_versions": {
+            "type": "number",
+            "optional": true
+           },
+           "noncurrent_days": {
+            "type": "number",
+            "required": true
+           },
+           "storage_class": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "transition": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "date": {
+            "type": "string",
+            "optional": true
+           },
+           "days": {
+            "type": "number",
+            "optional": true,
+            "computed": true
+           },
+           "storage_class": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_s3_bucket_policy": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "bucket": {
+      "type": "string",
+      "required": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     }
+    }
+   }
+  },
+  "aws_kms_key": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "bypass_policy_lockout_safety_check": {
+      "type": "bool",
+      "optional": true
+     },
+     "custom_key_store_id": {
+      "type": "string",
+      "optional": true
+     },
+     "customer_master_key_spec": {
+      "type": "string",
+      "optional": true
+     },
+     "deletion_window_in_days": {
+      "type": "number",
+      "optional": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "enable_key_rotation": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "is_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "key_id": {
+      "type": "string",
+      "computed": true
+     },
+     "key_usage": {
+      "type": "string",
+      "optional": true
+     },
+     "multi_region": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "rotation_period_in_days": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "xks_key_id": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "aws_kms_alias": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "target_key_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "target_key_id": {
+      "type": "string",
+      "required": true
+     }
+    }
+   }
+  },
+  "aws_secretsmanager_secret": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "force_overwrite_replica_secret": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "kms_key_id": {
+      "type": "string",
+      "optional": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "recovery_window_in_days": {
+      "type": "number",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "type": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "replica": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "kms_key_id": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "last_accessed_date": {
+         "type": "string",
+         "computed": true
+        },
+        "region": {
+         "type": "string",
+         "required": true
+        },
+        "status": {
+         "type": "string",
+         "computed": true
+        },
+        "status_message": {
+         "type": "string",
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_ssm_parameter": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "allowed_pattern": {
+      "type": "string",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "data_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "has_value_wo": {
+      "type": "bool",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "insecure_value": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "key_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "overwrite": {
+      "type": "bool",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tier": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "type": {
+      "type": "string",
+      "required": true
+     },
+     "value": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "sensitive": true
+     },
+     "value_wo": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "value_wo_version": {
+      "type": "number",
+      "optional": true
+     },
+     "version": {
+      "type": "number",
+      "computed": true
+     }
+    }
+   }
+  },
+  "aws_acm_certificate": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "certificate_authority_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "certificate_body": {
+      "type": "string",
+      "optional": true
+     },
+     "certificate_chain": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "domain_validation_options": {
+      "type": [
+       "set",
+       [
+        "object",
+        {
+         "domain_name": "string",
+         "resource_record_name": "string",
+         "resource_record_type": "string",
+         "resource_record_value": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "early_renewal_duration": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "key_algorithm": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "not_after": {
+      "type": "string",
+      "computed": true
+     },
+     "not_before": {
+      "type": "string",
+      "computed": true
+     },
+     "pending_renewal": {
+      "type": "bool",
+      "computed": true
+     },
+     "private_key": {
+      "type": "string",
+      "optional": true,
+      "sensitive": true
+     },
+     "private_key_wo": {
+      "type": "string",
+      "optional": true
+     },
+     "private_key_wo_version": {
+      "type": "number",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "renewal_eligibility": {
+      "type": "string",
+      "computed": true
+     },
+     "renewal_summary": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "renewal_status": "string",
+         "renewal_status_reason": "string",
+         "updated_at": "string"
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "status": {
+      "type": "string",
+      "computed": true
+     },
+     "subject_alternative_names": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "type": {
+      "type": "string",
+      "computed": true
+     },
+     "validation_emails": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true
+     },
+     "validation_method": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "options": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "certificate_transparency_logging_preference": {
+         "type": "string",
+         "optional": true
+        },
+        "export": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     },
+     "validation_option": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "domain_name": {
+         "type": "string",
+         "required": true
+        },
+        "validation_domain": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_acm_certificate_validation": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "certificate_arn": {
+      "type": "string",
+      "required": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "validation_record_fqdns": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "aws_route53_zone": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "comment": {
+      "type": "string",
+      "optional": true
+     },
+     "delegation_set_id": {
+      "type": "string",
+      "optional": true
+     },
+     "enable_accelerated_recovery": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "name_servers": {
+      "type": [
+       "list",
+       "string"
+      ],
+      "computed": true
+     },
+     "primary_name_server": {
+      "type": "string",
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "zone_id": {
+      "type": "string",
+      "computed": true
+     }
+    },
+    "block_types": {
+     "vpc": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "vpc_id": {
+         "type": "string",
+         "required": true
+        },
+        "vpc_region": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_route53_record": {
+   "version": 2,
+   "block": {
+    "attributes": {
+     "allow_overwrite": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "fqdn": {
+      "type": "string",
+      "computed": true
+     },
+     "health_check_id": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "multivalue_answer_routing_policy": {
+      "type": "bool",
+      "optional": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "records": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "set_identifier": {
+      "type": "string",
+      "optional": true
+     },
+     "ttl": {
+      "type": "number",
+      "optional": true
+     },
+     "type": {
+      "type": "string",
+      "required": true
+     },
+     "zone_id": {
+      "type": "string",
+      "required": true
+     }
+    },
+    "block_types": {
+     "alias": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "evaluate_target_health": {
+         "type": "bool",
+         "required": true
+        },
+        "name": {
+         "type": "string",
+         "required": true
+        },
+        "zone_id": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "cidr_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "collection_id": {
+         "type": "string",
+         "required": true
+        },
+        "location_name": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "failover_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "type": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "geolocation_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "continent": {
+         "type": "string",
+         "optional": true
+        },
+        "country": {
+         "type": "string",
+         "optional": true
+        },
+        "subdivision": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "geoproximity_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "aws_region": {
+         "type": "string",
+         "optional": true
+        },
+        "bias": {
+         "type": "number",
+         "optional": true
+        },
+        "local_zone_group": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "coordinates": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "latitude": {
+            "type": "string",
+            "required": true
+           },
+           "longitude": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "latency_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "region": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "weighted_routing_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "weight": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_cloudfront_origin_access_control": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "origin_access_control_origin_type": {
+      "type": "string",
+      "required": true
+     },
+     "signing_behavior": {
+      "type": "string",
+      "required": true
+     },
+     "signing_protocol": {
+      "type": "string",
+      "required": true
+     }
+    }
+   }
+  },
+  "aws_cloudfront_distribution": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "aliases": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "anycast_ip_list_id": {
+      "type": "string",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "caller_reference": {
+      "type": "string",
+      "computed": true
+     },
+     "comment": {
+      "type": "string",
+      "optional": true
+     },
+     "continuous_deployment_policy_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "default_root_object": {
+      "type": "string",
+      "optional": true
+     },
+     "domain_name": {
+      "type": "string",
+      "computed": true
+     },
+     "enabled": {
+      "type": "bool",
+      "required": true
+     },
+     "etag": {
+      "type": "string",
+      "computed": true
+     },
+     "hosted_zone_id": {
+      "type": "string",
+      "computed": true
+     },
+     "http_version": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "in_progress_validation_batches": {
+      "type": "number",
+      "computed": true
+     },
+     "is_ipv6_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "last_modified_time": {
+      "type": "string",
+      "computed": true
+     },
+     "logging_v1_enabled": {
+      "type": "bool",
+      "computed": true
+     },
+     "price_class": {
+      "type": "string",
+      "optional": true
+     },
+     "retain_on_delete": {
+      "type": "bool",
+      "optional": true
+     },
+     "staging": {
+      "type": "bool",
+      "optional": true
+     },
+     "status": {
+      "type": "string",
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "trusted_key_groups": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "enabled": "bool",
+         "items": [
+          "list",
+          [
+           "object",
+           {
+            "key_group_id": "string",
+            "key_pair_ids": [
+             "set",
+             "string"
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "trusted_signers": {
+      "type": [
+       "list",
+       [
+        "object",
+        {
+         "enabled": "bool",
+         "items": [
+          "list",
+          [
+           "object",
+           {
+            "aws_account_number": "string",
+            "key_pair_ids": [
+             "set",
+             "string"
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      ],
+      "computed": true
+     },
+     "wait_for_deployment": {
+      "type": "bool",
+      "optional": true
+     },
+     "web_acl_id": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "cache_tag_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "header_name": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "connection_function_association": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "id": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "custom_error_response": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "error_caching_min_ttl": {
+         "type": "number",
+         "optional": true
+        },
+        "error_code": {
+         "type": "number",
+         "required": true
+        },
+        "response_code": {
+         "type": "number",
+         "optional": true
+        },
+        "response_page_path": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "default_cache_behavior": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "allowed_methods": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "cache_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "cached_methods": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "compress": {
+         "type": "bool",
+         "optional": true
+        },
+        "default_ttl": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "field_level_encryption_id": {
+         "type": "string",
+         "optional": true
+        },
+        "max_ttl": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "min_ttl": {
+         "type": "number",
+         "optional": true
+        },
+        "origin_request_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "realtime_log_config_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "response_headers_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "smooth_streaming": {
+         "type": "bool",
+         "optional": true
+        },
+        "target_origin_id": {
+         "type": "string",
+         "required": true
+        },
+        "trusted_key_groups": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "trusted_signers": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true,
+         "computed": true
+        },
+        "viewer_protocol_policy": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "forwarded_values": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "headers": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           },
+           "query_string": {
+            "type": "bool",
+            "required": true
+           },
+           "query_string_cache_keys": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           }
+          },
+          "block_types": {
+           "cookies": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "forward": {
+               "type": "string",
+               "required": true
+              },
+              "whitelisted_names": {
+               "type": [
+                "set",
+                "string"
+               ],
+               "optional": true,
+               "computed": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "function_association": {
+         "nesting_mode": "set",
+         "max_items": 2,
+         "block": {
+          "attributes": {
+           "event_type": {
+            "type": "string",
+            "required": true
+           },
+           "function_arn": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "grpc_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enabled": {
+            "type": "bool",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "lambda_function_association": {
+         "nesting_mode": "set",
+         "max_items": 4,
+         "block": {
+          "attributes": {
+           "event_type": {
+            "type": "string",
+            "required": true
+           },
+           "include_body": {
+            "type": "bool",
+            "optional": true
+           },
+           "lambda_arn": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "logging_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "bucket": {
+         "type": "string",
+         "optional": true
+        },
+        "include_cookies": {
+         "type": "bool",
+         "optional": true
+        },
+        "prefix": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "ordered_cache_behavior": {
+      "nesting_mode": "list",
+      "block": {
+       "attributes": {
+        "allowed_methods": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "cache_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "cached_methods": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "required": true
+        },
+        "compress": {
+         "type": "bool",
+         "optional": true
+        },
+        "default_ttl": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "field_level_encryption_id": {
+         "type": "string",
+         "optional": true
+        },
+        "max_ttl": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        },
+        "min_ttl": {
+         "type": "number",
+         "optional": true
+        },
+        "origin_request_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "path_pattern": {
+         "type": "string",
+         "required": true
+        },
+        "realtime_log_config_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "response_headers_policy_id": {
+         "type": "string",
+         "optional": true
+        },
+        "smooth_streaming": {
+         "type": "bool",
+         "optional": true
+        },
+        "target_origin_id": {
+         "type": "string",
+         "required": true
+        },
+        "trusted_key_groups": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "trusted_signers": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "viewer_protocol_policy": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "forwarded_values": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "headers": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           },
+           "query_string": {
+            "type": "bool",
+            "required": true
+           },
+           "query_string_cache_keys": {
+            "type": [
+             "list",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           }
+          },
+          "block_types": {
+           "cookies": {
+            "nesting_mode": "list",
+            "min_items": 1,
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "forward": {
+               "type": "string",
+               "required": true
+              },
+              "whitelisted_names": {
+               "type": [
+                "set",
+                "string"
+               ],
+               "optional": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "function_association": {
+         "nesting_mode": "set",
+         "max_items": 2,
+         "block": {
+          "attributes": {
+           "event_type": {
+            "type": "string",
+            "required": true
+           },
+           "function_arn": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "grpc_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enabled": {
+            "type": "bool",
+            "optional": true,
+            "computed": true
+           }
+          }
+         }
+        },
+        "lambda_function_association": {
+         "nesting_mode": "set",
+         "max_items": 4,
+         "block": {
+          "attributes": {
+           "event_type": {
+            "type": "string",
+            "required": true
+           },
+           "include_body": {
+            "type": "bool",
+            "optional": true
+           },
+           "lambda_arn": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "origin": {
+      "nesting_mode": "set",
+      "min_items": 1,
+      "block": {
+       "attributes": {
+        "connection_attempts": {
+         "type": "number",
+         "optional": true
+        },
+        "connection_timeout": {
+         "type": "number",
+         "optional": true
+        },
+        "domain_name": {
+         "type": "string",
+         "required": true
+        },
+        "origin_access_control_id": {
+         "type": "string",
+         "optional": true
+        },
+        "origin_id": {
+         "type": "string",
+         "required": true
+        },
+        "origin_path": {
+         "type": "string",
+         "optional": true
+        },
+        "response_completion_timeout": {
+         "type": "number",
+         "optional": true,
+         "computed": true
+        }
+       },
+       "block_types": {
+        "custom_header": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "required": true
+           },
+           "value": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "custom_origin_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "http_port": {
+            "type": "number",
+            "required": true
+           },
+           "https_port": {
+            "type": "number",
+            "required": true
+           },
+           "ip_address_type": {
+            "type": "string",
+            "optional": true
+           },
+           "origin_keepalive_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "origin_protocol_policy": {
+            "type": "string",
+            "required": true
+           },
+           "origin_read_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "origin_ssl_protocols": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "required": true
+           }
+          },
+          "block_types": {
+           "origin_mtls_config": {
+            "nesting_mode": "list",
+            "max_items": 1,
+            "block": {
+             "attributes": {
+              "client_certificate_arn": {
+               "type": "string",
+               "required": true
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "origin_shield": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "enabled": {
+            "type": "bool",
+            "required": true
+           },
+           "origin_shield_region": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        },
+        "s3_origin_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "origin_access_identity": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "vpc_origin_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "origin_keepalive_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "origin_read_timeout": {
+            "type": "number",
+            "optional": true
+           },
+           "owner_account_id": {
+            "type": "string",
+            "optional": true
+           },
+           "vpc_origin_id": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "origin_group": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "origin_id": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "failover_criteria": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "status_codes": {
+            "type": [
+             "set",
+             "number"
+            ],
+            "required": true
+           }
+          }
+         }
+        },
+        "member": {
+         "nesting_mode": "list",
+         "min_items": 2,
+         "max_items": 2,
+         "block": {
+          "attributes": {
+           "origin_id": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "restrictions": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "geo_restriction": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "locations": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true,
+            "computed": true
+           },
+           "restriction_type": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "viewer_certificate": {
+      "nesting_mode": "list",
+      "min_items": 1,
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "acm_certificate_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "cloudfront_default_certificate": {
+         "type": "bool",
+         "optional": true
+        },
+        "iam_certificate_id": {
+         "type": "string",
+         "optional": true
+        },
+        "minimum_protocol_version": {
+         "type": "string",
+         "optional": true
+        },
+        "ssl_support_method": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "viewer_mtls_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "mode": {
+         "type": "string",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "trust_store_config": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "advertise_trust_store_ca_names": {
+            "type": "bool",
+            "optional": true
+           },
+           "ignore_certificate_expiry": {
+            "type": "bool",
+            "optional": true
+           },
+           "trust_store_id": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_sqs_queue": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "content_based_deduplication": {
+      "type": "bool",
+      "optional": true
+     },
+     "deduplication_scope": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "delay_seconds": {
+      "type": "number",
+      "optional": true
+     },
+     "fifo_queue": {
+      "type": "bool",
+      "optional": true
+     },
+     "fifo_throughput_limit": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "kms_data_key_reuse_period_seconds": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "kms_master_key_id": {
+      "type": "string",
+      "optional": true
+     },
+     "max_message_size": {
+      "type": "number",
+      "optional": true
+     },
+     "message_retention_seconds": {
+      "type": "number",
+      "optional": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "receive_wait_time_seconds": {
+      "type": "number",
+      "optional": true
+     },
+     "redrive_allow_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "redrive_policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "sqs_managed_sse_enabled": {
+      "type": "bool",
+      "optional": true,
+      "computed": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "url": {
+      "type": "string",
+      "computed": true
+     },
+     "visibility_timeout_seconds": {
+      "type": "number",
+      "optional": true
+     }
+    },
+    "block_types": {}
+   }
+  },
+  "aws_sqs_queue_policy": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "required": true
+     },
+     "queue_url": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     }
+    }
+   }
+  },
+  "aws_sns_topic": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "application_failure_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "application_success_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "application_success_feedback_sample_rate": {
+      "type": "number",
+      "optional": true
+     },
+     "archive_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "beginning_archive_time": {
+      "type": "string",
+      "computed": true
+     },
+     "content_based_deduplication": {
+      "type": "bool",
+      "optional": true
+     },
+     "delivery_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "display_name": {
+      "type": "string",
+      "optional": true
+     },
+     "fifo_throughput_scope": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "fifo_topic": {
+      "type": "bool",
+      "optional": true
+     },
+     "firehose_failure_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "firehose_success_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "firehose_success_feedback_sample_rate": {
+      "type": "number",
+      "optional": true
+     },
+     "http_failure_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "http_success_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "http_success_feedback_sample_rate": {
+      "type": "number",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "kms_master_key_id": {
+      "type": "string",
+      "optional": true
+     },
+     "lambda_failure_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "lambda_success_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "lambda_success_feedback_sample_rate": {
+      "type": "number",
+      "optional": true
+     },
+     "maximum_message_size": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "owner": {
+      "type": "string",
+      "computed": true
+     },
+     "policy": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "signature_version": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     },
+     "sqs_failure_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "sqs_success_feedback_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "sqs_success_feedback_sample_rate": {
+      "type": "number",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "tracing_config": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    }
+   }
+  },
+  "aws_sns_topic_subscription": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "confirmation_timeout_in_minutes": {
+      "type": "number",
+      "optional": true
+     },
+     "confirmation_was_authenticated": {
+      "type": "bool",
+      "computed": true
+     },
+     "delivery_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "endpoint": {
+      "type": "string",
+      "required": true
+     },
+     "endpoint_auto_confirms": {
+      "type": "bool",
+      "optional": true
+     },
+     "filter_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "filter_policy_scope": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "owner_id": {
+      "type": "string",
+      "computed": true
+     },
+     "pending_confirmation": {
+      "type": "bool",
+      "computed": true
+     },
+     "protocol": {
+      "type": "string",
+      "required": true
+     },
+     "raw_message_delivery": {
+      "type": "bool",
+      "optional": true
+     },
+     "redrive_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "replay_policy": {
+      "type": "string",
+      "optional": true
+     },
+     "subscription_role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "topic_arn": {
+      "type": "string",
+      "required": true
+     }
+    }
+   }
+  },
+  "aws_cloudwatch_event_rule": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "event_bus_name": {
+      "type": "string",
+      "optional": true
+     },
+     "event_pattern": {
+      "type": "string",
+      "optional": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "is_enabled": {
+      "type": "bool",
+      "optional": true,
+      "deprecated": true
+     },
+     "name": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "schedule_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "state": {
+      "type": "string",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     }
+    }
+   }
+  },
+  "aws_cloudwatch_event_target": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "arn": {
+      "type": "string",
+      "required": true
+     },
+     "event_bus_name": {
+      "type": "string",
+      "optional": true
+     },
+     "force_destroy": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "input": {
+      "type": "string",
+      "optional": true
+     },
+     "input_path": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "role_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "rule": {
+      "type": "string",
+      "required": true
+     },
+     "target_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "appsync_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "graphql_operation": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "batch_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "array_size": {
+         "type": "number",
+         "optional": true
+        },
+        "job_attempts": {
+         "type": "number",
+         "optional": true
+        },
+        "job_definition": {
+         "type": "string",
+         "required": true
+        },
+        "job_name": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "dead_letter_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "arn": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "ecs_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "enable_ecs_managed_tags": {
+         "type": "bool",
+         "optional": true
+        },
+        "enable_execute_command": {
+         "type": "bool",
+         "optional": true
+        },
+        "group": {
+         "type": "string",
+         "optional": true
+        },
+        "launch_type": {
+         "type": "string",
+         "optional": true
+        },
+        "platform_version": {
+         "type": "string",
+         "optional": true
+        },
+        "propagate_tags": {
+         "type": "string",
+         "optional": true
+        },
+        "tags": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "task_count": {
+         "type": "number",
+         "optional": true
+        },
+        "task_definition_arn": {
+         "type": "string",
+         "required": true
+        }
+       },
+       "block_types": {
+        "capacity_provider_strategy": {
+         "nesting_mode": "set",
+         "block": {
+          "attributes": {
+           "base": {
+            "type": "number",
+            "optional": true
+           },
+           "capacity_provider": {
+            "type": "string",
+            "required": true
+           },
+           "weight": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        },
+        "network_configuration": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "assign_public_ip": {
+            "type": "bool",
+            "optional": true
+           },
+           "security_groups": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "optional": true
+           },
+           "subnets": {
+            "type": [
+             "set",
+             "string"
+            ],
+            "required": true
+           }
+          }
+         }
+        },
+        "ordered_placement_strategy": {
+         "nesting_mode": "list",
+         "max_items": 5,
+         "block": {
+          "attributes": {
+           "field": {
+            "type": "string",
+            "optional": true
+           },
+           "type": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        },
+        "placement_constraint": {
+         "nesting_mode": "set",
+         "max_items": 10,
+         "block": {
+          "attributes": {
+           "expression": {
+            "type": "string",
+            "optional": true
+           },
+           "type": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "http_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "header_parameters": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "path_parameter_values": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "optional": true
+        },
+        "query_string_parameters": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        }
+       }
+      }
+     },
+     "input_transformer": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "input_paths": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "optional": true
+        },
+        "input_template": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "kinesis_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "partition_key_path": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     },
+     "redshift_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "database": {
+         "type": "string",
+         "required": true
+        },
+        "db_user": {
+         "type": "string",
+         "optional": true
+        },
+        "secrets_manager_arn": {
+         "type": "string",
+         "optional": true
+        },
+        "sql": {
+         "type": "string",
+         "optional": true
+        },
+        "statement_name": {
+         "type": "string",
+         "optional": true
+        },
+        "with_event": {
+         "type": "bool",
+         "optional": true
+        }
+       }
+      }
+     },
+     "retry_policy": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "maximum_event_age_in_seconds": {
+         "type": "number",
+         "optional": true
+        },
+        "maximum_retry_attempts": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "run_command_targets": {
+      "nesting_mode": "list",
+      "max_items": 5,
+      "block": {
+       "attributes": {
+        "key": {
+         "type": "string",
+         "required": true
+        },
+        "values": {
+         "type": [
+          "list",
+          "string"
+         ],
+         "required": true
+        }
+       }
+      }
+     },
+     "sagemaker_pipeline_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "pipeline_parameter_list": {
+         "nesting_mode": "set",
+         "max_items": 200,
+         "block": {
+          "attributes": {
+           "name": {
+            "type": "string",
+            "required": true
+           },
+           "value": {
+            "type": "string",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "sqs_target": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "message_group_id": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_cloudwatch_metric_alarm": {
+   "version": 1,
+   "block": {
+    "attributes": {
+     "actions_enabled": {
+      "type": "bool",
+      "optional": true
+     },
+     "alarm_actions": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "alarm_description": {
+      "type": "string",
+      "optional": true
+     },
+     "alarm_name": {
+      "type": "string",
+      "required": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "comparison_operator": {
+      "type": "string",
+      "optional": true
+     },
+     "datapoints_to_alarm": {
+      "type": "number",
+      "optional": true
+     },
+     "dimensions": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "evaluate_low_sample_count_percentiles": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "evaluation_interval": {
+      "type": "number",
+      "optional": true
+     },
+     "evaluation_periods": {
+      "type": "number",
+      "optional": true
+     },
+     "extended_statistic": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "insufficient_data_actions": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "metric_name": {
+      "type": "string",
+      "optional": true
+     },
+     "namespace": {
+      "type": "string",
+      "optional": true
+     },
+     "ok_actions": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "period": {
+      "type": "number",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "statistic": {
+      "type": "string",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "threshold": {
+      "type": "number",
+      "optional": true
+     },
+     "threshold_metric_id": {
+      "type": "string",
+      "optional": true
+     },
+     "treat_missing_data": {
+      "type": "string",
+      "optional": true
+     },
+     "unit": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "evaluation_criteria": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "promql_criteria": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "pending_period": {
+            "type": "number",
+            "optional": true
+           },
+           "query": {
+            "type": "string",
+            "required": true
+           },
+           "recovery_period": {
+            "type": "number",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "evaluation_window": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "block_types": {
+        "wall_clock_window": {
+         "nesting_mode": "list",
+         "min_items": 1,
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "timezone": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "metric_query": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "account_id": {
+         "type": "string",
+         "optional": true
+        },
+        "expression": {
+         "type": "string",
+         "optional": true
+        },
+        "id": {
+         "type": "string",
+         "required": true
+        },
+        "label": {
+         "type": "string",
+         "optional": true
+        },
+        "period": {
+         "type": "number",
+         "optional": true
+        },
+        "return_data": {
+         "type": "bool",
+         "optional": true
+        }
+       },
+       "block_types": {
+        "metric": {
+         "nesting_mode": "list",
+         "max_items": 1,
+         "block": {
+          "attributes": {
+           "dimensions": {
+            "type": [
+             "map",
+             "string"
+            ],
+            "optional": true
+           },
+           "metric_name": {
+            "type": "string",
+            "required": true
+           },
+           "namespace": {
+            "type": "string",
+            "optional": true
+           },
+           "period": {
+            "type": "number",
+            "required": true
+           },
+           "stat": {
+            "type": "string",
+            "required": true
+           },
+           "unit": {
+            "type": "string",
+            "optional": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "warm_up_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "only_start_evaluating_after_warm_up_period_ends": {
+         "type": "bool",
+         "optional": true
+        },
+        "warm_up_period_duration_in_minutes": {
+         "type": "number",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_apigatewayv2_api": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "api_endpoint": {
+      "type": "string",
+      "computed": true
+     },
+     "api_key_selection_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "body": {
+      "type": "string",
+      "optional": true
+     },
+     "credentials_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "disable_execute_api_endpoint": {
+      "type": "bool",
+      "optional": true
+     },
+     "execution_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "fail_on_warnings": {
+      "type": "bool",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "ip_address_type": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "protocol_type": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "route_key": {
+      "type": "string",
+      "optional": true
+     },
+     "route_selection_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     },
+     "target": {
+      "type": "string",
+      "optional": true
+     },
+     "version": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "cors_configuration": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "allow_credentials": {
+         "type": "bool",
+         "optional": true
+        },
+        "allow_headers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "allow_methods": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "allow_origins": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "expose_headers": {
+         "type": [
+          "set",
+          "string"
+         ],
+         "optional": true
+        },
+        "max_age": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_apigatewayv2_integration": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "api_id": {
+      "type": "string",
+      "required": true
+     },
+     "connection_id": {
+      "type": "string",
+      "optional": true
+     },
+     "connection_type": {
+      "type": "string",
+      "optional": true
+     },
+     "content_handling_strategy": {
+      "type": "string",
+      "optional": true
+     },
+     "credentials_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "integration_method": {
+      "type": "string",
+      "optional": true
+     },
+     "integration_response_selection_expression": {
+      "type": "string",
+      "computed": true
+     },
+     "integration_subtype": {
+      "type": "string",
+      "optional": true
+     },
+     "integration_type": {
+      "type": "string",
+      "required": true
+     },
+     "integration_uri": {
+      "type": "string",
+      "optional": true
+     },
+     "passthrough_behavior": {
+      "type": "string",
+      "optional": true
+     },
+     "payload_format_version": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "request_parameters": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "request_templates": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "template_selection_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "timeout_milliseconds": {
+      "type": "number",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "response_parameters": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "mappings": {
+         "type": [
+          "map",
+          "string"
+         ],
+         "required": true
+        },
+        "status_code": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "tls_config": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "server_name_to_verify": {
+         "type": "string",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_apigatewayv2_route": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "api_id": {
+      "type": "string",
+      "required": true
+     },
+     "api_key_required": {
+      "type": "bool",
+      "optional": true
+     },
+     "authorization_scopes": {
+      "type": [
+       "set",
+       "string"
+      ],
+      "optional": true
+     },
+     "authorization_type": {
+      "type": "string",
+      "optional": true
+     },
+     "authorizer_id": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "model_selection_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "operation_name": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "request_models": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "route_key": {
+      "type": "string",
+      "required": true
+     },
+     "route_response_selection_expression": {
+      "type": "string",
+      "optional": true
+     },
+     "target": {
+      "type": "string",
+      "optional": true
+     }
+    },
+    "block_types": {
+     "request_parameter": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "request_parameter_key": {
+         "type": "string",
+         "required": true
+        },
+        "required": {
+         "type": "bool",
+         "required": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_apigatewayv2_stage": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "api_id": {
+      "type": "string",
+      "required": true
+     },
+     "arn": {
+      "type": "string",
+      "computed": true
+     },
+     "auto_deploy": {
+      "type": "bool",
+      "optional": true
+     },
+     "client_certificate_id": {
+      "type": "string",
+      "optional": true
+     },
+     "deployment_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "description": {
+      "type": "string",
+      "optional": true
+     },
+     "execution_arn": {
+      "type": "string",
+      "computed": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "invoke_url": {
+      "type": "string",
+      "computed": true
+     },
+     "name": {
+      "type": "string",
+      "required": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "stage_variables": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true
+     },
+     "tags_all": {
+      "type": [
+       "map",
+       "string"
+      ],
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {
+     "access_log_settings": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "destination_arn": {
+         "type": "string",
+         "required": true
+        },
+        "format": {
+         "type": "string",
+         "required": true
+        }
+       }
+      }
+     },
+     "default_route_settings": {
+      "nesting_mode": "list",
+      "max_items": 1,
+      "block": {
+       "attributes": {
+        "data_trace_enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "detailed_metrics_enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "logging_level": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "throttling_burst_limit": {
+         "type": "number",
+         "optional": true
+        },
+        "throttling_rate_limit": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     },
+     "route_settings": {
+      "nesting_mode": "set",
+      "block": {
+       "attributes": {
+        "data_trace_enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "detailed_metrics_enabled": {
+         "type": "bool",
+         "optional": true
+        },
+        "logging_level": {
+         "type": "string",
+         "optional": true,
+         "computed": true
+        },
+        "route_key": {
+         "type": "string",
+         "required": true
+        },
+        "throttling_burst_limit": {
+         "type": "number",
+         "optional": true
+        },
+        "throttling_rate_limit": {
+         "type": "number",
+         "optional": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "aws_lambda_permission": {
+   "version": 0,
+   "block": {
+    "attributes": {
+     "action": {
+      "type": "string",
+      "required": true
+     },
+     "event_source_token": {
+      "type": "string",
+      "optional": true
+     },
+     "function_name": {
+      "type": "string",
+      "required": true
+     },
+     "function_url_auth_type": {
+      "type": "string",
+      "optional": true
+     },
+     "id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "invoked_via_function_url": {
+      "type": "bool",
+      "optional": true
+     },
+     "principal": {
+      "type": "string",
+      "required": true
+     },
+     "principal_org_id": {
+      "type": "string",
+      "optional": true
+     },
+     "qualifier": {
+      "type": "string",
+      "optional": true
+     },
+     "region": {
+      "type": "string",
+      "optional": true,
+      "computed": true,
+      "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference)."
+     },
+     "source_account": {
+      "type": "string",
+      "optional": true
+     },
+     "source_arn": {
+      "type": "string",
+      "optional": true
+     },
+     "statement_id": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     },
+     "statement_id_prefix": {
+      "type": "string",
+      "optional": true,
+      "computed": true
+     }
+    },
+    "block_types": {}
+   }
   }
  }
 }

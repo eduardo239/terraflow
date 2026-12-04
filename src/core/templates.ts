@@ -796,6 +796,80 @@ export const TEMPLATES: Template[] = [
       return p
     },
   },
+  {
+    id: 'aws-static-site',
+    icon: 'cdn',
+    title: { pt: 'AWS: site estático (S3 + CloudFront)', en: 'AWS: static site (S3 + CloudFront)' },
+    description: {
+      pt: 'Bucket S3 privado (versionado, criptografado, sem acesso público) servido pelo CloudFront via Origin Access Control, com domínio próprio no Route 53 e certificado ACM validado por DNS',
+      en: 'Private S3 bucket (versioned, encrypted, no public access) served by CloudFront through Origin Access Control, with a custom domain in Route 53 and a DNS-validated ACM certificate',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      let p = emptyProject('aws-static-site')
+      p = add(p, 'aws_s3_bucket', 'site', () => ({ bucket: 'aws-static-site-content-example' }), ids)
+      p = add(p, 'aws_s3_bucket_versioning', 'site_versioning', (i) => ({ bucket: { $ref: i.site } }), ids)
+      // SSE-S3: CloudFront cannot decrypt objects under the AWS managed aws/s3 KMS key.
+      p = add(p, 'aws_s3_bucket_server_side_encryption_configuration', 'site_encryption', (i) => ({ bucket: { $ref: i.site }, rule: [{ apply_server_side_encryption_by_default: [{ sse_algorithm: 'AES256' }], bucket_key_enabled: true }] }), ids)
+      p = add(p, 'aws_s3_bucket_public_access_block', 'site_public_access', (i) => ({ bucket: { $ref: i.site } }), ids)
+      p = add(p, 'aws_s3_bucket_lifecycle_configuration', 'site_lifecycle', (i) => ({ bucket: { $ref: i.site }, rule: [{ id: 'old-versions', status: 'Enabled', filter: [{}], noncurrent_version_expiration: [{ noncurrent_days: 30 }], abort_incomplete_multipart_upload: [{ days_after_initiation: 7 }] }] }), ids)
+      p = add(p, 'aws_route53_zone', 'zone', () => ({ name: 'example.com' }), ids)
+      p = add(p, 'aws_acm_certificate', 'cert', () => ({ domain_name: 'www.example.com', validation_method: 'DNS' }), ids)
+      p = add(p, 'aws_route53_record', 'cert_validation_record', (i) => ({ zone_id: { $ref: i.zone }, name: { $ref: i.cert }, type: 'CNAME', ttl: 60, records: [{ $ref: i.cert }] }), ids)
+      p = add(p, 'aws_acm_certificate_validation', 'cert_validation', (i) => ({ certificate_arn: { $ref: i.cert }, validation_record_fqdns: [{ $ref: i.cert_validation_record }] }), ids)
+      p = add(p, 'aws_cloudfront_origin_access_control', 'site_oac', () => ({}), ids)
+      p = add(p, 'aws_cloudfront_distribution', 'cdn', (i) => ({
+        aliases: ['www.example.com'], default_root_object: 'index.html', price_class: 'PriceClass_100',
+        origin: [{ origin_id: 's3-site', domain_name: { $ref: i.site }, origin_access_control_id: { $ref: i.site_oac } }],
+        default_cache_behavior: [{ target_origin_id: 's3-site', viewer_protocol_policy: 'redirect-to-https', allowed_methods: ['GET', 'HEAD'], cached_methods: ['GET', 'HEAD'], compress: true, cache_policy_id: '658327ea-f89d-4fab-a63d-7e88639e58f6', response_headers_policy_id: '67f7725c-6f97-4210-82d7-5512b31e9d03' }],
+        custom_error_response: [403, 404].map((code) => ({ error_code: code, response_code: 200, response_page_path: '/index.html' })),
+        restrictions: [{ geo_restriction: [{ restriction_type: 'none' }] }],
+        viewer_certificate: [{ cloudfront_default_certificate: false, acm_certificate_arn: { $ref: i.cert_validation }, ssl_support_method: 'sni-only', minimum_protocol_version: 'TLSv1.2_2021' }],
+      }), ids)
+      p = add(p, 'aws_s3_bucket_policy', 'site_policy', (i) => ({ bucket: { $ref: i.site }, policy: { $ref: i.cdn } }), ids)
+      p = add(p, 'aws_route53_record', 'www', (i) => ({ zone_id: { $ref: i.zone }, name: 'www.example.com', type: 'A', ttl: undefined, alias: [{ name: { $ref: i.cdn }, zone_id: { $ref: i.cdn }, evaluate_target_health: false }] }), ids)
+      return p
+    },
+  },
+  {
+    id: 'aws-serverless-api',
+    icon: 'api',
+    title: { pt: 'AWS: API serverless (API Gateway + Lambda)', en: 'AWS: serverless API (API Gateway + Lambda)' },
+    description: {
+      pt: 'API HTTP com limites e logs de acesso na frente de uma Lambda com DynamoDB, fila SQS com DLQ alimentada por um tópico SNS, agendamento no EventBridge e alarmes no CloudWatch',
+      en: 'HTTP API with limits and access logs in front of a Lambda with DynamoDB, an SQS queue with a DLQ fed by an SNS topic, an EventBridge schedule and CloudWatch alarms',
+    },
+    build: () => {
+      const ids: Record<string, string> = {}
+      const n = 'aws-serverless-api'
+      let p = emptyProject(n)
+      p = add(p, 'aws_dynamodb_table', 'items', () => ({ name: `${n}-items`, hash_key: 'pk', range_key: 'sk', attribute: [{ name: 'pk', type: 'S' }, { name: 'sk', type: 'S' }], point_in_time_recovery: [{ enabled: true }] }), ids)
+      p = add(p, 'aws_iam_role', 'fn_role', () => ({ name: `${n}-fn`, assume_role_policy: trust('lambda.amazonaws.com') }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'fn_logs', (i) => ({ role: { $ref: i.fn_role }, policy_arn: managed('service-role/AWSLambdaBasicExecutionRole') }), ids)
+      p = add(p, 'aws_iam_policy', 'items_rw', () => ({ name: 'AwsServerlessApiItemsRw', policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem', 'dynamodb:Query'], Resource: `arn:aws:dynamodb:*:*:table/${n}-items` }, { Effect: 'Allow', Action: ['sqs:SendMessage'], Resource: `arn:aws:sqs:*:*:${n}-jobs` }] }, null, 2) }), ids)
+      p = add(p, 'aws_iam_role_policy_attachment', 'fn_items', (i) => ({ role: { $ref: i.fn_role }, policy_arn: { $ref: i.items_rw } }), ids)
+      p = add(p, 'aws_cloudwatch_log_group', 'fn_log_group', () => ({ name: `/aws/lambda/${n}`, retention_in_days: 30 }), ids)
+      p = add(p, 'aws_lambda_function', 'api_fn', (i) => ({ function_name: n, role: { $ref: i.fn_role }, package_type: 'Zip', runtime: 'python3.13', handler: 'app.handler', s3_bucket: `${n}-artifacts`, s3_key: 'api/app.zip', architectures: ['arm64'], memory_size: 512, timeout: 10, environment: [{ variables: { TABLE: `${n}-items`, QUEUE: `${n}-jobs` } }], logging_config: [{ log_format: 'JSON', log_group: { $ref: i.fn_log_group } }] }), ids)
+      p = add(p, 'aws_apigatewayv2_api', 'api', () => ({ name: n, protocol_type: 'HTTP', cors_configuration: [{ allow_origins: ['https://app.example.com'], allow_methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allow_headers: ['content-type', 'authorization'], max_age: 3600 }] }), ids)
+      p = add(p, 'aws_apigatewayv2_integration', 'api_lambda', (i) => ({ api_id: { $ref: i.api }, integration_type: 'AWS_PROXY', integration_uri: { $ref: i.api_fn }, integration_method: 'POST', payload_format_version: '2.0' }), ids)
+      p = add(p, 'aws_apigatewayv2_route', 'api_default', (i) => ({ api_id: { $ref: i.api }, route_key: '$default', target: { $ref: i.api_lambda } }), ids)
+      p = add(p, 'aws_cloudwatch_log_group', 'api_log_group', () => ({ name: `/aws/apigateway/${n}`, retention_in_days: 30 }), ids)
+      p = add(p, 'aws_apigatewayv2_stage', 'api_stage', (i) => ({ api_id: { $ref: i.api }, name: '$default', auto_deploy: true, default_route_settings: [{ throttling_rate_limit: 100, throttling_burst_limit: 200 }], access_log_settings: [{ destination_arn: { $ref: i.api_log_group }, format: JSON.stringify({ requestId: '$context.requestId', ip: '$context.identity.sourceIp', method: '$context.httpMethod', path: '$context.path', status: '$context.status', latency: '$context.responseLatency' }) }] }), ids)
+      p = add(p, 'aws_lambda_permission', 'api_invoke', (i) => ({ function_name: { $ref: i.api_fn }, principal: 'apigateway.amazonaws.com', source_arn: { $ref: i.api } }), ids)
+      p = add(p, 'aws_sqs_queue', 'jobs_dlq', () => ({ name: `${n}-jobs-dlq`, message_retention_seconds: 1209600 }), ids)
+      p = add(p, 'aws_sqs_queue', 'jobs', (i) => ({ name: `${n}-jobs`, visibility_timeout_seconds: 60, redrive_policy: { $ref: i.jobs_dlq } }), ids)
+      p = add(p, 'aws_sns_topic', 'events', () => ({ name: `${n}-events` }), ids)
+      p = add(p, 'aws_sns_topic_subscription', 'events_to_jobs', (i) => ({ topic_arn: { $ref: i.events }, protocol: 'sqs', endpoint: { $ref: i.jobs }, raw_message_delivery: true }), ids)
+      p = add(p, 'aws_sqs_queue_policy', 'jobs_policy', (i) => ({ queue_url: { $ref: i.jobs }, policy: { $ref: i.events_to_jobs } }), ids)
+      p = add(p, 'aws_cloudwatch_event_rule', 'nightly', () => ({ name: `${n}-nightly`, description: 'Nightly cleanup', schedule_expression: 'cron(0 3 * * ? *)' }), ids)
+      p = add(p, 'aws_cloudwatch_event_target', 'nightly_fn', (i) => ({ rule: { $ref: i.nightly }, arn: { $ref: i.api_fn }, input: '{"task": "cleanup"}' }), ids)
+      p = add(p, 'aws_lambda_permission', 'nightly_invoke', (i) => ({ function_name: { $ref: i.api_fn }, principal: 'events.amazonaws.com', source_arn: { $ref: i.nightly } }), ids)
+      p = add(p, 'aws_sns_topic', 'alerts', () => ({ name: `${n}-alerts` }), ids)
+      p = add(p, 'aws_cloudwatch_metric_alarm', 'fn_errors', (i) => ({ alarm_name: `${n}-errors`, alarm_description: 'Lambda errors', namespace: 'AWS/Lambda', metric_name: 'Errors', dimensions: { FunctionName: n }, statistic: 'Sum', comparison_operator: 'GreaterThanThreshold', threshold: 0, period: 300, evaluation_periods: 1, treat_missing_data: 'notBreaching', alarm_actions: [{ $ref: i.alerts }] }), ids)
+      p = add(p, 'aws_cloudwatch_metric_alarm', 'dlq_messages', (i) => ({ alarm_name: `${n}-dlq`, alarm_description: 'Messages in the dead-letter queue', namespace: 'AWS/SQS', metric_name: 'ApproximateNumberOfMessagesVisible', dimensions: { QueueName: `${n}-jobs-dlq` }, statistic: 'Maximum', comparison_operator: 'GreaterThanThreshold', threshold: 0, period: 300, evaluation_periods: 1, treat_missing_data: 'notBreaching', alarm_actions: [{ $ref: i.alerts }] }), ids)
+      return p
+    },
+  },
 ]
 
 /** Workflow of the GitHub → Google Cloud template: tests on every PR, keyless deploy on main. */

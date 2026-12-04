@@ -40,7 +40,7 @@ export const pt = {
   'map.add': 'Adicionar',
   'map.search': 'Buscar recursos...',
   'map.count': '{n} recursos · {e} conexões',
-  'map.empty': 'Nenhum recurso ainda. Adicione uma rede VPC para começar.',
+  'map.empty': 'Nenhum recurso ainda. Adicione um recurso para começar ou use o menu Adicionar.',
   'map.zoomIn': 'Aproximar',
   'map.zoomOut': 'Afastar',
   'map.fit': 'Enquadrar',

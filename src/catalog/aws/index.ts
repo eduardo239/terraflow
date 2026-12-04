@@ -2,6 +2,9 @@ import type { ProviderDef, SchemaBlock } from '../types'
 import { autoscalingGroup, ecrRepository, ecsCluster, ecsService, eksCluster, eksNodeGroup, instance, lambdaFunction, launchTemplate, listener, loadBalancer, targetGroup, taskDefinition } from './compute'
 import { auroraCluster, auroraInstance, cacheReplicationGroup, cacheSubnetGroup, dbInstance, dbSubnetGroup, dynamoTable } from './database'
 import { account, accountAlias, group, groupPolicyAttachment, instanceProfile, oidcProvider, organization, organizationalUnit, orgPolicy, orgPolicyAttachment, passwordPolicy, policy, role, rolePolicyAttachment, user, userGroups } from './iam'
+import { acmCertificate, acmValidation, cloudfront, originAccessControl, route53Record, route53Zone } from './edge'
+import { apiIntegration, apiRoute, apiStage, eventRule, eventTarget, httpApi, lambdaPermission, metricAlarm, snsSubscription, snsTopic, sqsQueue, sqsQueuePolicy } from './integration'
+import { kmsAlias, kmsKey, s3Bucket, s3BucketPolicy, s3Encryption, s3Lifecycle, s3PublicAccessBlock, s3Versioning, secret, ssmParameter } from './storage'
 import { egressRule, eip, flowLog, ingressRule, internetGateway, logGroup, natGateway, route, routeAssociation, routeTable, securityGroup, subnet, tgwAttachment, transitGateway, vpc, vpcEndpoint, vpcPeering } from './network'
 import meta from './provider.json'
 import schema from './schema.json'
@@ -27,6 +30,12 @@ export const aws: ProviderDef = {
     instance, launchTemplate, targetGroup, loadBalancer, listener, autoscalingGroup,
     ecrRepository, lambdaFunction, ecsCluster, taskDefinition, ecsService, eksCluster, eksNodeGroup,
     dbSubnetGroup, dbInstance, auroraCluster, auroraInstance, dynamoTable, cacheSubnetGroup, cacheReplicationGroup,
+    s3Bucket, s3Versioning, s3Encryption, s3PublicAccessBlock, s3Lifecycle,
+    kmsKey, kmsAlias, secret, ssmParameter,
+    acmCertificate, route53Zone, route53Record, acmValidation, originAccessControl, cloudfront, s3BucketPolicy,
+    sqsQueue, snsTopic, snsSubscription, sqsQueuePolicy,
+    eventRule, eventTarget, metricAlarm,
+    httpApi, apiIntegration, apiRoute, apiStage, lambdaPermission,
   ],
   groups: [
     { id: 'aws-network', label: { pt: 'Rede (VPC)', en: 'Networking (VPC)' } },
@@ -35,6 +44,10 @@ export const aws: ProviderDef = {
     { id: 'aws-compute', label: { pt: 'Computação (EC2 e balanceadores)', en: 'Compute (EC2 and load balancers)' } },
     { id: 'aws-containers', label: { pt: 'Contêineres e Lambda', en: 'Containers and Lambda' } },
     { id: 'aws-db', label: { pt: 'Bancos de dados', en: 'Databases' } },
+    { id: 'aws-storage', label: { pt: 'Armazenamento (S3)', en: 'Storage (S3)' } },
+    { id: 'aws-security', label: { pt: 'Chaves, segredos e parâmetros', en: 'Keys, secrets and parameters' } },
+    { id: 'aws-edge', label: { pt: 'DNS, certificados e CDN', en: 'DNS, certificates and CDN' } },
+    { id: 'aws-integration', label: { pt: 'Filas, eventos, alarmes e APIs', en: 'Queues, events, alarms and APIs' } },
   ],
   // Below the Google Cloud bands.
   lanes: [
@@ -63,6 +76,18 @@ export const aws: ProviderDef = {
     { id: 'aws-db-net', label: { pt: 'AWS: grupos de sub-redes', en: 'AWS: subnet groups' }, col: 0, band: 26 },
     { id: 'aws-db', label: { pt: 'AWS: bancos e caches', en: 'AWS: databases and caches' }, col: 1, band: 26 },
     { id: 'aws-db-instance', label: { pt: 'AWS: instâncias Aurora', en: 'AWS: Aurora instances' }, col: 2, band: 26 },
+    { id: 'aws-s3', label: { pt: 'AWS: buckets S3', en: 'AWS: S3 buckets' }, col: 0, band: 27 },
+    { id: 'aws-s3-config', label: { pt: 'AWS: configuração dos buckets', en: 'AWS: bucket settings' }, col: 1, band: 27 },
+    { id: 'aws-kms', label: { pt: 'AWS: chaves KMS', en: 'AWS: KMS keys' }, col: 2, band: 27 },
+    { id: 'aws-secret', label: { pt: 'AWS: segredos e parâmetros', en: 'AWS: secrets and parameters' }, col: 3, band: 27 },
+    { id: 'aws-dns', label: { pt: 'AWS: zonas Route 53', en: 'AWS: Route 53 zones' }, col: 0, band: 28 },
+    { id: 'aws-dns-record', label: { pt: 'AWS: registros e certificados', en: 'AWS: records and certificates' }, col: 1, band: 28 },
+    { id: 'aws-cdn', label: { pt: 'AWS: CloudFront', en: 'AWS: CloudFront' }, col: 2, band: 28 },
+    { id: 'aws-api', label: { pt: 'AWS: APIs', en: 'AWS: APIs' }, col: 0, band: 29 },
+    { id: 'aws-api-part', label: { pt: 'AWS: integrações, rotas e estágios', en: 'AWS: integrations, routes and stages' }, col: 1, band: 29 },
+    { id: 'aws-queue', label: { pt: 'AWS: filas e tópicos', en: 'AWS: queues and topics' }, col: 2, band: 29 },
+    { id: 'aws-event', label: { pt: 'AWS: eventos, assinaturas e permissões', en: 'AWS: events, subscriptions and permissions' }, col: 3, band: 29 },
+    { id: 'aws-alarm', label: { pt: 'AWS: alarmes', en: 'AWS: alarms' }, col: 0, band: 30 },
   ],
   providerArgs: [{ attr: 'region', var: 'aws_region' }],
   mark: 'AWS',
