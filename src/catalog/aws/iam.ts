@@ -1,5 +1,5 @@
 import { isRef, isRefList, type FieldDef, type ResourceDef, type ResourceLike, type StringField, type Values } from '../types'
-import { find, policyIssues, tagsField, type Out } from './common'
+import { find, hostOf, oidcTrust, policyIssues, tagsField, trustsService, type Out } from './common'
 
 const org = 'aws-org'
 const iam = 'aws-iam'
@@ -14,7 +14,7 @@ const OIDC_HOST = 'token.actions.githubusercontent.com'
 
 /** The GitHub OIDC provider of the module, when there is exactly one. */
 export function githubOidc(resources: ResourceLike[]): ResourceLike | undefined {
-  const list = resources.filter((r) => r.type === 'aws_iam_openid_connect_provider' && String(r.values.url ?? '').replace(/^https:\/\//, '') === OIDC_HOST)
+  const list = resources.filter((r) => r.type === 'aws_iam_openid_connect_provider' && hostOf(r.values.url) === OIDC_HOST)
   return list.length === 1 ? list[0] : undefined
 }
 
@@ -209,7 +209,8 @@ export const role: ResourceDef = {
     const out: Out = typeof v.assume_role_policy === 'string' ? policyIssues('assume_role_policy', v.assume_role_policy, 'trust') : []
     const repo = find(ctx, v.assume_role_policy)
     if (repo && !githubOidc(ctx.resources)) out.push({ severity: 'error', path: 'assume_role_policy', msg: { pt: 'Para o GitHub assumir o papel, crie um provider OIDC do IAM com a URL do GitHub (um só no módulo).', en: 'For GitHub to assume the role, create one IAM OIDC provider with the GitHub URL in the module.' } })
-    if (typeof v.assume_role_policy === 'string' && v.assume_role_policy.includes(OIDC_HOST) && !/:sub"/.test(v.assume_role_policy)) out.push({ severity: 'error', path: 'assume_role_policy', msg: { pt: 'Confiança no GitHub sem condição em ":sub" deixa qualquer repositório do GitHub assumir o papel.', en: 'Trusting GitHub without a ":sub" condition lets any GitHub repository assume the role.' } })
+    const gh = oidcTrust(v.assume_role_policy, OIDC_HOST)
+    if (gh?.trusts && !gh.restricted) out.push({ severity: 'error', path: 'assume_role_policy', msg: { pt: 'Confiança no GitHub sem condição em ":sub" deixa qualquer repositório do GitHub assumir o papel.', en: 'Trusting GitHub without a ":sub" condition lets any GitHub repository assume the role.' } })
     if (!ctx.resources.some((r) => r.type === 'aws_iam_role_policy_attachment' && isRef(r.values.role) && r.values.role.$ref === ctx.self.id)) out.push({ severity: 'warning', path: 'name', msg: { pt: 'Papel sem políticas anexadas não pode fazer nada.', en: 'A role with no attached policies can do nothing.' } })
     return out
   },
@@ -272,7 +273,7 @@ export const oidcProvider: ResourceDef = {
   ],
   outputs: [{ name: 'arn', expr: 'arn', description: { pt: 'ARN do provider', en: 'Provider ARN' } }],
   summary: (v) => String(v.url ?? '').replace(/^https:\/\//, ''),
-  validate: (v) => (String(v.url ?? '').includes(OIDC_HOST) && !((v.client_id_list as string[] | undefined) ?? []).includes('sts.amazonaws.com') ? [{ severity: 'error', path: 'client_id_list', msg: { pt: 'O aws-actions/configure-aws-credentials usa a audiência sts.amazonaws.com.', en: 'aws-actions/configure-aws-credentials uses the sts.amazonaws.com audience.' } }] : []),
+  validate: (v) => (hostOf(v.url) === OIDC_HOST && !((v.client_id_list as string[] | undefined) ?? []).includes('sts.amazonaws.com') ? [{ severity: 'error', path: 'client_id_list', msg: { pt: 'O aws-actions/configure-aws-credentials usa a audiência sts.amazonaws.com.', en: 'aws-actions/configure-aws-credentials uses the sts.amazonaws.com audience.' } }] : []),
 }
 
 export const instanceProfile: ResourceDef = {
@@ -292,7 +293,7 @@ export const instanceProfile: ResourceDef = {
   summary: () => 'ec2',
   validate: (v, ctx) => {
     const r = find(ctx, v.role)
-    return r && typeof r.values.assume_role_policy === 'string' && !r.values.assume_role_policy.includes('ec2.amazonaws.com') ? [{ severity: 'error', path: 'role', msg: { pt: `O papel ${r.name} não confia em ec2.amazonaws.com; a instância não conseguiria assumi-lo.`, en: `Role ${r.name} does not trust ec2.amazonaws.com; the instance could not assume it.` } }] : []
+    return r && trustsService(r.values.assume_role_policy, 'ec2.amazonaws.com') === false ? [{ severity: 'error', path: 'role', msg: { pt: `O papel ${r.name} não confia em ec2.amazonaws.com; a instância não conseguiria assumi-lo.`, en: `Role ${r.name} does not trust ec2.amazonaws.com; the instance could not assume it.` } }] : []
   },
 }
 

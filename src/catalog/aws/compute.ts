@@ -1,5 +1,5 @@
 import { isRef, isRefList, type BlockItem, type FieldDef, type RefsField, type ResourceDef, type ResourceLike, type StringField, type Values } from '../types'
-import { find, nameTag, type Out, refTo, subnetsField, tagName, tagsField, vpcField, vpcOf } from './common'
+import { find, nameTag, type Out, refTo, subnetsField, tagName, tagsField, trustsService, vpcField, vpcOf } from './common'
 import { isPublicSubnet } from './network'
 
 const compute = 'aws-compute'
@@ -320,7 +320,7 @@ export const lambdaFunction: ResourceDef = {
     const vc = first(v.vpc_config)
     if (vc) out.push(...sameVpc('vpc_config.0.subnet_ids', ctx, vc.subnet_ids, vc.security_group_ids))
     const r = find(ctx, v.role)
-    if (r && typeof r.values.assume_role_policy === 'string' && !r.values.assume_role_policy.includes('lambda.amazonaws.com')) out.push({ severity: 'error', path: 'role', msg: { pt: `O papel ${r.name} não confia em lambda.amazonaws.com.`, en: `Role ${r.name} does not trust lambda.amazonaws.com.` } })
+    if (r && trustsService(r.values.assume_role_policy, 'lambda.amazonaws.com') === false) out.push({ severity: 'error', path: 'role', msg: { pt: `O papel ${r.name} não confia em lambda.amazonaws.com.`, en: `Role ${r.name} does not trust lambda.amazonaws.com.` } })
     return out
   },
 }
@@ -506,7 +506,7 @@ export const eksCluster: ResourceDef = {
     if (vc?.endpoint_public_access !== false && !((vc?.public_access_cidrs as string[] | undefined) ?? []).length) out.push({ severity: 'warning', path: 'vpc_config.0.public_access_cidrs', msg: { pt: 'API do Kubernetes aberta para a internet inteira; limite os IPs ou deixe só o acesso privado.', en: 'Kubernetes API open to the whole internet; limit the IPs or keep private access only.' } })
     if (vc?.endpoint_public_access === false && vc.endpoint_private_access === false) out.push({ severity: 'error', path: 'vpc_config.0.endpoint_private_access', msg: { pt: 'Ative ao menos um acesso à API.', en: 'Enable at least one API access.' } })
     const r = find(ctx, v.role_arn)
-    if (r && typeof r.values.assume_role_policy === 'string' && !r.values.assume_role_policy.includes('eks.amazonaws.com')) out.push({ severity: 'error', path: 'role_arn', msg: { pt: `O papel ${r.name} não confia em eks.amazonaws.com.`, en: `Role ${r.name} does not trust eks.amazonaws.com.` } })
+    if (r && trustsService(r.values.assume_role_policy, 'eks.amazonaws.com') === false) out.push({ severity: 'error', path: 'role_arn', msg: { pt: `O papel ${r.name} não confia em eks.amazonaws.com.`, en: `Role ${r.name} does not trust eks.amazonaws.com.` } })
     return out
   },
 }
@@ -546,7 +546,7 @@ export const eksNodeGroup: ResourceDef = {
     if (v.capacity_type === 'SPOT' && ((v.instance_types as string[] | undefined) ?? []).length < 2) out.push({ severity: 'warning', path: 'instance_types', msg: { pt: 'Spot com um só tipo fica sem capacidade com mais frequência.', en: 'Spot with a single type runs out of capacity more often.' } })
     for (const sub of subnetsOf(ctx, v.subnet_ids)) if (isPublicSubnet(sub, ctx.resources)) out.push({ severity: 'warning', path: 'subnet_ids', msg: { pt: `Nós na sub-rede pública ${sub.name}; prefira sub-redes privadas com NAT.`, en: `Nodes in public subnet ${sub.name}; prefer private subnets with NAT.` } })
     const r = find(ctx, v.node_role_arn)
-    if (r && typeof r.values.assume_role_policy === 'string' && !r.values.assume_role_policy.includes('ec2.amazonaws.com')) out.push({ severity: 'error', path: 'node_role_arn', msg: { pt: `O papel ${r.name} não confia em ec2.amazonaws.com.`, en: `Role ${r.name} does not trust ec2.amazonaws.com.` } })
+    if (r && trustsService(r.values.assume_role_policy, 'ec2.amazonaws.com') === false) out.push({ severity: 'error', path: 'node_role_arn', msg: { pt: `O papel ${r.name} não confia em ec2.amazonaws.com.`, en: `Role ${r.name} does not trust ec2.amazonaws.com.` } })
     return out
   },
 }

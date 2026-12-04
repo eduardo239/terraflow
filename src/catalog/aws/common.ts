@@ -45,3 +45,53 @@ export function policyIssues(path: string, v: Values[string], kind: 'iam' | 'tru
   }
   return out
 }
+
+const asList = (x: unknown) => (Array.isArray(x) ? x : x === undefined ? [] : [x]).map(String)
+
+/** Statements of a policy document; null when the value is not literal JSON (a reference, or invalid). */
+function statements(policy: unknown): Record<string, unknown>[] | null {
+  if (typeof policy !== 'string') return null
+  try {
+    const s = (JSON.parse(policy) as { Statement?: unknown }).Statement
+    return (Array.isArray(s) ? s : s ? [s] : []).filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
+  } catch { return null }
+}
+
+/**
+ * Whether a trust policy lets an AWS service principal (e.g. `lambda.amazonaws.com`) assume the role:
+ * an Allow statement naming exactly that service and allowing sts:AssumeRole. null = cannot tell.
+ */
+export function trustsService(policy: unknown, service: string): boolean | null {
+  const list = statements(policy)
+  if (!list) return null
+  return list.some((s) => {
+    const p = s.Principal
+    const services = p && typeof p === 'object' ? asList((p as Record<string, unknown>).Service) : []
+    const actions = asList(s.Action)
+    return s.Effect === 'Allow' && services.includes(service) && actions.some((a) => a === 'sts:AssumeRole' || a === 'sts:*')
+  })
+}
+
+/** Exact host of a URL, or '' when it does not parse. */
+export function hostOf(url: unknown): string {
+  try { return new URL(String(url)).host } catch { return '' }
+}
+
+/**
+ * Allow statements trusting an OIDC provider whose ARN ends in `oidc-provider/<host>`, and whether
+ * each one restricts the `<host>:sub` claim. null = not literal JSON.
+ */
+export function oidcTrust(policy: unknown, host: string): { trusts: boolean; restricted: boolean } | null {
+  const list = statements(policy)
+  if (!list) return null
+  const mine = list.filter((s) => {
+    const p = s.Principal
+    const fed = p && typeof p === 'object' ? asList((p as Record<string, unknown>).Federated) : []
+    return s.Effect === 'Allow' && fed.some((f) => f.endsWith(`:oidc-provider/${host}`))
+  })
+  const restricted = mine.every((s) => {
+    const cond = (s.Condition ?? {}) as Record<string, Record<string, unknown> | undefined>
+    return Object.values(cond).some((op) => !!op && typeof op === 'object' && Object.prototype.hasOwnProperty.call(op, `${host}:sub`))
+  })
+  return { trusts: mine.length > 0, restricted }
+}

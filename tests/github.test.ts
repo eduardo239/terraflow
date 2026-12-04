@@ -285,3 +285,26 @@ describe('AWS compute and databases', () => {
     expect(errorsOf(set(c, 'cache', { num_cache_clusters: 1 }), 'cache').map((i) => i.path)).toContain('num_cache_clusters')
   })
 })
+
+describe('AWS trust policy checks', async () => {
+  const { trustsService, oidcTrust, hostOf } = await import('../src/catalog/aws/common')
+  const doc = (stmt: Record<string, unknown>) => JSON.stringify({ Version: '2012-10-17', Statement: [stmt] })
+
+  it('matches the exact service principal in an Allow statement', () => {
+    expect(trustsService(doc({ Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }), 'lambda.amazonaws.com')).toBe(true)
+    expect(trustsService(doc({ Effect: 'Allow', Principal: { Service: 'evil-lambda.amazonaws.com.example' }, Action: 'sts:AssumeRole' }), 'lambda.amazonaws.com')).toBe(false)
+    expect(trustsService(doc({ Effect: 'Deny', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }), 'lambda.amazonaws.com')).toBe(false)
+    expect(trustsService(doc({ Effect: 'Allow', Principal: { Service: ['ec2.amazonaws.com', 'eks.amazonaws.com'] }, Action: ['sts:AssumeRole', 'sts:TagSession'] }), 'eks.amazonaws.com')).toBe(true)
+    expect(trustsService('not json', 'lambda.amazonaws.com')).toBeNull()
+    expect(trustsService({ $ref: 'x' }, 'lambda.amazonaws.com')).toBeNull()
+  })
+
+  it('requires a sub condition when trusting the GitHub OIDC provider', () => {
+    const fed = { Federated: 'arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com' }
+    expect(oidcTrust(doc({ Effect: 'Allow', Principal: fed, Action: 'sts:AssumeRoleWithWebIdentity' }), 'token.actions.githubusercontent.com')).toEqual({ trusts: true, restricted: false })
+    expect(oidcTrust(doc({ Effect: 'Allow', Principal: fed, Action: 'sts:AssumeRoleWithWebIdentity', Condition: { StringLike: { 'token.actions.githubusercontent.com:sub': 'repo:o/r:*' } } }), 'token.actions.githubusercontent.com')).toEqual({ trusts: true, restricted: true })
+    expect(oidcTrust(doc({ Effect: 'Allow', Principal: { Federated: 'arn:aws:iam::1:oidc-provider/token.actions.githubusercontent.com.evil.example' }, Action: 'sts:AssumeRoleWithWebIdentity' }), 'token.actions.githubusercontent.com')?.trusts).toBe(false)
+    expect(hostOf('https://token.actions.githubusercontent.com')).toBe('token.actions.githubusercontent.com')
+    expect(hostOf('https://token.actions.githubusercontent.com.evil.example')).not.toBe('token.actions.githubusercontent.com')
+  })
+})
