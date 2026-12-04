@@ -51,6 +51,8 @@ export interface StringField extends Base {
   autoLink?: boolean
   /** How a bound module variable is written, e.g. `organizations/{var}` → `"organizations/${var.org_id}"`. */
   varFormat?: string
+  /** Function around the written expression, e.g. `base64encode({})`; multi-line text then goes as one quoted line. */
+  wrap?: string
 }
 export interface NumberField extends Base { kind: 'number'; default?: number; min?: number; max?: number; integer?: boolean }
 export interface BoolField extends Base { kind: 'bool'; default?: boolean }

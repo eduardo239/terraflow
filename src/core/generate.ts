@@ -76,7 +76,7 @@ function stringExpr(ctx: Ctx, f: Extract<FieldDef, { kind: 'string' }>, v: unkno
   if (isVar(v)) { ctx.vars.add(v.$var); return f.varFormat ? `"${f.varFormat.replace('{var}', '${var.' + v.$var + '}')}"` : `var.${v.$var}` }
   if (isRef(v)) return f.ref ? stringRefExpr(ctx, f.ref, v.$ref) : null
   if (typeof v !== 'string') return null
-  if (f.multiline && v.includes('\n')) return heredoc(v, indent)
+  if (f.multiline && !f.wrap && v.includes('\n')) return heredoc(v, indent)
   return quote(v)
 }
 
@@ -100,7 +100,7 @@ function body(ctx: Ctx, fields: FieldDef[], values: Values, depth: number, fixed
     switch (f.kind) {
       case 'string': {
         const e = f.compose && typeof v === 'string' ? composed(ctx, fields, values, f, v, indent) : stringExpr(ctx, f, v, indent)
-        if (e) attrs.push(attr(f.attr, e))
+        if (e) attrs.push(attr(f.attr, f.wrap ? f.wrap.replace('{}', e) : e))
         break
       }
       case 'enum': attrs.push(attr(f.attr, quote(v as string))); break

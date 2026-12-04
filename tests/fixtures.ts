@@ -253,3 +253,39 @@ export function awsProject(): { p: Project; ids: Record<string, string> } {
   put('aws_iam_user_group_membership', 'auditor_groups', { user: { $ref: ids.auditor }, groups: [{ $ref: ids.readers }] })
   return { p, ids }
 }
+
+/** AWS compute and database options the templates do not cover. */
+export function awsComputeProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('awsc')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('aws_vpc', 'main', { cidr_block: '10.30.0.0/16' })
+  put('aws_subnet', 'a', { vpc_id: { $ref: ids.main }, cidr_block: '10.30.1.0/24', availability_zone: 'us-east-1a' })
+  put('aws_subnet', 'b', { vpc_id: { $ref: ids.main }, cidr_block: '10.30.2.0/24', availability_zone: 'us-east-1b' })
+  put('aws_route_table', 'rt', { vpc_id: { $ref: ids.main } })
+  put('aws_route_table_association', 'a_rt', { subnet_id: { $ref: ids.a }, route_table_id: { $ref: ids.rt } })
+  put('aws_route_table_association', 'b_rt', { subnet_id: { $ref: ids.b }, route_table_id: { $ref: ids.rt } })
+  put('aws_security_group', 'sg', { name: 'awsc-sg', description: 'fixture', vpc_id: { $ref: ids.main } })
+  put('aws_vpc_security_group_egress_rule', 'sg_out', { security_group_id: { $ref: ids.sg }, ip_protocol: '-1', cidr_ipv4: '0.0.0.0/0' })
+  put('aws_iam_role', 'ec2_role', { name: 'awsc-ec2' })
+  put('aws_iam_role_policy_attachment', 'ec2_ssm', { role: { $ref: ids.ec2_role }, policy_arn: 'arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore' })
+  put('aws_iam_instance_profile', 'ec2_profile', { name: 'awsc-ec2', role: { $ref: ids.ec2_role } })
+  put('aws_instance', 'bastion', { ami: 'resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64', instance_type: 't4g.small', subnet_id: { $ref: ids.a }, vpc_security_group_ids: [{ $ref: ids.sg }], iam_instance_profile: { $ref: ids.ec2_profile }, user_data: '#!/bin/bash\necho ${HOME}\n', metadata_options: [{ http_tokens: 'required', http_endpoint: 'enabled', http_put_response_hop_limit: 1 }], root_block_device: [{ volume_type: 'gp3', volume_size: 30, encrypted: true }], credit_specification: [{ cpu_credits: 'standard' }] })
+  put('aws_lb', 'nlb', { name: 'awsc-nlb', load_balancer_type: 'network', internal: true, subnets: [{ $ref: ids.a }, { $ref: ids.b }], enable_cross_zone_load_balancing: true })
+  put('aws_lb_target_group', 'tcp', { name: 'awsc-tcp', port: 5432, protocol: 'TCP', target_type: 'ip', vpc_id: { $ref: ids.main } })
+  put('aws_lb_listener', 'tcp_listener', { load_balancer_arn: { $ref: ids.nlb }, port: 5432, protocol: 'TCP', ssl_policy: undefined, default_action: [{ type: 'forward', target_group_arn: { $ref: ids.tcp } }] })
+  put('aws_lb', 'internal_alb', { name: 'awsc-alb', internal: true, subnets: [{ $ref: ids.a }, { $ref: ids.b }], security_groups: [{ $ref: ids.sg }] })
+  put('aws_lb_listener', 'not_found', { load_balancer_arn: { $ref: ids.internal_alb }, port: 8080, protocol: 'HTTP', ssl_policy: undefined, default_action: [{ type: 'fixed-response', fixed_response: [{ content_type: 'application/json', status_code: '404', message_body: '{"error":"not found"}' }] }] })
+  put('aws_ecr_repository', 'fn_repo', { name: 'awsc/fn', image_tag_mutability: 'IMMUTABLE', image_scanning_configuration: [{ scan_on_push: true }] })
+  put('aws_iam_role', 'fn_role', { name: 'awsc-fn', assume_role_policy: JSON.stringify({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole' }] }) })
+  put('aws_iam_role_policy_attachment', 'fn_vpc', { role: { $ref: ids.fn_role }, policy_arn: 'arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole' })
+  put('aws_lambda_function', 'fn', { function_name: 'awsc-fn', role: { $ref: ids.fn_role }, package_type: 'Image', runtime: undefined, handler: undefined, image_uri: { $ref: ids.fn_repo }, vpc_config: [{ subnet_ids: [{ $ref: ids.a }, { $ref: ids.b }], security_group_ids: [{ $ref: ids.sg }] }], tracing_config: [{ mode: 'Active' }] })
+  put('aws_db_subnet_group', 'db_subnets', { name: 'awsc-db', subnet_ids: [{ $ref: ids.a }, { $ref: ids.b }] })
+  put('aws_rds_cluster', 'aurora', { cluster_identifier: 'awsc-aurora', engine: 'aurora-mysql', engine_version: '8.0.mysql_aurora.3.08.0', database_name: 'app', master_username: 'dbadmin', manage_master_user_password: false, master_password: { $var: 'db_password' }, db_subnet_group_name: { $ref: ids.db_subnets }, vpc_security_group_ids: [{ $ref: ids.sg }], serverlessv2_scaling_configuration: [{ min_capacity: 0, max_capacity: 4, seconds_until_auto_pause: 600 }], skip_final_snapshot: false, final_snapshot_identifier: 'awsc-aurora-final' })
+  put('aws_rds_cluster_instance', 'aurora_1', { identifier: 'awsc-aurora-1', cluster_identifier: { $ref: ids.aurora }, engine: { $ref: ids.aurora }, instance_class: 'db.serverless' })
+  put('aws_rds_cluster_instance', 'aurora_2', { identifier: 'awsc-aurora-2', cluster_identifier: { $ref: ids.aurora }, engine: { $ref: ids.aurora }, instance_class: 'db.serverless', promotion_tier: 1 })
+  put('aws_dynamodb_table', 'events', { name: 'awsc-events', billing_mode: 'PROVISIONED', read_capacity: 5, write_capacity: 5, hash_key: 'id', range_key: undefined, attribute: [{ name: 'id', type: 'S' }], point_in_time_recovery: [{ enabled: true }], stream_enabled: true, stream_view_type: 'NEW_IMAGE' })
+  put('aws_elasticache_subnet_group', 'cache_subnets', { name: 'awsc-cache', subnet_ids: [{ $ref: ids.a }, { $ref: ids.b }] })
+  put('aws_elasticache_replication_group', 'redis', { replication_group_id: 'awsc-redis', description: 'fixture', engine: 'redis', engine_version: '7.1', node_type: 'cache.t4g.micro', num_cache_clusters: 3, automatic_failover_enabled: true, multi_az_enabled: true, subnet_group_name: { $ref: ids.cache_subnets }, security_group_ids: [{ $ref: ids.sg }], at_rest_encryption_enabled: 'true', transit_encryption_enabled: true })
+  return { p, ids }
+}

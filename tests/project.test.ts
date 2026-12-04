@@ -29,7 +29,7 @@ describe('project file', () => {
         { id: 'a', type: 'google_compute_network', name: 'vpc', values: { name: 'vpc', auto_create_subnetworks: 'yes', evil: '${x}', routing_mode: 'WRONG' } },
         { id: 'b', type: 'google_compute_subnetwork', name: 'sub', values: { name: 's', network: { $ref: 'missing' }, region: { $var: 'zone' } } },
         { id: 'c', type: 'google_compute_subnetwork', name: 'Bad Name', values: {} },
-        { id: 'd', type: 'aws_instance', name: 'x', values: {} },
+        { id: 'd', type: 'azurerm_virtual_machine', name: 'x', values: {} },
         { id: 'e', type: 'google_compute_instance', name: 'vm', values: { labels: { ok: '1', __proto__: 'x', 'BAD KEY': '2' } } },
       ],
     }

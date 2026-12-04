@@ -245,3 +245,43 @@ describe('AWS', () => {
     expect(validate(set(p, 'web_https', { from_port: 22, to_port: 22 })).some((i) => i.path === 'cidr_ipv4' && /SSH/.test(i.msg.en))).toBe(true)
   })
 })
+
+describe('AWS compute and databases', () => {
+  const tpl = (id: string) => TEMPLATES.find((t) => t.id === id)!.build()
+
+  it('templates and fixture have no validation issues', async () => {
+    const { awsComputeProject } = await import('./fixtures')
+    for (const id of ['aws-web', 'aws-containers', 'aws-eks']) expect(validate(tpl(id)), id).toEqual([])
+    expect(validate(awsComputeProject().p).filter((i) => i.severity === 'error')).toEqual([])
+  })
+
+  it('base64-encodes launch template user data and lets autoscalers own counts', () => {
+    const a = file(tpl('aws-web'), 'aws.tf')
+    expect(a).toContain('user_data              = base64encode("#!/bin/bash\\ndnf install -y nginx\\nsystemctl enable --now nginx\\n")')
+    expect(a).toContain('ignore_changes = [desired_capacity]')
+    expect(a).toMatch(/manage_master_user_password += true/)
+    expect(file(tpl('aws-eks'), 'aws.tf')).toContain('ignore_changes = [scaling_config[0].desired_size]')
+  })
+
+  it('catches compute mistakes', () => {
+    const web = tpl('aws-web')
+    const priv = web.resources.filter((r) => r.name.startsWith('private_') && r.type === 'aws_subnet').map((r) => ({ $ref: r.id }))
+    expect(errorsOf(set(web, 'alb', { subnets: priv }), 'alb').map((i) => i.path)).toContain('subnets')
+    expect(errorsOf(set(web, 'https', { certificate_arn: undefined }), 'https').map((i) => i.path)).toContain('certificate_arn')
+    expect(errorsOf(set(web, 'app', { min_size: 5, max_size: 2 }), 'app').map((i) => i.path)).toContain('max_size')
+    const c = tpl('aws-containers')
+    expect(errorsOf(set(c, 'api_task', { cpu: '256', memory: '4096' }), 'api_task').map((i) => i.path)).toContain('memory')
+    expect(errorsOf(set(c, 'api_tg', { target_type: 'instance' }), 'api').map((i) => i.path)).toContain('load_balancer.0.target_group_arn')
+    expect(errorsOf(set(c, 'worker', { s3_key: undefined }), 'worker').map((i) => i.path)).toContain('s3_bucket')
+  })
+
+  it('catches database mistakes', () => {
+    const web = tpl('aws-web')
+    expect(errorsOf(set(web, 'db', { final_snapshot_identifier: undefined }), 'db').map((i) => i.path)).toContain('final_snapshot_identifier')
+    expect(errorsOf(set(web, 'db', { manage_master_user_password: false }), 'db').map((i) => i.path)).toContain('manage_master_user_password')
+    const c = tpl('aws-containers')
+    expect(errorsOf(set(c, 'orders', { attribute: [{ name: 'pk', type: 'S' }, { name: 'sk', type: 'S' }] }), 'orders').map((i) => i.path)).toContain('attribute')
+    expect(errorsOf(set(c, 'orders', { attribute: [{ name: 'pk', type: 'S' }, { name: 'sk', type: 'S' }, { name: 'status', type: 'S' }, { name: 'extra', type: 'S' }] }), 'orders').map((i) => i.path)).toContain('attribute')
+    expect(errorsOf(set(c, 'cache', { num_cache_clusters: 1 }), 'cache').map((i) => i.path)).toContain('num_cache_clusters')
+  })
+})

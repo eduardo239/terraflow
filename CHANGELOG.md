@@ -2,6 +2,17 @@
 
 Este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/). A versão do app fica em `package.json`; o formato do arquivo de projeto (`terraflow.json`) tem versão própria (`formatVersion`), com migrações em `src/core/project.ts`.
 
+## [1.9.0] — 2026-12-04
+
+### Adicionado
+- AWS, computação: instância EC2 (AMI por `resolve:ssm:`, sem data source), launch template (user data em `base64encode`), Auto Scaling group, Application/Network Load Balancer, target group e listener (encaminhar, redirecionar HTTP → HTTPS, resposta fixa).
+- AWS, contêineres e Lambda: repositório ECR, cluster, task definition e serviço ECS (Fargate), cluster e node group do EKS, função Lambda (zip no S3 ou imagem do ECR).
+- AWS, bancos: grupo de sub-redes do RDS, banco RDS, cluster e instância Aurora (inclusive Serverless v2), tabela DynamoDB (com índices globais, TTL e PITR), grupo de sub-redes e cache Valkey/Redis do ElastiCache. Senha do banco gerenciada pela AWS no Secrets Manager por padrão.
+- Validações: IMDSv2, sub-redes e security groups de VPCs diferentes, ALB público em sub-rede privada ou numa zona só, HTTPS sem certificado, combinações de CPU e memória do Fargate, target group que não é do tipo ip para tarefas awsvpc, contêiner inexistente no balanceador, papéis que não confiam no serviço certo (Lambda, EKS, EC2), snapshot final e senha do banco, Aurora sem instâncias, atributos e índices do DynamoDB, failover do ElastiCache.
+- Contagens que o autoscaler controla (Auto Scaling, serviço ECS, node group do EKS) entram em `ignore_changes`.
+- Campos de texto podem ser envolvidos numa função na saída (`base64encode(...)`).
+- Modelos “AWS: web com Auto Scaling e RDS”, “AWS: contêineres (ECS Fargate) e Lambda” e “AWS: EKS”.
+
 ## [1.8.0] — 2026-12-03
 
 ### Adicionado
