@@ -170,3 +170,32 @@ describe('Gemini Platform', () => {
     expect(errorsOf(set(p, 'gemma_lora', { job_spec: [spec] }), 'gemma_lora').map((i) => i.path)).toContain('job_spec.0.service_account')
   })
 })
+
+describe('GKE', () => {
+  const gke = () => TEMPLATES.find((t) => t.id === 'gke')!.build()
+
+  it('template and fixture have no validation issues', async () => {
+    const { gkeProject } = await import('./fixtures')
+    for (const p of [gke(), gkeProject().p]) expect(validate(p), p.name).toEqual([])
+  })
+
+  it('writes the workload pool, node pools by cluster id and waits for the API', () => {
+    const m = file(gke(), 'main.tf')
+    expect(m).toContain('workload_pool = "${var.project_id}.svc.id.goog"')
+    expect(m).toContain('cluster  = google_container_cluster.cluster.id')
+    expect(m).toContain('location = google_container_cluster.cluster.location')
+    expect(m).toContain('depends_on          = [google_project_service.container_api]')
+    expect(m).not.toContain('initial_node_count')
+  })
+
+  it('catches mistakes GKE would reject', () => {
+    const p = gke()
+    expect(errorsOf(set(p, 'cluster', { enable_autopilot: true }), 'cluster').map((i) => i.path)).toContain('enable_autopilot')
+    expect(errorsOf(set(p, 'cluster', { enable_autopilot: true }), 'general').map((i) => i.path)).toContain('cluster')
+    expect(errorsOf(set(p, 'cluster', { ip_allocation_policy: [{ cluster_secondary_range_name: 'pod-range', services_secondary_range_name: 'services' }] }), 'cluster').map((i) => i.path)).toContain('ip_allocation_policy.0.cluster_secondary_range_name')
+    expect(errorsOf(set(p, 'cluster', { master_authorized_networks_config: [{ cidr_blocks: [{ cidr_block: '0.0.0.0/0' }] }] }), 'cluster').map((i) => i.path)).toContain('master_authorized_networks_config.0.cidr_blocks')
+    const gpuCfg = (p.resources.find((r) => r.name === 'gpu')!.values.node_config as Record<string, unknown>[])[0]
+    expect(errorsOf(set(p, 'gpu', { node_config: [{ ...gpuCfg, machine_type: 'e2-standard-8' }] }), 'gpu').map((i) => i.path)).toContain('node_config.0.machine_type')
+    expect(errorsOf(set(p, 'gpu', { autoscaling: [{ total_min_node_count: 3, total_max_node_count: 1 }] }), 'gpu').map((i) => i.path)).toContain('autoscaling.0.total_max_node_count')
+  })
+})

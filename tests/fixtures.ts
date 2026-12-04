@@ -181,3 +181,40 @@ export function aiProject(): { p: Project; ids: Record<string, string> } {
   put('google_workbench_instance', 'gpu_box', { name: 'ai-gpu-box', location: 'us-central1-a', gce_setup: [{ machine_type: 'n1-standard-8', disable_public_ip: true, accelerator_configs: [{ type: 'NVIDIA_TESLA_T4', core_count: '1' }], boot_disk: [{ disk_type: 'PD_SSD', disk_size_gb: '150' }], vm_image: [{ project: 'cloud-notebooks-managed', family: 'workbench-instances' }], shielded_instance_config: [{ enable_secure_boot: true, enable_vtpm: true, enable_integrity_monitoring: true }] }], enable_deletion_protection: true })
   return { p, ids }
 }
+
+/** GKE options the template does not cover: Autopilot, authorized networks, Standard with auto-provisioning. */
+export function gkeProject(): { p: Project; ids: Record<string, string> } {
+  let p = emptyProject('k8s')
+  const ids: Record<string, string> = {}
+  const put = (type: string, name: string, values: Values) => { const [np, r] = add(p, type, name, values); p = np; ids[name] = r.id }
+  put('google_compute_network', 'vpc', {})
+  put('google_compute_subnetwork', 'subnet', { network: { $ref: ids.vpc }, ip_cidr_range: '10.50.0.0/20', region: 'us-central1', private_ip_google_access: true, secondary_ip_range: [{ range_name: 'pods', ip_cidr_range: '10.60.0.0/14' }, { range_name: 'svc', ip_cidr_range: '10.70.0.0/20' }] })
+  put('google_compute_router', 'router', { network: { $ref: ids.vpc }, region: 'us-central1' })
+  put('google_compute_router_nat', 'nat', { router: { $ref: ids.router }, region: 'us-central1' })
+  put('google_service_account', 'nodes', { account_id: 'k8s-nodes-0001' })
+  put('google_container_cluster', 'auto', {
+    name: 'k8s-auto', location: 'us-central1', enable_autopilot: true, network: { $ref: ids.vpc }, subnetwork: { $ref: ids.subnet },
+    ip_allocation_policy: [{ cluster_secondary_range_name: 'pods', services_secondary_range_name: 'svc' }],
+    private_cluster_config: [{ enable_private_nodes: true, master_global_access_config: [{ enabled: true }] }],
+    master_authorized_networks_config: [{ cidr_blocks: [{ cidr_block: '203.0.113.0/24', display_name: 'office' }] }],
+    release_channel: [{ channel: 'STABLE' }],
+    cluster_autoscaling: [{ auto_provisioning_defaults: [{ service_account: { $ref: ids.nodes }, oauth_scopes: ['https://www.googleapis.com/auth/cloud-platform'] }] }],
+    security_posture_config: [{ mode: 'BASIC', vulnerability_mode: 'VULNERABILITY_BASIC' }],
+    binary_authorization: [{ evaluation_mode: 'PROJECT_SINGLETON_POLICY_ENFORCE' }],
+    addons_config: [{ gcs_fuse_csi_driver_config: [{ enabled: true }], gke_backup_agent_config: [{ enabled: true }] }],
+    fleet: [{ project: { $var: 'project_id' } }],
+    resource_labels: { env: 'prod' },
+  })
+  put('google_container_cluster', 'nap', {
+    name: 'k8s-nap', location: 'us-central1', enable_autopilot: false, network: { $ref: ids.vpc }, subnetwork: { $ref: ids.subnet },
+    private_cluster_config: [{ enable_private_nodes: true }],
+    control_plane_endpoints_config: [{ dns_endpoint_config: [{ allow_external_traffic: false }] }],
+    master_authorized_networks_config: [{ cidr_blocks: [{ cidr_block: '10.50.0.0/20' }] }],
+    workload_identity_config: [{ workload_pool: { $var: 'project_id' } }],
+    release_channel: [{ channel: 'REGULAR' }],
+    cluster_autoscaling: [{ enabled: true, autoscaling_profile: 'OPTIMIZE_UTILIZATION', resource_limits: [{ resource_type: 'cpu', minimum: 0, maximum: 64 }, { resource_type: 'memory', minimum: 0, maximum: 256 }], auto_provisioning_defaults: [{ service_account: { $ref: ids.nodes } }] }],
+    maintenance_policy: [{ daily_maintenance_window: [{ start_time: '03:00' }] }],
+    database_encryption: [{ state: 'DECRYPTED' }],
+  })
+  return { p, ids }
+}

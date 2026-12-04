@@ -5,6 +5,7 @@ import { disk, healthCheck, instanceGroup, instanceTemplate, regionInstanceGroup
 import { artifactRepo, bucket, eventarcTrigger, subscription, topic } from './data'
 import { alloydbCluster, alloydbInstance, bqDataset, bqTable, filestore, firestore, redis, serviceNetworking, spannerDatabase, spannerInstance, sqlDatabase, sqlInstance, sqlUser } from './databases'
 import { dnsRecord, dnsZone } from './dns'
+import { gkeCluster, gkeNodePool } from './gke'
 import { firewall } from './firewall'
 import { globalAddress } from './global-address'
 import { folder, project, projectService, sharedVpcHost, sharedVpcService } from './hierarchy'
@@ -35,6 +36,7 @@ export const google: ProviderDef = {
     folder, project, projectService, sharedVpcHost, sharedVpcService,
     network, subnetwork, firewall, address, globalAddress,
     disk, healthCheck, instance, instanceTemplate, instanceGroup, regionInstanceGroup,
+    gkeCluster, gkeNodePool,
     router, routerNat, haVpnGateway, externalVpnGateway, interconnectAttachment, vpnTunnel, routerInterface, routerPeer,
     pscGoogleApis, pscEndpoint, dnsZone, dnsRecord,
     serviceAccount, customRole, wifPool, wifProvider, serviceAccountIamMember, projectIamMember, folderIamMember, orgIamMember, orgPolicy,
@@ -56,6 +58,7 @@ export const google: ProviderDef = {
     { id: 'org', label: { pt: 'Organização e projetos', en: 'Organization and projects' } },
     { id: 'network', label: { pt: 'Rede', en: 'Networking' } },
     { id: 'compute', label: { pt: 'Computação', en: 'Compute' } },
+    { id: 'gke', label: { pt: 'Kubernetes (GKE)', en: 'Kubernetes (GKE)' } },
     { id: 'serverless', label: { pt: 'Serverless', en: 'Serverless' } },
     { id: 'hybrid', label: { pt: 'VPN e Interconnect', en: 'VPN and Interconnect' } },
     { id: 'databases', label: { pt: 'Bancos de dados e analytics', en: 'Databases and analytics' } },
@@ -76,6 +79,8 @@ export const google: ProviderDef = {
     { id: 'subnet', label: { pt: 'Sub-redes', en: 'Subnets' }, col: 1, band: 0 },
     { id: 'compute', label: { pt: 'VMs e templates', en: 'VMs and templates' }, col: 2, band: 0 },
     { id: 'group', label: { pt: 'Grupos de instâncias', en: 'Instance groups' }, col: 3, band: 0 },
+    { id: 'gke-cluster', label: { pt: 'Clusters GKE', en: 'GKE clusters' }, col: 2, band: 0.5 },
+    { id: 'gke-pool', label: { pt: 'Node pools', en: 'Node pools' }, col: 3, band: 0.5 },
     { id: 'security', label: { pt: 'Firewall', en: 'Firewall' }, col: 1, band: 1 },
     { id: 'disk', label: { pt: 'Discos', en: 'Disks' }, col: 2, band: 1 },
     { id: 'health', label: { pt: 'Health checks', en: 'Health checks' }, col: 3, band: 1 },

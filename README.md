@@ -4,7 +4,7 @@ Construtor visual de módulos Terraform que roda **100% no navegador**. Escolha 
 
 | Provider | Versão fixada | Recursos |
 |---|---|---|
-| Google Cloud (`hashicorp/google`) | **8.12.0** | 92 recursos, listados abaixo |
+| Google Cloud (`hashicorp/google`) | **8.12.0** | 94 recursos, listados abaixo |
 | GitHub (`integrations/github`) | **6.13.0** | 13 recursos, listados abaixo |
 
 Um mesmo módulo pode misturar os dois: o código do Google Cloud vai para `main.tf`, o do GitHub para `github.tf`, e `versions.tf`, `providers.tf` e o lock file trazem os dois providers.
@@ -16,6 +16,7 @@ Um mesmo módulo pode misturar os dois: o código do Google Cloud vai para `main
 | Organização e projetos | `google_folder` · `google_project` · `google_project_service` · `google_compute_shared_vpc_host_project` · `google_compute_shared_vpc_service_project` |
 | Rede | `google_service_networking_connection` (acesso a serviços privados) · `google_compute_network` · `google_compute_subnetwork` · `google_compute_firewall` · `google_compute_address` · `google_compute_global_address` · `google_compute_router` · `google_compute_router_nat` · `google_compute_forwarding_rule` (PSC) · `google_compute_global_forwarding_rule` (PSC para APIs do Google) · `google_dns_managed_zone` · `google_dns_record_set` |
 | Computação | `google_compute_instance` · `google_compute_disk` · `google_compute_health_check` · `google_compute_instance_template` · `google_compute_instance_group_manager` · `google_compute_region_instance_group_manager` |
+| Kubernetes (GKE) | `google_container_cluster` (Autopilot ou Standard) · `google_container_node_pool` |
 | Serverless | `google_cloud_run_v2_service` · `google_cloud_run_v2_job` · `google_cloud_run_v2_service_iam_member` · `google_cloudfunctions2_function` · `google_vpc_access_connector` |
 | VPN e Interconnect | `google_compute_ha_vpn_gateway` · `google_compute_external_vpn_gateway` · `google_compute_vpn_tunnel` · `google_compute_router_interface` · `google_compute_router_peer` · `google_compute_interconnect_attachment` |
 | Bancos de dados e analytics | `google_sql_database_instance` · `google_sql_database` · `google_sql_user` · `google_alloydb_cluster` · `google_alloydb_instance` · `google_spanner_instance` · `google_spanner_database` · `google_firestore_database` · `google_redis_instance` · `google_bigquery_dataset` · `google_bigquery_table` |
@@ -41,7 +42,7 @@ A organização não é um recurso do Terraform: ela entra como a variável `var
 - **Saída**: `versions.tf`, `providers.tf`, `main.tf`, `variables.tf`, `outputs.tf`, `.terraform.lock.hcl` (hashes para 5 plataformas), `README.md` e `terraflow.json` (para reabrir o projeto), em `.zip`. Já sai formatado como `terraform fmt`.
 - Módulo raiz (com provider) ou módulo filho; restrição de versão exata (`8.12.0`) ou compatível (`~> 8.12`).
 - **GitHub → Google Cloud sem chave**: o membro de qualquer permissão IAM pode ser um repositório do GitHub (vira `principalSet://…/attribute.repository/dono/repo` pelo pool de Workload Identity), a condição do provider de WIF pode apontar para o repositório, e variáveis do Actions podem receber o nome do provider e o e-mail da conta de serviço. O diagrama mostra o caminho repositório → branch → PR → regras → WIF → conta de serviço → papéis, e o `README.md` gerado repete esse fluxo em passos e num diagrama Mermaid (que o GitHub desenha).
-- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless, GitHub → Google Cloud, Gemini Platform MLOps, Colab Enterprise e Workbench), salvamento automático no navegador, português e inglês, tema claro/escuro.
+- Modelos prontos (rede básica, VM web, rede privada, Shared VPC, grupo de VMs, eventos e artefatos, HA VPN, banco privado, guardrails da organização, analytics, serverless, GKE privado, GitHub → Google Cloud, Gemini Platform MLOps, Colab Enterprise e Workbench), salvamento automático no navegador, português e inglês, tema claro/escuro.
 
 ## Versão correta, sem quebrar
 
