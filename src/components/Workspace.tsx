@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { AGENT_ENABLED } from '../agent/config'
 import type { L10n } from '../catalog/types'
 import { generate } from '../core/generate'
 import { buildGraph } from '../core/graph'
@@ -9,10 +10,13 @@ import { zip } from '../core/zip'
 import { l, t, useLocale } from '../i18n'
 import { CodeView } from './CodeView'
 import { DiagramView } from './DiagramView'
-import { IconAlert, IconCode, IconDownload, IconGraph, IconLock, IconSave, IconSettings, IconX, Logo } from './Icons'
+import { IconAlert, IconCode, IconDownload, IconGraph, IconLock, IconSave, IconSettings, IconSparkle, IconX, Logo } from './Icons'
 import { Inspector } from './Inspector'
 import { ModuleView } from './ModuleView'
 import { ProblemsView } from './ProblemsView'
+
+// Loaded on first use: keeps the Anthropic SDK out of the initial bundle.
+const AgentPanel = lazy(() => import('./AgentPanel').then((m) => ({ default: m.AgentPanel })))
 
 type TabId = 'diagram' | 'code' | 'problems' | 'module'
 
@@ -31,6 +35,10 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
   const [selected, setSelected] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null)
   const [nameDraft, setNameDraft] = useState(project.name)
+  // Mounted on first open and then only hidden, so the conversation and draft survive closing the panel.
+  const [agentOpen, setAgentOpen] = useState(false)
+  const [agentUsed, setAgentUsed] = useState(false)
+  const toggleAgent = () => { setAgentUsed(true); setAgentOpen((o) => !o) }
   const providers = usedProviders(project)
 
   const graph = useMemo(() => buildGraph(project), [project])
@@ -106,6 +114,11 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
           <span><b>{graph.edges.length}</b> {t('stats.links')}</span>
           {errors > 0 && <span className="stat-bad"><b>{errors}</b> {t('health.bad').toLowerCase()}</span>}
         </div>
+        {AGENT_ENABLED && (
+          <button className={`btn sm${agentOpen ? ' primary' : ''}`} onClick={toggleAgent} aria-pressed={agentOpen} title={t('agent.open')}>
+            <IconSparkle size={14} /><span className="hide-sm">{t('agent.open')}</span>
+          </button>
+        )}
         <button className="btn sm" onClick={saveProject} title={t('top.save')}><IconSave size={14} /><span className="hide-sm">{t('top.save')}</span></button>
         <button className="btn sm primary" onClick={downloadZip}><IconDownload size={14} /><span className="hide-sm">{t('top.download')}</span></button>
         {topActions}
@@ -125,12 +138,19 @@ export function Workspace({ project, onChange, onClose, topActions, notes, onDis
         {tab === 'diagram' && (
           <>
             <DiagramView project={project} graph={graph} issues={issues} selected={selected} onSelect={setSelected} onAdd={add} focus={focus} />
-            {sel && <Inspector key={sel.id} project={project} resource={sel} issues={issues} onChange={update} onDelete={remove} onDuplicate={duplicate} onClose={() => setSelected(null)} />}
+            {sel && !agentOpen && <Inspector key={sel.id} project={project} resource={sel} issues={issues} onChange={update} onDelete={remove} onDuplicate={duplicate} onClose={() => setSelected(null)} />}
           </>
         )}
         {tab === 'code' && <CodeView files={files} moduleName={project.name} />}
         {tab === 'problems' && <ProblemsView project={project} issues={issues} errors={errors} warnings={warnings} onGo={goTo} />}
         {tab === 'module' && <ModuleView project={project} onChange={(p) => { onChange(p); setNameDraft(p.name) }} />}
+        {AGENT_ENABLED && agentUsed && (
+          <div className="agent-host" hidden={!agentOpen}>
+            <Suspense fallback={<aside className="drawer"><div className="empty"><div className="spinner" /></div></aside>}>
+              <AgentPanel project={project} onApply={(p) => { onChange(p); setNameDraft(p.name); setSelected(null) }} onClose={() => setAgentOpen(false)} />
+            </Suspense>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# Local env files may hold secrets (dev API key).
+.env*.local
+!.env*.local.example
