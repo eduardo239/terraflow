@@ -37,6 +37,19 @@ export interface RunResult {
   usage: { input: number; output: number; cacheRead: number }
 }
 
+/**
+ * Thrown when a request fails mid-run. Carries what the run had done so far
+ * (draft and a history that ends with a user turn, so the conversation can go on).
+ */
+export class AgentRunError extends Error {
+  readonly partial: RunResult
+  constructor(cause: unknown, partial: RunResult) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
+    this.name = 'AgentRunError'
+    this.partial = partial
+  }
+}
+
 export interface RunOptions {
   send: Sender
   model: AgentModel
@@ -112,7 +125,7 @@ export async function runAgent(o: RunOptions): Promise<RunResult> {
       res = await o.send(requestParams(o.model, history), o.signal)
     } catch (e) {
       if (o.signal.aborted) return finish('aborted')
-      throw e
+      throw new AgentRunError(e, finish('done'))
     }
     usage.input += res.usage.input_tokens
     usage.output += res.usage.output_tokens

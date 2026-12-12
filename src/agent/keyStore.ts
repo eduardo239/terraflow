@@ -73,15 +73,20 @@ export function hasSavedKey(storage: KVStorage | null = browserStorage()): boole
   try { return !!storage?.getItem(STORAGE_KEY) } catch { return false }
 }
 
-/** Encrypts the in-memory key with the passphrase and stores it. */
-export async function saveKey(passphrase: string, storage: KVStorage | null = browserStorage()) {
-  if (!memoryKey) throw new Error('no key to save')
+/**
+ * Encrypts a key (by default the in-memory one) with the passphrase and stores it.
+ * Passing the key lets the caller save before activating it, so a failure can still be shown.
+ */
+export async function saveKey(passphrase: string, storage: KVStorage | null = browserStorage(), key: string | null = memoryKey) {
+  const plain = key?.trim()
+  if (!plain) throw new Error('no key to save')
+  if (!KEY_FORMAT.test(plain)) throw new Error('invalid key format')
   if (passphrase.length < 8) throw new Error('passphrase too short')
   if (!storage) throw new Error('storage unavailable')
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
-  const key = await derive(passphrase, salt)
-  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(memoryKey))
+  const aes = await derive(passphrase, salt)
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, new TextEncoder().encode(plain))
   const sealed: Sealed = { v: 1, salt: b64(salt), iv: b64(iv), data: b64(data) }
   storage.setItem(STORAGE_KEY, JSON.stringify(sealed))
 }

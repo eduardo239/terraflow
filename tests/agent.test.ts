@@ -2,7 +2,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { describe, expect, it } from 'vitest'
 import { diffProjects, isEmptyDiff } from '../src/agent/diff'
 import { forgetKey, getKey, hasSavedKey, saveKey, setKey, unlockKey, type KVStorage } from '../src/agent/keyStore'
-import { echoContent, runAgent, type Sender } from '../src/agent/loop'
+import { AgentRunError, echoContent, runAgent, type Sender } from '../src/agent/loop'
 import { SYSTEM_PROMPT } from '../src/agent/prompt'
 import { runTool, TOOLS } from '../src/agent/tools'
 import { generate } from '../src/core/generate'
@@ -224,6 +224,20 @@ describe('agent loop', () => {
     expect(a.stop).toBe('aborted')
   })
 
+  it('keeps the work done before a failed request', async () => {
+    const boom = new Error('network down')
+    const responses = [reply([{ type: 'tool_use', id: 't1', name: 'add_resource', input: { type: 'google_compute_network', name: 'vpc' } }], 'tool_use')]
+    const send: Sender = async () => { const r = responses.shift(); if (!r) throw boom; return r }
+    const err = await runAgent({ ...base, send, draft: emptyProject(), prompt: 'x' }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(AgentRunError)
+    const { partial, cause } = err as AgentRunError
+    expect(cause).toBe(boom)
+    expect(partial.changed).toBe(true)
+    expect(partial.draft.resources.map((r) => r.name)).toEqual(['vpc'])
+    // Ends with the tool results, so the next prompt continues a valid conversation.
+    expect(partial.history.map((m) => m.role)).toEqual(['user', 'assistant', 'user'])
+  })
+
   it('drops thinking and tool calls before the last fallback block', () => {
     const content = [
       { type: 'thinking', thinking: '', signature: 's' },
@@ -264,6 +278,18 @@ describe('agent key', () => {
     forgetKey(s)
     expect(hasSavedKey(s)).toBe(false)
     expect(getKey()).toBeNull()
+  }, 20_000)
+
+  it('saves a key passed in without activating it', async () => {
+    const s = memStorage()
+    forgetKey(null)
+    await saveKey('correct horse battery', s, KEY)
+    expect(getKey()).toBeNull()
+    expect(s.dump()).not.toContain('sk-ant-')
+    await expect(saveKey('correct horse battery', s, 'not-a-key')).rejects.toThrow()
+    expect(await unlockKey('correct horse battery', s)).toBe(true)
+    expect(getKey()).toBe(KEY)
+    forgetKey(s)
   }, 20_000)
 
   it('the key never ends up in the project export or the zip', () => {

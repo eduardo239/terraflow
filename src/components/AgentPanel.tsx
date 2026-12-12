@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { AGENT_MODELS, DEFAULT_MODEL, devApiKey, MAX_TURNS, type AgentModel } from '../agent/config'
 import { diffProjects, isEmptyDiff } from '../agent/diff'
 import { forgetKey, getKey, hasSavedKey, KEY_FORMAT, maskKey, saveKey, setKey, subscribeKey, unlockKey } from '../agent/keyStore'
-import { runAgent, sdkSender, type AgentEvent, type StopReason } from '../agent/loop'
+import { AgentRunError, runAgent, sdkSender, type AgentEvent, type StopReason } from '../agent/loop'
 import type { Project } from '../core/project'
 import { t, useLocale, type Key } from '../i18n'
 import { IconAlert, IconCheck, IconLock, IconSparkle, IconTrash, IconX } from './Icons'
@@ -32,6 +32,7 @@ const STOP_MSG: Record<Exclude<StopReason, 'done'>, Key> = {
 }
 
 function errorText(e: unknown): string {
+  if (e instanceof AgentRunError) return errorText(e.cause)
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return t('agent.err.auth')
   if (e instanceof Anthropic.RateLimitError) return t('agent.err.rate')
   if (e instanceof Anthropic.BadRequestError) return t('agent.err.request', { msg: e.message.slice(0, 300) })
@@ -51,6 +52,8 @@ export function AgentPanel({ project, onApply, onClose }: Props) {
   const [input, setInput] = useState('')
   const [running, setRunning] = useState(false)
   const abort = useRef<AbortController | null>(null)
+  /** Bumped by reset(): a run that started before it must not write its result back. */
+  const generation = useRef(0)
   const logEnd = useRef<HTMLDivElement>(null)
 
   useEffect(() => { logEnd.current?.scrollIntoView({ block: 'end' }) }, [log])
@@ -70,6 +73,8 @@ export function AgentPanel({ project, onApply, onClose }: Props) {
     if (!draft) setBase(project)
     const ctrl = new AbortController()
     abort.current = ctrl
+    const gen = generation.current
+    const current = () => gen === generation.current
     setRunning(true)
     try {
       const res = await runAgent({
@@ -81,19 +86,27 @@ export function AgentPanel({ project, onApply, onClose }: Props) {
         maxTurns: MAX_TURNS,
         signal: ctrl.signal,
         onEvent: (e: AgentEvent) => {
+          if (!current()) return
           if (e.kind === 'text') push({ kind: 'assistant', text: e.text })
           else if (e.kind === 'tool') push({ kind: 'tool', text: e.summary, ok: e.ok })
           else push({ kind: 'notice', text: t('agent.fallback', { from: e.from, to: e.to }) })
         },
       })
+      if (!current()) return
       setHistory(res.history)
       setDraft(res.draft)
       if (res.stop !== 'done') push({ kind: 'notice', text: t(STOP_MSG[res.stop]), bad: res.stop !== 'aborted' })
     } catch (e) {
+      if (!current()) return
+      // Keep what the run did before the failure: the tools already shown in the log stay in the draft.
+      if (e instanceof AgentRunError) {
+        setHistory(e.partial.history)
+        setDraft(e.partial.draft)
+      }
       push({ kind: 'notice', text: errorText(e), bad: true })
     } finally {
-      setRunning(false)
-      abort.current = null
+      if (abort.current === ctrl) abort.current = null
+      if (current()) setRunning(false)
     }
   }
 
@@ -105,7 +118,15 @@ export function AgentPanel({ project, onApply, onClose }: Props) {
     setBase(null)
     push({ kind: 'notice', text: t('agent.applied') })
   }
-  const reset = () => { abort.current?.abort(); setLog([]); setHistory([]); discard() }
+  const reset = () => {
+    generation.current++
+    abort.current?.abort()
+    abort.current = null
+    setRunning(false)
+    setLog([])
+    setHistory([])
+    discard()
+  }
 
   return (
     <aside className="drawer agent" aria-label={t('agent.title')}>
@@ -203,13 +224,15 @@ function KeySetup() {
     if (remember && pass.length < 8) { setErr('agent.key.passShort'); return }
     setBusy(true)
     try {
-      setKey(k)
-      if (remember) await saveKey(pass)
+      // Save before activating: setKey swaps this form for the chat, which would hide a save error.
+      if (remember) await saveKey(pass, undefined, k)
     } catch {
       setErr('agent.key.saveFailed')
-    } finally {
       setBusy(false)
+      return
     }
+    setBusy(false)
+    setKey(k)
   }
 
   const unlock = async (e: React.FormEvent) => {
