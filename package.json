@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/check-dist-secrets.mjs dist",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
@@ -27,6 +27,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }
